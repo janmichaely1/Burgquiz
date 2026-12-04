@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Runden – Winterübung</title>
+<style>
+  :root {
+    --ink: #1f2a36;
+    --orange: #b45309;
+    --orange-soft: #fde3c8;
+    --blue: #3b6ea5;
+    --blue-soft: #e6f0f9;
+    --green: #2f7d4f;
+    --red: #b42318;
+    --sky: #eef5fc;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    color: var(--ink);
+    background: var(--sky);
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    -webkit-tap-highlight-color: transparent;
+  }
+  main {
+    width: 100%;
+    max-width: 720px;
+    min-height: 100%;
+    padding: 20px 18px 32px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+  header {
+    background: var(--orange-soft);
+    border-radius: 18px;
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  header h1 { margin: 0; font-size: 1.5rem; color: #6b3203; }
+  header p { margin: 2px 0 0; font-size: .95rem; color: #7a3d0a; }
+  .card {
+    background: #fff;
+    border-radius: 18px;
+    padding: 22px 20px;
+    box-shadow: 0 1px 3px rgba(0,0,0,.08);
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    align-items: center;
+    text-align: center;
+  }
+  .hidden { display: none !important; }
+  .big-btn, .answer, .small-btn {
+    font: inherit;
+    border: none;
+    cursor: pointer;
+    border-radius: 16px;
+    touch-action: manipulation;
+  }
+  .big-btn {
+    width: 100%;
+    max-width: 420px;
+    min-height: 64px;
+    padding: 14px 18px;
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: #fff;
+    background: var(--orange);
+  }
+  .big-btn.blue { background: var(--blue); }
+  .big-btn small { display: block; font-weight: 400; font-size: .9rem; opacity: .95; }
+  .big-btn:focus-visible, .answer:focus-visible, .small-btn:focus-visible { outline: 4px solid #f2c14e; outline-offset: 2px; }
+  .info {
+    width: 100%;
+    background: var(--blue-soft);
+    border: 2px solid var(--blue);
+    border-radius: 14px;
+    padding: 12px 16px;
+    text-align: left;
+    font-size: 1.05rem;
+    line-height: 1.5;
+  }
+  .progress { width: 100%; display: flex; gap: 6px; }
+  .progress span { flex: 1; height: 12px; border-radius: 6px; background: #d9e3ec; }
+  .progress span.ok { background: var(--green); }
+  .progress span.no { background: #e8a29b; }
+  .progress span.now { background: #f2c14e; }
+  .task { font-size: 1.2rem; margin: 0; }
+  .number { font-size: 3.4rem; font-weight: 800; letter-spacing: .04em; margin: 0; color: #6b3203; }
+  svg.line { width: 100%; max-width: 620px; height: auto; }
+  .answers { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .answer {
+    min-height: 84px;
+    font-size: 2rem;
+    font-weight: 800;
+    color: var(--ink);
+    background: #fff;
+    border: 3px solid var(--blue);
+  }
+  .answer.right { background: #dff3e6; border-color: var(--green); }
+  .answer.wrong { background: #fbe4e1; border-color: var(--red); }
+  .answer:disabled { cursor: default; }
+  .feedback { min-height: 3.2em; font-size: 1.1rem; line-height: 1.45; margin: 0; }
+  .feedback.good { color: var(--green); font-weight: 700; }
+  .feedback.bad { color: var(--red); }
+  .small-btn {
+    min-height: 52px;
+    padding: 10px 28px;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: #fff;
+    background: var(--blue);
+  }
+  .stars { display: flex; gap: 10px; justify-content: center; }
+  .stars svg { width: 64px; height: 64px; }
+  .result { font-size: 1.4rem; font-weight: 700; margin: 0; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div>
+      <h1>Runden</h1>
+      <p>Winterübung · Mathe</p>
+    </div>
+    <svg width="54" height="54" viewBox="0 0 48 48" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M24 4 V44 M6.7 14 L41.3 34 M6.7 34 L41.3 14 M18 7 L24 11 L30 7 M18 41 L24 37 L30 41 M7 21 L12 24 L7 27 M41 21 L36 24 L41 27"></path></svg>
+  </header>
+
+  <!-- Start -->
+  <section id="start" class="card">
+    <div class="info">
+      <b>So rundest du:</b> Schau auf die Ziffer rechts daneben.<br>
+      Bei <b>0, 1, 2, 3, 4</b> rundest du <b>ab</b>.<br>
+      Bei <b>5, 6, 7, 8, 9</b> rundest du <b>auf</b>.
+    </div>
+    <button class="big-btn" type="button" data-level="10">Level 1: Runde auf Zehner<small>10 Aufgaben</small></button>
+    <button class="big-btn blue" type="button" data-level="100">Level 2: Runde auf Hunderter<small>10 Aufgaben</small></button>
+  </section>
+
+  <!-- Game -->
+  <section id="game" class="card hidden" aria-live="polite">
+    <div class="progress" id="progress"></div>
+    <p class="task" id="task">Runde auf Zehner.</p>
+    <p class="number" id="number">0</p>
+    <svg class="line" id="line" viewBox="0 0 620 110" role="img" aria-label="Zahlenstrahl"></svg>
+    <div class="answers">
+      <button class="answer" type="button" id="a0">0</button>
+      <button class="answer" type="button" id="a1">0</button>
+    </div>
+    <p class="feedback" id="feedback"></p>
+    <button class="small-btn hidden" type="button" id="next">Weiter</button>
+  </section>
+
+  <!-- Result -->
+  <section id="end" class="card hidden">
+    <div class="stars" id="stars"></div>
+    <p class="result" id="result"></p>
+    <p id="praise" style="margin:0;font-size:1.1rem"></p>
+    <button class="big-btn" type="button" id="again">Nochmal spielen</button>
+    <button class="big-btn blue" type="button" id="menu">Anderes Level</button>
+  </section>
+</main>
+
+<script>
+(function () {
+  var ROUNDS = 10;
+  var level = 10;
+  var tasks = [];
+  var index = 0;
+  var results = [];
+
+  var el = function (id) { return document.getElementById(id); };
+  var startEl = el('start'), gameEl = el('game'), endEl = el('end');
+  var buttons = [el('a0'), el('a1')];
+
+  function randInt(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
+
+  function makeTask(step) {
+    var n;
+    do {
+      n = randInt(101, 989);
+    } while (n % step === 0);
+    var low = Math.floor(n / step) * step;
+    var high = low + step;
+    var rest = n - low;
+    var correct = (rest * 10 / step) >= 5 ? high : low;
+    return { n: n, low: low, high: high, correct: correct };
+  }
+
+  function makeTasks(step) {
+    var list = [];
+    var seen = {};
+    // two "tricky" tasks where the deciding digit is exactly 5
+    while (list.length < 2) {
+      var low = randInt(1, (1000 / step) - 1) * step;
+      var n = low + step / 2;
+      if (n > 999 || seen[n]) continue;
+      seen[n] = true;
+      list.push({ n: n, low: low, high: low + step, correct: low + step });
+    }
+    while (list.length < ROUNDS) {
+      var t = makeTask(step);
+      if (seen[t.n]) continue;
+      seen[t.n] = true;
+      list.push(t);
+    }
+    for (var i = list.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var tmp = list[i]; list[i] = list[j]; list[j] = tmp;
+    }
+    return list;
+  }
+
+  function drawLine(t) {
+    var svg = el('line');
+    var x0 = 40, x1 = 580, y = 62;
+    var k = (x1 - x0) / (t.high - t.low);
+    var minor = level === 10 ? 1 : 10;
+    var parts = [];
+    parts.push('<path d="M' + (x0 - 16) + ' ' + y + ' H' + (x1 + 16) + '" stroke="#1f2a36" stroke-width="3"/>');
+    for (var v = t.low; v <= t.high; v += minor) {
+      var x = x0 + (v - t.low) * k;
+      var mid = (v - t.low) === (t.high - t.low) / 2;
+      var end = v === t.low || v === t.high;
+      var h = end ? 18 : (mid ? 13 : 8);
+      parts.push('<path d="M' + x + ' ' + (y - h) + ' V' + (y + h) + '" stroke="#1f2a36" stroke-width="' + (end ? 3 : 2) + '"/>');
+    }
+    parts.push('<text x="' + x0 + '" y="' + (y + 42) + '" text-anchor="middle" font-size="22" font-weight="700" fill="#1f2a36">' + t.low + '</text>');
+    parts.push('<text x="' + x1 + '" y="' + (y + 42) + '" text-anchor="middle" font-size="22" font-weight="700" fill="#1f2a36">' + t.high + '</text>');
+    var xn = x0 + (t.n - t.low) * k;
+    parts.push('<circle cx="' + xn + '" cy="' + y + '" r="10" fill="#b45309"/>');
+    parts.push('<path d="M' + xn + ' 6 V' + (y - 14) + '" stroke="#b45309" stroke-width="3"/>');
+    parts.push('<path d="M' + (xn - 8) + ' ' + (y - 24) + ' L' + xn + ' ' + (y - 13) + ' L' + (xn + 8) + ' ' + (y - 24) + '" fill="none" stroke="#b45309" stroke-width="3"/>');
+    svg.innerHTML = parts.join('');
+    svg.setAttribute('aria-label', 'Zahlenstrahl von ' + t.low + ' bis ' + t.high + '. Die Zahl ' + t.n + ' ist markiert.');
+  }
+
+  function drawProgress() {
+    var html = '';
+    for (var i = 0; i < ROUNDS; i++) {
+      var cls = i < results.length ? (results[i] ? 'ok' : 'no') : (i === index ? 'now' : '');
+      html += '<span class="' + cls + '"></span>';
+    }
+    el('progress').innerHTML = html;
+  }
+
+  function show(section) {
+    [startEl, gameEl, endEl].forEach(function (s) { s.classList.add('hidden'); });
+    section.classList.remove('hidden');
+  }
+
+  function startGame(step) {
+    level = step;
+    tasks = makeTasks(step);
+    index = 0;
+    results = [];
+    show(gameEl);
+    showTask();
+  }
+
+  function showTask() {
+    var t = tasks[index];
+    el('task').textContent = level === 10 ? 'Runde auf Zehner.' : 'Runde auf Hunderter.';
+    el('number').textContent = t.n;
+    drawLine(t);
+    var opts = [t.low, t.high];
+    buttons.forEach(function (b, i) {
+      b.textContent = opts[i];
+      b.dataset.value = opts[i];
+      b.disabled = false;
+      b.classList.remove('right', 'wrong');
+    });
+    el('feedback').textContent = '';
+    el('feedback').className = 'feedback';
+    el('next').classList.add('hidden');
+    drawProgress();
+    buttons[0].focus();
+  }
+
+  function decidingDigit(t) {
+    return level === 10 ? t.n % 10 : Math.floor((t.n % 100) / 10);
+  }
+
+  function answer(btn) {
+    var t = tasks[index];
+    var value = Number(btn.dataset.value);
+    var ok = value === t.correct;
+    results.push(ok);
+    buttons.forEach(function (b) {
+      b.disabled = true;
+      if (Number(b.dataset.value) === t.correct) b.classList.add('right');
+    });
+    var fb = el('feedback');
+    if (ok) {
+      var praise = ['Super!', 'Richtig!', 'Toll gemacht!', 'Genau!', 'Klasse!'];
+      fb.textContent = praise[Math.floor(Math.random() * praise.length)] + ' ' + t.n + ' ≈ ' + t.correct;
+      fb.className = 'feedback good';
+    } else {
+      btn.classList.add('wrong');
+      var d = decidingDigit(t);
+      var place = level === 10 ? 'Einerziffer' : 'Zehnerziffer';
+      var rule = d >= 5 ? 'Bei 5, 6, 7, 8, 9 rundest du auf.' : 'Bei 0, 1, 2, 3, 4 rundest du ab.';
+      fb.textContent = 'Fast! Die ' + place + ' ist ' + d + '. ' + rule + ' Also: ' + t.n + ' ≈ ' + t.correct;
+      fb.className = 'feedback bad';
+    }
+    drawProgress();
+    var next = el('next');
+    next.textContent = index === ROUNDS - 1 ? 'Ergebnis ansehen' : 'Weiter';
+    next.classList.remove('hidden');
+    next.focus();
+  }
+
+  function starSvg(filled) {
+    return '<svg viewBox="0 0 48 48" aria-hidden="true"><polygon points="24,4 29.5,17 43,17.5 32.5,26.5 36,40 24,32.5 12,40 15.5,26.5 5,17.5 18.5,17" fill="' +
+      (filled ? '#f2c14e' : '#e3e8ee') + '" stroke="' + (filled ? '#9a6a10' : '#b8c2cc') + '" stroke-width="2.5" stroke-linejoin="round"/></svg>';
+  }
+
+  function finish() {
+    var right = results.filter(Boolean).length;
+    var stars = right >= 9 ? 3 : right >= 7 ? 2 : right >= 5 ? 1 : 0;
+    el('stars').innerHTML = starSvg(stars >= 1) + starSvg(stars >= 2) + starSvg(stars >= 3);
+    el('stars').setAttribute('aria-label', stars + ' von 3 Sternen');
+    el('result').textContent = 'Du hast ' + right + ' von ' + ROUNDS + ' Aufgaben richtig!';
+    el('praise').textContent = stars === 3 ? 'Du bist ein Runden-Profi!' :
+      stars === 2 ? 'Sehr gut! Schaffst du beim nächsten Mal alle?' :
+      stars === 1 ? 'Gut gemacht! Übe noch ein bisschen.' : 'Lies dir die Regel noch einmal durch und versuche es nochmal.';
+    show(endEl);
+    el('again').focus();
+  }
+
+  document.querySelectorAll('[data-level]').forEach(function (b) {
+    b.addEventListener('click', function () { startGame(Number(b.dataset.level)); });
+  });
+  buttons.forEach(function (b) { b.addEventListener('click', function () { answer(b); }); });
+  el('next').addEventListener('click', function () {
+    index++;
+    if (index >= ROUNDS) finish(); else showTask();
+  });
+  el('again').addEventListener('click', function () { startGame(level); });
+  el('menu').addEventListener('click', function () { show(startEl); });
+})();
+</script>
+</body>
+</html>
