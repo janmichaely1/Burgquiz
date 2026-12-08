@@ -1,0 +1,415 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bildergeschichten – Geschichten richtig ordnen</title>
+<style>
+  :root {
+    --ink: #1f2a36;
+    --blue: #2f5f8f;
+    --blue-dark: #1f3b57;
+    --blue-soft: #dce9f6;
+    --sky: #eef5fc;
+    --green: #2f7d4f;
+    --green-soft: #dff2e6;
+    --red: #b42318;
+    --red-soft: #fbe4e1;
+    --gold: #f2c14e;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; }
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    color: var(--ink);
+    background: var(--sky);
+    display: flex;
+    justify-content: center;
+    -webkit-tap-highlight-color: transparent;
+  }
+  main {
+    width: 100%;
+    max-width: 720px;
+    padding: 20px 18px 32px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+  header {
+    background: var(--blue-soft);
+    border-radius: 18px;
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  header h1 { margin: 0; font-size: 1.5rem; color: var(--blue-dark); }
+  header p { margin: 2px 0 0; font-size: .95rem; color: #2a4a6b; }
+  .card {
+    background: #fff;
+    border-radius: 18px;
+    padding: 22px 20px;
+    box-shadow: 0 1px 3px rgba(0,0,0,.08);
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    align-items: center;
+    text-align: center;
+  }
+  .hidden { display: none !important; }
+  button { font: inherit; border: none; cursor: pointer; touch-action: manipulation; }
+  button:focus-visible { outline: 4px solid var(--gold); outline-offset: 2px; }
+  .big-btn {
+    width: 100%;
+    max-width: 440px;
+    min-height: 64px;
+    padding: 12px 18px;
+    border-radius: 16px;
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: #fff;
+    background: var(--blue);
+  }
+  .big-btn small { display: block; font-weight: 400; font-size: .9rem; opacity: .95; }
+  .big-btn .done { display: inline-block; margin-left: 6px; color: var(--gold); }
+  .info {
+    width: 100%;
+    background: #fff8dc;
+    border: 2px solid #e2c15a;
+    border-radius: 14px;
+    padding: 12px 16px;
+    text-align: left;
+    font-size: 1.05rem;
+    line-height: 1.5;
+  }
+  .progress { width: 100%; display: flex; gap: 6px; }
+  .progress span { flex: 1; height: 12px; border-radius: 6px; background: #d9e3ec; }
+  .progress span.ok { background: var(--green); }
+  .progress span.no { background: #e8a29b; }
+  .progress span.now { background: var(--gold); }
+  .task { font-size: 1.2rem; margin: 0; line-height: 1.4; }
+  .starter {
+    margin: 0;
+    font-size: 2.2rem;
+    font-weight: 800;
+    color: var(--blue-dark);
+  }
+  .answers { width: 100%; display: grid; gap: 12px; }
+  .answers.three { grid-template-columns: repeat(3, 1fr); }
+  .answer {
+    min-height: 72px;
+    padding: 12px 14px;
+    border-radius: 16px;
+    font-size: 1.15rem;
+    font-weight: 700;
+    line-height: 1.35;
+    color: var(--ink);
+    background: #fff;
+    border: 3px solid #b7cde3;
+  }
+  .answer.sentence { font-weight: 600; text-align: left; }
+  .answer.right { background: var(--green-soft); border-color: var(--green); }
+  .answer.wrong { background: var(--red-soft); border-color: var(--red); }
+  .answer:disabled { cursor: default; }
+  .answer .num {
+    display: inline-flex;
+    width: 30px; height: 30px;
+    margin-right: 8px;
+    border-radius: 50%;
+    align-items: center; justify-content: center;
+    background: var(--green); color: #fff;
+    font-size: 1rem; vertical-align: 1px;
+  }
+  .feedback { min-height: 1.6em; margin: 0; font-size: 1.15rem; font-weight: 700; }
+  .feedback.good { color: var(--green); }
+  .feedback.bad { color: var(--red); }
+  .shake { animation: shake .35s; }
+  @keyframes shake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+  .stars { font-size: 2.6rem; letter-spacing: .1em; color: var(--gold); margin: 0; }
+  .score { font-size: 1.4rem; font-weight: 800; margin: 0; }
+  .small-btn {
+    min-height: 48px;
+    padding: 10px 20px;
+    border-radius: 14px;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--blue-dark);
+    background: var(--blue-soft);
+  }
+  @media (max-width: 520px) {
+    .answers.three { grid-template-columns: 1fr; }
+    .starter { font-size: 1.8rem; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div>
+      <h1>Bildergeschichten</h1>
+      <p>Geschichten richtig ordnen</p>
+    </div>
+    <svg width="54" height="54" viewBox="0 0 54 54" aria-hidden="true">
+      <rect x="4" y="8" width="20" height="16" rx="3" fill="#fff" stroke="#2f5f8f" stroke-width="2.5"/>
+      <rect x="30" y="8" width="20" height="16" rx="3" fill="#fff" stroke="#2f5f8f" stroke-width="2.5"/>
+      <rect x="4" y="30" width="20" height="16" rx="3" fill="#fff" stroke="#2f5f8f" stroke-width="2.5"/>
+      <rect x="30" y="30" width="20" height="16" rx="3" fill="#fff" stroke="#2f5f8f" stroke-width="2.5"/>
+      <text x="14" y="21" text-anchor="middle" font-size="11" font-weight="800" fill="#2f5f8f">1</text>
+      <text x="40" y="21" text-anchor="middle" font-size="11" font-weight="800" fill="#2f5f8f">2</text>
+      <text x="14" y="43" text-anchor="middle" font-size="11" font-weight="800" fill="#2f5f8f">3</text>
+      <text x="40" y="43" text-anchor="middle" font-size="11" font-weight="800" fill="#2f5f8f">4</text>
+    </svg>
+  </header>
+
+  <section id="start" class="card">
+    <div class="info">
+      <b>So geht's:</b> Eine gute Geschichte hat eine <b>Einleitung</b>, einen <b>Hauptteil</b> und einen <b>Schluss</b>.
+      Wähle eine Stufe. Fang am besten mit Stufe 1 an.
+    </div>
+    <button class="big-btn" data-level="0">Stufe 1 <span class="done" id="done0"></span><small>Satzanfänge sortieren</small></button>
+    <button class="big-btn" data-level="1">Stufe 2 <span class="done" id="done1"></span><small>Geschichten ordnen</small></button>
+    <button class="big-btn" data-level="2">Stufe 3 <span class="done" id="done2"></span><small>Spannender erzählen</small></button>
+  </section>
+
+  <section id="game" class="card hidden" aria-live="polite">
+    <div class="progress" id="progress"></div>
+    <p class="task" id="task"></p>
+    <p class="starter hidden" id="starter"></p>
+    <div class="answers" id="answers"></div>
+    <p class="feedback" id="feedback"></p>
+    <button class="big-btn hidden" id="next">Weiter</button>
+  </section>
+
+  <section id="end" class="card hidden">
+    <p class="stars" id="stars"></p>
+    <p class="score" id="score"></p>
+    <p class="task" id="praise"></p>
+    <button class="big-btn" id="again">Nochmal spielen</button>
+    <button class="small-btn" id="menu">Andere Stufe wählen</button>
+  </section>
+</main>
+
+<script>
+(function () {
+  var STARTERS = [
+    ['Eines Tages', 0], ['An einem kalten Morgen', 0], ['Es war einmal', 0], ['Am Sonntag', 0], ['Nach der Schule', 0],
+    ['Plötzlich', 1], ['Auf einmal', 1], ['Kurz darauf', 1], ['Da sah er', 1], ['Danach', 1], ['In diesem Moment', 1],
+    ['Zum Schluss', 2], ['Am Ende', 2], ['Seitdem', 2], ['Von nun an', 2]
+  ];
+  var PARTS = ['Einleitung', 'Hauptteil', 'Schluss'];
+
+  var STORIES = [
+    ['Am Morgen sieht Tim viel frischen Schnee im Garten.',
+     'Er rollt drei große Kugeln und setzt sie aufeinander.',
+     'Dann bekommt der Schneemann eine Nase aus einer Karotte.',
+     'Zum Schluss setzt Tim ihm stolz seine Mütze auf.'],
+    ['Am Sonntag backen Lina und Oma Plätzchen.',
+     'Zuerst kneten sie einen weichen Teig.',
+     'Danach stechen sie Sterne und Herzen aus.',
+     'Am Ende duftet die ganze Küche nach Zimt.'],
+    ['Nach der Schule zieht Ben seinen Schlitten auf den Hügel.',
+     'Oben setzt er sich darauf und saust los.',
+     'Plötzlich fährt er über eine Schanze und fällt in den Schnee.',
+     'Lachend klopft er sich den Schnee von der Jacke.'],
+    ['Mia hängt ein Vogelhäuschen in den Baum.',
+     'Sie füllt es mit Körnern und Nüssen.',
+     'Kurz darauf landet ein kleiner Spatz auf dem Dach.',
+     'Am Abend ist das Futter fast leer.'],
+    ['Auf dem Schulweg verliert Emma einen roten Handschuh.',
+     'In der Pause merkt sie, dass ihre Hand eiskalt ist.',
+     'Nach der Schule sucht sie den ganzen Weg ab.',
+     'Am Zaun findet sie ihn endlich wieder.'],
+    ['Paul will mit seinem Hund Bello im Park spielen.',
+     'Er wirft einen Stock weit über die Wiese.',
+     'Bello rennt los, doch er bringt einen Schuh zurück.',
+     'Paul lacht und sucht den Besitzer des Schuhs.']
+  ];
+
+  var BETTER = [
+    ['Blitzschnell flitzt der Hund davon.', 'Der Hund läuft weg.'],
+    ['Tim stapft durch den tiefen Schnee.', 'Tim geht in den Schnee.'],
+    ['Dem Mädchen kullern dicke Tränen über die Wangen.', 'Das Mädchen ist traurig.'],
+    ['Platsch! Der Ball landet mitten im Teich.', 'Der Ball ist im Wasser.'],
+    ['Mia jubelt vor Freude und hüpft auf und ab.', 'Mia freut sich.'],
+    ['Plötzlich rutscht Jonas aus und plumpst in den Schnee.', 'Jonas fällt hin.'],
+    ['Die Katze schleicht leise um die Ecke.', 'Die Katze geht um die Ecke.'],
+    ['Der Wind heult laut um das Haus.', 'Es ist windig.'],
+    ['Vorsichtig klettert Ali auf den hohen Baum.', 'Ali ist auf dem Baum.'],
+    ['Mit großen Augen starrt Lea auf das Geschenk.', 'Lea sieht das Geschenk.']
+  ];
+
+  var LEVELS = [
+    { rounds: 10, task: 'Wohin gehört dieser Satzanfang?' },
+    { rounds: 4, task: 'Tippe die Sätze in der richtigen Reihenfolge an. Was passiert zuerst?' },
+    { rounds: 8, task: 'Welcher Satz macht die Geschichte spannender? Tippe ihn an.' }
+  ];
+
+  var el = function (id) { return document.getElementById(id); };
+  var startEl = el('start'), gameEl = el('game'), endEl = el('end');
+  var answersEl = el('answers'), feedbackEl = el('feedback'), nextEl = el('next');
+  var level = 0, tasks = [], index = 0, results = [], step = 0, mistake = false;
+  var best = [0, 0, 0];
+
+  function shuffle(list) {
+    var a = list.slice();
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+
+  function show(section) {
+    [startEl, gameEl, endEl].forEach(function (s) { s.classList.toggle('hidden', s !== section); });
+    window.scrollTo(0, 0);
+  }
+
+  function drawProgress() {
+    var html = '';
+    for (var i = 0; i < tasks.length; i++) {
+      var cls = i < results.length ? (results[i] ? 'ok' : 'no') : (i === index ? 'now' : '');
+      html += '<span class="' + cls + '"></span>';
+    }
+    el('progress').innerHTML = html;
+  }
+
+  function button(text, cls) {
+    var b = document.createElement('button');
+    b.className = 'answer' + (cls ? ' ' + cls : '');
+    b.textContent = text;
+    answersEl.appendChild(b);
+    return b;
+  }
+
+  function lockAll() {
+    answersEl.querySelectorAll('button').forEach(function (b) { b.disabled = true; });
+  }
+
+  function finishRound(ok, text) {
+    results.push(ok);
+    feedbackEl.textContent = text;
+    feedbackEl.className = 'feedback ' + (ok ? 'good' : 'bad');
+    drawProgress();
+    nextEl.textContent = index + 1 < tasks.length ? 'Weiter' : 'Fertig';
+    nextEl.classList.remove('hidden');
+    nextEl.focus();
+  }
+
+  function startLevel(n) {
+    level = n;
+    index = 0;
+    results = [];
+    if (n === 0) tasks = shuffle(STARTERS).slice(0, LEVELS[0].rounds);
+    if (n === 1) tasks = shuffle(STORIES).slice(0, LEVELS[1].rounds);
+    if (n === 2) tasks = shuffle(BETTER).slice(0, LEVELS[2].rounds);
+    show(gameEl);
+    render();
+  }
+
+  function render() {
+    answersEl.innerHTML = '';
+    answersEl.className = 'answers';
+    feedbackEl.textContent = '';
+    feedbackEl.className = 'feedback';
+    nextEl.classList.add('hidden');
+    el('task').textContent = LEVELS[level].task;
+    el('starter').classList.toggle('hidden', level !== 0);
+    drawProgress();
+    var t = tasks[index];
+
+    if (level === 0) {
+      el('starter').textContent = t[0] + ' …';
+      answersEl.className = 'answers three';
+      PARTS.forEach(function (p, i) {
+        var b = button(p);
+        b.addEventListener('click', function () {
+          lockAll();
+          var right = answersEl.children[t[1]];
+          right.classList.add('right');
+          if (i === t[1]) {
+            finishRound(true, 'Super! Das passt in den ' + PARTS[t[1]] + '.');
+          } else {
+            b.classList.add('wrong');
+            finishRound(false, 'Nicht ganz. Das gehört in den ' + PARTS[t[1]] + '.');
+          }
+        });
+      });
+    }
+
+    if (level === 1) {
+      step = 0;
+      mistake = false;
+      shuffle([0, 1, 2, 3]).forEach(function (k) {
+        var b = button(t[k], 'sentence');
+        b.addEventListener('click', function () {
+          if (k === step) {
+            b.disabled = true;
+            b.classList.add('right');
+            b.innerHTML = '<span class="num">' + (step + 1) + '</span>';
+            b.appendChild(document.createTextNode(t[k]));
+            step++;
+            feedbackEl.textContent = '';
+            if (step === 4) {
+              Array.prototype.slice.call(answersEl.children)
+                .sort(function (x, y) { return Number(x.firstChild.textContent) - Number(y.firstChild.textContent); })
+                .forEach(function (x) { answersEl.appendChild(x); });
+              finishRound(!mistake, mistake ? 'Geschafft! Beim nächsten Mal klappt es ohne Fehler.' : 'Super! Die Geschichte ist richtig geordnet.');
+            }
+          } else {
+            mistake = true;
+            b.classList.remove('shake');
+            void b.offsetWidth;
+            b.classList.add('shake');
+            feedbackEl.textContent = step === 0 ? 'Überlege: Womit fängt die Geschichte an?' : 'Überlege: Was passiert als Nächstes?';
+            feedbackEl.className = 'feedback bad';
+          }
+        });
+      });
+    }
+
+    if (level === 2) {
+      var order = Math.random() < 0.5 ? [0, 1] : [1, 0];
+      order.forEach(function (k) {
+        var b = button(t[k], 'sentence');
+        b.addEventListener('click', function () {
+          lockAll();
+          var buttons = answersEl.children;
+          for (var i = 0; i < order.length; i++) {
+            if (order[i] === 0) buttons[i].classList.add('right');
+          }
+          if (k === 0) {
+            finishRound(true, 'Super! So wird die Geschichte lebendig.');
+          } else {
+            b.classList.add('wrong');
+            finishRound(false, 'Der grüne Satz erzählt genauer und spannender.');
+          }
+        });
+      });
+    }
+  }
+
+  nextEl.addEventListener('click', function () {
+    index++;
+    if (index < tasks.length) { render(); return; }
+    var right = results.filter(Boolean).length;
+    var ratio = right / tasks.length;
+    var stars = ratio === 1 ? 3 : ratio >= 0.6 ? 2 : 1;
+    best[level] = Math.max(best[level], stars);
+    el('done' + level).textContent = '★'.repeat(best[level]);
+    el('stars').textContent = '★'.repeat(stars) + '☆'.repeat(3 - stars);
+    el('score').textContent = right + ' von ' + tasks.length + ' richtig';
+    el('praise').textContent = stars === 3 ? 'Klasse! Du bist ein richtiger Geschichten-Profi.' :
+      stars === 2 ? 'Gut gemacht! Spiel noch einmal, dann schaffst du alle.' : 'Übung macht den Meister. Probier es gleich noch einmal!';
+    show(endEl);
+  });
+
+  document.querySelectorAll('#start .big-btn').forEach(function (b) {
+    b.addEventListener('click', function () { startLevel(Number(b.getAttribute('data-level'))); });
+  });
+  el('again').addEventListener('click', function () { startLevel(level); });
+  el('menu').addEventListener('click', function () { show(startEl); });
+})();
+</script>
+</body>
+</html>
