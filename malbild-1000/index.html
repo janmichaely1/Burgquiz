@@ -6,72 +6,91 @@
 <title>Malen nach Zahlen – Zahlenraum bis 1000</title>
 <style>
   * { box-sizing: border-box; }
-  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; color: #1f2a36; background: #eef3f8; -webkit-tap-highlight-color: transparent; }
-  main { max-width: 1100px; margin: 0 auto; padding: 16px; display: grid; grid-template-columns: minmax(0, 430px) minmax(0, 1fr); gap: 18px; align-items: start; }
-  header { grid-column: 1 / -1; background: #dce9f6; border-radius: 18px; padding: 12px 18px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
-  header h1 { margin: 0; font-size: 1.45rem; color: #1f3b57; }
-  header p { margin: 2px 0 0; color: #2a4a6b; }
-  .count { font-weight: 800; color: #1f3b57; font-size: 1.1rem; }
-  .pic { background: #fff; border-radius: 18px; padding: 10px; box-shadow: 0 1px 3px rgba(0,0,0,.08); position: sticky; top: 10px; }
-  #bild { width: 100%; height: auto; display: block; }
-  #bild .r { fill: #f1f1f1; stroke: #333; stroke-width: 2.5; stroke-linejoin: round; transition: fill .9s ease, stroke .9s ease; }
+  body { margin: 0; font-family: "Andika", "Comic Neue", "Segoe UI", system-ui, Arial, sans-serif; color: #1f2a36; background: #eaf2fb; -webkit-tap-highlight-color: transparent; font-size: 18px; }
+  main { max-width: 1100px; margin: 0 auto; padding: 14px; display: grid; grid-template-columns: minmax(0, 420px) minmax(0, 1fr); gap: 16px; align-items: start; }
+  header { grid-column: 1 / -1; background: #fff; border-radius: 22px; padding: 12px 18px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; box-shadow: 0 2px 0 #c9d8ea; }
+  header h1 { margin: 0; font-size: 1.7rem; color: #1f3b57; }
+  .dots { display: flex; gap: 6px; align-items: center; }
+  .dots span { width: 26px; height: 26px; border-radius: 50%; border: 2.5px solid #333; background: #fff; display: flex; align-items: center; justify-content: center; font-size: .8rem; font-weight: 800; }
+  .dots b { margin-left: 8px; font-size: 1.05rem; color: #1f3b57; }
+  .pic { background: #fff; border-radius: 22px; padding: 10px; box-shadow: 0 2px 0 #c9d8ea; position: sticky; top: 10px; }
+  #bild { width: 100%; height: auto; display: block; border-radius: 10px; }
+  #bild .r { fill: #f1f1f1; stroke: #333; stroke-width: 2.5; stroke-linejoin: round; transition: fill 1.2s ease, stroke 1.2s ease; }
   #bild .r.arm { fill: none; stroke: #f1f1f1; stroke-width: 5.5; }
   #bild .lbl { font-weight: 700; fill: #555; text-anchor: middle; font-family: system-ui, Arial, sans-serif; transition: opacity .6s; pointer-events: none; }
   #bild .lbl.off { opacity: 0; }
-  .panel { background: #fff; border-radius: 18px; padding: 18px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
-  .legend { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-  .st { display: flex; align-items: center; gap: 10px; min-height: 64px; padding: 8px 12px; border-radius: 14px; border: 2px solid #c9d5e2; background: #fff; text-align: left; font: inherit; cursor: pointer; color: inherit; }
-  .st .num { width: 38px; height: 38px; flex: none; border-radius: 50%; border: 2.5px solid #333; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 1.1rem; background: #fff; }
-  .st b { display: block; }
-  .st small { color: #4a5563; }
-  .st.done { border-color: #2f7d4f; background: #eef8f1; }
-  .st.done .num { color: #fff; border-color: #333; }
-  .st:focus-visible, button:focus-visible, input:focus-visible { outline: 3px solid #f2c14e; outline-offset: 2px; }
-  .intro { margin: 0 0 12px; line-height: 1.5; }
-  .task h2 { margin: 0 0 4px; font-size: 1.3rem; display: flex; align-items: center; gap: 10px; }
-  .task h2 .num { width: 36px; height: 36px; border-radius: 50%; border: 2.5px solid #333; display: inline-flex; align-items: center; justify-content: center; font-size: 1.05rem; }
-  .task .sub { margin: 0 0 14px; color: #4a5563; }
-  .q { margin: 0 0 14px; padding: 12px; border-radius: 14px; background: #f6f9fc; border: 1.5px solid #d6e0ea; }
-  .row { display: flex; flex-wrap: wrap; gap: 12px 22px; align-items: center; }
-  .item { display: flex; align-items: center; gap: 8px; font-size: 1.25rem; }
-  input.ans { width: 84px; height: 46px; font: inherit; font-size: 1.25rem; text-align: center; border: 2.5px solid #9fb3c8; border-radius: 10px; background: #fff; }
+  .panel { background: #fff; border-radius: 22px; padding: 18px; box-shadow: 0 2px 0 #c9d8ea; }
+  .how { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 0 0 16px; }
+  .how div { background: #fff8dc; border: 2px solid #e2c15a; border-radius: 16px; padding: 10px; text-align: center; font-size: 1rem; line-height: 1.3; }
+  .how div span { display: block; font-size: 1.8rem; }
+  .legend { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .st { position: relative; display: flex; align-items: center; gap: 12px; min-height: 84px; padding: 10px 40px 10px 14px; border-radius: 18px; border: 3px solid #c9d5e2; background: #fff; text-align: left; font: inherit; cursor: pointer; color: inherit; box-shadow: 0 3px 0 #c9d5e2; }
+  .st:active { transform: translateY(2px); box-shadow: 0 1px 0 #c9d5e2; }
+  .st .num { width: 52px; height: 52px; flex: none; border-radius: 50%; border: 3px solid #333; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 1.5rem; background: #fff; }
+  .st .txt b { display: block; font-size: 1.15rem; }
+  .st .txt small { color: #4a5563; font-size: .95rem; }
+  .st .ic { position: absolute; right: 12px; top: 8px; font-size: 1.4rem; }
+  .st.done { border-color: #2f7d4f; background: #eef8f1; box-shadow: 0 3px 0 #9fd0b0; }
+  .st:focus-visible, button:focus-visible, input:focus-visible { outline: 4px solid #f2c14e; outline-offset: 2px; }
+  .intro { margin: 0 0 12px; line-height: 1.5; font-size: 1.1rem; }
+  .top { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .task h2 { margin: 0; font-size: 1.5rem; display: flex; align-items: center; gap: 12px; }
+  .task h2 .num { width: 48px; height: 48px; border-radius: 50%; border: 3px solid #333; display: inline-flex; align-items: center; justify-content: center; font-size: 1.4rem; }
+  .task .sub { margin: 0 0 14px; font-size: 1.15rem; line-height: 1.45; background: #eef5fc; border-radius: 14px; padding: 10px 14px; }
+  .q { margin: 0 0 14px; padding: 14px; border-radius: 16px; background: #f6f9fc; border: 2px solid #d6e0ea; }
+  .row { display: flex; flex-wrap: wrap; gap: 14px 26px; align-items: center; }
+  .item { display: flex; align-items: center; gap: 10px; font-size: 1.45rem; font-weight: 600; }
+  input.ans { width: 100px; height: 56px; font: inherit; font-size: 1.5rem; font-weight: 700; text-align: center; border: 3px solid #9fb3c8; border-radius: 12px; background: #fff; }
   input.ans.ok { border-color: #2f7d4f; background: #e5f5ea; }
   input.ans.bad { border-color: #b42318; background: #fbe4e1; }
-  .btns { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 6px; }
-  .btn { min-height: 50px; padding: 10px 20px; border-radius: 14px; border: none; font: inherit; font-weight: 800; font-size: 1.05rem; cursor: pointer; }
-  .btn.main { background: #2f5f8f; color: #fff; }
-  .btn.soft { background: #dce9f6; color: #1f3b57; }
-  .fb { min-height: 1.5em; font-weight: 700; margin: 10px 0 0; }
-  .fb.good { color: #2f7d4f; } .fb.bad { color: #b42318; }
-  .chips { display: flex; flex-wrap: wrap; gap: 10px; }
-  .chip { min-width: 74px; min-height: 48px; padding: 8px 12px; border-radius: 12px; border: 2.5px solid #9fb3c8; background: #fff; font: inherit; font-size: 1.25rem; font-weight: 700; cursor: pointer; }
+  .btns { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 8px; }
+  .btn { min-height: 58px; padding: 10px 22px; border-radius: 16px; border: none; font: inherit; font-weight: 800; font-size: 1.15rem; cursor: pointer; }
+  .btn.main { background: #2f7d4f; color: #fff; box-shadow: 0 4px 0 #1d5534; flex: 1; min-width: 200px; font-size: 1.3rem; }
+  .btn.soft { background: #dce9f6; color: #1f3b57; box-shadow: 0 3px 0 #b5cbe2; }
+  .btn.back { background: #fff; border: 3px solid #9fb3c8; color: #1f3b57; min-height: 48px; padding: 6px 16px; font-size: 1.05rem; }
+  .fb { margin: 12px 0 0; border-radius: 16px; padding: 0; font-size: 1.15rem; line-height: 1.45; }
+  .fb.good { background: #e5f5ea; border: 3px solid #2f7d4f; padding: 12px 16px; color: #1d5534; font-weight: 700; }
+  .fb.bad { background: #fff8dc; border: 3px solid #e2c15a; padding: 12px 16px; }
+  .fb.bad b { color: #b42318; }
+  .chips { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; }
+  .chip { min-width: 84px; min-height: 56px; padding: 8px 14px; border-radius: 14px; border: 3px solid #9fb3c8; background: #fff; font: inherit; font-size: 1.45rem; font-weight: 800; cursor: pointer; box-shadow: 0 3px 0 #c9d5e2; }
   .chip.used { visibility: hidden; }
-  .order { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; min-height: 52px; margin-top: 10px; padding: 6px 10px; border: 2px dashed #9fb3c8; border-radius: 12px; font-size: 1.2rem; font-weight: 700; }
+  .order { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; min-height: 60px; margin-top: 12px; padding: 8px 12px; border: 3px dashed #9fb3c8; border-radius: 14px; font-size: 1.45rem; font-weight: 800; }
+  .order:empty::before { content: 'Hier erscheint deine Reihe'; color: #8a96a3; font-size: 1rem; font-weight: 400; }
   .order span.sep { color: #6b7480; }
-  .shake { animation: shake .35s; }
-  @keyframes shake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+  .shake { animation: shake .35s; border-color: #b42318 !important; }
+  @keyframes shake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-7px); } 75% { transform: translateX(7px); } }
   .grid { display: inline-grid; gap: 0; }
-  .grid .cell { width: 74px; height: 52px; border: 2px solid #333; margin: -1px; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; font-weight: 700; background: #fff; }
-  .grid .cell input.ans { width: 64px; height: 42px; border-width: 2px; }
-  .riddle { font-size: 1.08rem; line-height: 1.5; margin: 0 0 8px; }
-  .finish { text-align: center; padding: 20px 10px; }
-  .finish h2 { font-size: 1.6rem; margin: 0 0 6px; color: #2f7d4f; }
-  @media (max-width: 820px) { main { grid-template-columns: 1fr; } .pic { position: static; max-width: 460px; margin: 0 auto; width: 100%; } }
-  @media (max-width: 460px) { .legend { grid-template-columns: 1fr; } }
+  .grid .cell { width: 90px; height: 62px; border: 2.5px solid #333; margin: -1px; display: flex; align-items: center; justify-content: center; font-size: 1.45rem; font-weight: 800; background: #fff; }
+  .grid .cell input.ans { width: 78px; height: 50px; border-width: 2.5px; }
+  .riddle { font-size: 1.2rem; line-height: 1.55; margin: 0 0 10px; }
+  .finish { text-align: center; padding: 10px 10px 18px; }
+  .finish h2 { font-size: 2rem; margin: 0 0 6px; color: #2f7d4f; }
+  .finish p { font-size: 1.2rem; }
+  .party { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,.6); z-index: 9; animation: fade 2.2s forwards; pointer-events: none; }
+  .party div { background: #fff; border: 4px solid #2f7d4f; border-radius: 26px; padding: 22px 30px; font-size: 1.6rem; font-weight: 800; color: #1d5534; text-align: center; box-shadow: 0 8px 30px rgba(0,0,0,.15); }
+  .party div span { display: block; font-size: 3rem; }
+  @keyframes fade { 0% { opacity: 0; } 12% { opacity: 1; } 80% { opacity: 1; } 100% { opacity: 0; } }
+  @media (max-width: 860px) {
+    main { grid-template-columns: 1fr; }
+    .pic { position: static; max-width: 420px; margin: 0 auto; width: 100%; }
+    body.in-task .pic { display: none; }
+  }
+  @media (max-width: 520px) { .legend { grid-template-columns: 1fr; } .how { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
 <main>
   <header>
-    <div><h1>Malen nach Zahlen</h1><p>Zahlenraum bis 1000 · Löse die Aufgaben, dann malt sich das Bild aus.</p></div>
-    <span class="count" id="count">0 von 8 Farben</span>
+    <h1>🎨 Mal das Kakao-Bild aus!</h1>
+    <div class="dots" id="dots" aria-label="Fortschritt"></div>
   </header>
   <div class="pic"><svg id="bild" viewBox="0 0 600 780" role="img" aria-label="Malen-nach-Zahlen-Bild: eine Tasse Kakao mit Sahne, Zuckerstange, Marshmallows, Sternen und Schneeflocken"><g class="regions"><rect class="r" data-n="2" x="0" y="0" width="600" height="780"></rect><path class="r" data-n="3" d="M0 590 C120 545 260 600 380 585 C470 575 540 545 600 560 L600 780 L0 780 Z"></path><path d="M0 650 C150 615 300 665 600 625 M0 712 C180 680 360 730 600 690" fill="none" stroke="#333" stroke-width="2"></path><path d="M92.0 108.0 L92.0 68.0 M92.0 91.4 L81.0 80.4 M92.0 91.4 L103.0 80.4 M92.0 78.4 L83.9 70.3 M92.0 78.4 L100.1 70.3 M102.4 114.0 L137.0 94.0 M116.8 105.7 L120.8 90.6 M116.8 105.7 L131.8 109.7 M128.0 99.2 L131.0 88.1 M128.0 99.2 L139.1 102.2 M102.4 126.0 L137.0 146.0 M116.8 134.3 L131.8 130.3 M116.8 134.3 L120.8 149.4 M128.0 140.8 L139.1 137.8 M128.0 140.8 L131.0 151.9 M92.0 132.0 L92.0 172.0 M92.0 148.6 L103.0 159.6 M92.0 148.6 L81.0 159.6 M92.0 161.6 L100.1 169.7 M92.0 161.6 L83.9 169.7 M81.6 126.0 L47.0 146.0 M67.2 134.3 L63.2 149.4 M67.2 134.3 L52.2 130.3 M56.0 140.8 L53.0 151.9 M56.0 140.8 L44.9 137.8 M81.6 114.0 L47.0 94.0 M67.2 105.7 L52.2 109.7 M67.2 105.7 L63.2 90.6 M56.0 99.2 L44.9 102.2 M56.0 99.2 L53.0 88.1 " fill="none" stroke="#333" stroke-width="10" stroke-linecap="round"></path><path class="r arm" data-n="6" d="M92.0 108.0 L92.0 68.0 M92.0 91.4 L81.0 80.4 M92.0 91.4 L103.0 80.4 M92.0 78.4 L83.9 70.3 M92.0 78.4 L100.1 70.3 M102.4 114.0 L137.0 94.0 M116.8 105.7 L120.8 90.6 M116.8 105.7 L131.8 109.7 M128.0 99.2 L131.0 88.1 M128.0 99.2 L139.1 102.2 M102.4 126.0 L137.0 146.0 M116.8 134.3 L131.8 130.3 M116.8 134.3 L120.8 149.4 M128.0 140.8 L139.1 137.8 M128.0 140.8 L131.0 151.9 M92.0 132.0 L92.0 172.0 M92.0 148.6 L103.0 159.6 M92.0 148.6 L81.0 159.6 M92.0 161.6 L100.1 169.7 M92.0 161.6 L83.9 169.7 M81.6 126.0 L47.0 146.0 M67.2 134.3 L63.2 149.4 M67.2 134.3 L52.2 130.3 M56.0 140.8 L53.0 151.9 M56.0 140.8 L44.9 137.8 M81.6 114.0 L47.0 94.0 M67.2 105.7 L52.2 109.7 M67.2 105.7 L63.2 90.6 M56.0 99.2 L44.9 102.2 M56.0 99.2 L53.0 88.1 " fill="none" stroke-width="5.5" stroke-linecap="round"></path><circle class="r" data-n="6" cx="92" cy="120" r="14"></circle><path d="M562.0 106.0 L562.0 86.0 M562.0 100.4 L555.2 93.6 M562.0 100.4 L568.8 93.6 M562.0 92.4 L557.0 87.4 M562.0 92.4 L567.0 87.4 M572.4 112.0 L589.7 102.0 M577.2 109.2 L579.7 99.9 M577.2 109.2 L586.5 111.7 M584.2 105.2 L586.0 98.4 M584.2 105.2 L591.0 107.0 M572.4 124.0 L589.7 134.0 M577.2 126.8 L586.5 124.3 M577.2 126.8 L579.7 136.1 M584.2 130.8 L591.0 129.0 M584.2 130.8 L586.0 137.6 M562.0 130.0 L562.0 150.0 M562.0 135.6 L568.8 142.4 M562.0 135.6 L555.2 142.4 M562.0 143.6 L567.0 148.6 M562.0 143.6 L557.0 148.6 M551.6 124.0 L534.3 134.0 M546.8 126.8 L544.3 136.1 M546.8 126.8 L537.5 124.3 M539.8 130.8 L538.0 137.6 M539.8 130.8 L533.0 129.0 M551.6 112.0 L534.3 102.0 M546.8 109.2 L537.5 111.7 M546.8 109.2 L544.3 99.9 M539.8 105.2 L533.0 107.0 M539.8 105.2 L538.0 98.4 " fill="none" stroke="#333" stroke-width="10" stroke-linecap="round"></path><path class="r arm" data-n="6" d="M562.0 106.0 L562.0 86.0 M562.0 100.4 L555.2 93.6 M562.0 100.4 L568.8 93.6 M562.0 92.4 L557.0 87.4 M562.0 92.4 L567.0 87.4 M572.4 112.0 L589.7 102.0 M577.2 109.2 L579.7 99.9 M577.2 109.2 L586.5 111.7 M584.2 105.2 L586.0 98.4 M584.2 105.2 L591.0 107.0 M572.4 124.0 L589.7 134.0 M577.2 126.8 L586.5 124.3 M577.2 126.8 L579.7 136.1 M584.2 130.8 L591.0 129.0 M584.2 130.8 L586.0 137.6 M562.0 130.0 L562.0 150.0 M562.0 135.6 L568.8 142.4 M562.0 135.6 L555.2 142.4 M562.0 143.6 L567.0 148.6 M562.0 143.6 L557.0 148.6 M551.6 124.0 L534.3 134.0 M546.8 126.8 L544.3 136.1 M546.8 126.8 L537.5 124.3 M539.8 130.8 L538.0 137.6 M539.8 130.8 L533.0 129.0 M551.6 112.0 L534.3 102.0 M546.8 109.2 L537.5 111.7 M546.8 109.2 L544.3 99.9 M539.8 105.2 L533.0 107.0 M539.8 105.2 L538.0 98.4 " fill="none" stroke-width="5.5" stroke-linecap="round"></path><circle class="r" data-n="6" cx="562" cy="118" r="14"></circle><path d="M70.0 333.0 L70.0 299.0 M70.0 319.7 L60.2 309.9 M70.0 319.7 L79.8 309.9 M70.0 308.2 L62.8 301.0 M70.0 308.2 L77.2 301.0 M80.4 339.0 L109.8 322.0 M91.9 332.4 L95.5 319.0 M91.9 332.4 L105.2 335.9 M101.9 326.6 L104.5 316.8 M101.9 326.6 L111.6 329.2 M80.4 351.0 L109.8 368.0 M91.9 357.6 L105.2 354.1 M91.9 357.6 L95.5 371.0 M101.9 363.4 L111.6 360.8 M101.9 363.4 L104.5 373.2 M70.0 357.0 L70.0 391.0 M70.0 370.3 L79.8 380.1 M70.0 370.3 L60.2 380.1 M70.0 381.8 L77.2 389.0 M70.0 381.8 L62.8 389.0 M59.6 351.0 L30.2 368.0 M48.1 357.6 L44.5 371.0 M48.1 357.6 L34.8 354.1 M38.1 363.4 L35.5 373.2 M38.1 363.4 L28.4 360.8 M59.6 339.0 L30.2 322.0 M48.1 332.4 L34.8 335.9 M48.1 332.4 L44.5 319.0 M38.1 326.6 L28.4 329.2 M38.1 326.6 L35.5 316.8 " fill="none" stroke="#333" stroke-width="10" stroke-linecap="round"></path><path class="r arm" data-n="6" d="M70.0 333.0 L70.0 299.0 M70.0 319.7 L60.2 309.9 M70.0 319.7 L79.8 309.9 M70.0 308.2 L62.8 301.0 M70.0 308.2 L77.2 301.0 M80.4 339.0 L109.8 322.0 M91.9 332.4 L95.5 319.0 M91.9 332.4 L105.2 335.9 M101.9 326.6 L104.5 316.8 M101.9 326.6 L111.6 329.2 M80.4 351.0 L109.8 368.0 M91.9 357.6 L105.2 354.1 M91.9 357.6 L95.5 371.0 M101.9 363.4 L111.6 360.8 M101.9 363.4 L104.5 373.2 M70.0 357.0 L70.0 391.0 M70.0 370.3 L79.8 380.1 M70.0 370.3 L60.2 380.1 M70.0 381.8 L77.2 389.0 M70.0 381.8 L62.8 389.0 M59.6 351.0 L30.2 368.0 M48.1 357.6 L44.5 371.0 M48.1 357.6 L34.8 354.1 M38.1 363.4 L35.5 373.2 M38.1 363.4 L28.4 360.8 M59.6 339.0 L30.2 322.0 M48.1 332.4 L34.8 335.9 M48.1 332.4 L44.5 319.0 M38.1 326.6 L28.4 329.2 M38.1 326.6 L35.5 316.8 " fill="none" stroke-width="5.5" stroke-linecap="round"></path><circle class="r" data-n="6" cx="70" cy="345" r="14"></circle><path d="M535.0 648.0 L535.0 616.0 M535.0 635.8 L525.7 626.5 M535.0 635.8 L544.3 626.5 M535.0 624.8 L528.2 618.0 M535.0 624.8 L541.8 618.0 M545.4 654.0 L573.1 638.0 M556.0 647.9 L559.4 635.1 M556.0 647.9 L568.7 651.3 M565.5 642.4 L568.0 633.0 M565.5 642.4 L574.8 644.9 M545.4 666.0 L573.1 682.0 M556.0 672.1 L568.7 668.7 M556.0 672.1 L559.4 684.9 M565.5 677.6 L574.8 675.1 M565.5 677.6 L568.0 687.0 M535.0 672.0 L535.0 704.0 M535.0 684.2 L544.3 693.5 M535.0 684.2 L525.7 693.5 M535.0 695.2 L541.8 702.0 M535.0 695.2 L528.2 702.0 M524.6 666.0 L496.9 682.0 M514.0 672.1 L510.6 684.9 M514.0 672.1 L501.3 668.7 M504.5 677.6 L502.0 687.0 M504.5 677.6 L495.2 675.1 M524.6 654.0 L496.9 638.0 M514.0 647.9 L501.3 651.3 M514.0 647.9 L510.6 635.1 M504.5 642.4 L495.2 644.9 M504.5 642.4 L502.0 633.0 " fill="none" stroke="#333" stroke-width="10" stroke-linecap="round"></path><path class="r arm" data-n="6" d="M535.0 648.0 L535.0 616.0 M535.0 635.8 L525.7 626.5 M535.0 635.8 L544.3 626.5 M535.0 624.8 L528.2 618.0 M535.0 624.8 L541.8 618.0 M545.4 654.0 L573.1 638.0 M556.0 647.9 L559.4 635.1 M556.0 647.9 L568.7 651.3 M565.5 642.4 L568.0 633.0 M565.5 642.4 L574.8 644.9 M545.4 666.0 L573.1 682.0 M556.0 672.1 L568.7 668.7 M556.0 672.1 L559.4 684.9 M565.5 677.6 L574.8 675.1 M565.5 677.6 L568.0 687.0 M535.0 672.0 L535.0 704.0 M535.0 684.2 L544.3 693.5 M535.0 684.2 L525.7 693.5 M535.0 695.2 L541.8 702.0 M535.0 695.2 L528.2 702.0 M524.6 666.0 L496.9 682.0 M514.0 672.1 L510.6 684.9 M514.0 672.1 L501.3 668.7 M504.5 677.6 L502.0 687.0 M504.5 677.6 L495.2 675.1 M524.6 654.0 L496.9 638.0 M514.0 647.9 L501.3 651.3 M514.0 647.9 L510.6 635.1 M504.5 642.4 L495.2 644.9 M504.5 642.4 L502.0 633.0 " fill="none" stroke-width="5.5" stroke-linecap="round"></path><circle class="r" data-n="6" cx="535" cy="660" r="14"></circle><polygon class="r" data-n="4" points="255.0,48.0 262.9,67.1 283.5,68.7 267.8,82.2 272.6,102.3 255.0,91.5 237.4,102.3 242.2,82.2 226.5,68.7 247.1,67.1"></polygon><polygon class="r" data-n="4" points="555.0,277.0 562.4,294.8 581.6,296.3 567.0,308.9 571.5,327.7 555.0,317.6 538.5,327.7 543.0,308.9 528.4,296.3 547.6,294.8"></polygon><polygon class="r" data-n="4" points="45.0,464.0 51.9,480.5 69.7,482.0 56.1,493.6 60.3,511.0 45.0,501.7 29.7,511.0 33.9,493.6 20.3,482.0 38.1,480.5"></polygon><polygon class="r" data-n="4" points="432.0,698.0 439.9,717.1 460.5,718.7 444.8,732.2 449.6,752.3 432.0,741.5 414.4,752.3 419.2,732.2 403.5,718.7 424.1,717.1"></polygon><polygon class="r" data-n="4" points="215.0,668.0 220.8,682.0 235.9,683.2 224.4,693.1 227.9,707.8 215.0,699.9 202.1,707.8 205.6,693.1 194.1,683.2 209.2,682.0"></polygon><polygon class="r" data-n="8" points="391.7,342.8 393.2,336.4 394.7,330.1 396.2,323.8 397.7,317.4 374.3,311.9 372.8,318.2 371.3,324.6 369.8,330.9 368.3,337.2"></polygon><polygon class="r" data-n="7" points="397.7,317.4 399.2,311.1 400.7,304.8 402.2,298.4 403.7,292.1 380.3,286.6 378.8,292.9 377.3,299.2 375.8,305.6 374.3,311.9"></polygon><polygon class="r" data-n="8" points="403.7,292.1 405.2,285.8 406.7,279.4 408.2,273.1 409.7,266.8 386.3,261.2 384.8,267.6 383.3,273.9 381.8,280.2 380.3,286.6"></polygon><polygon class="r" data-n="7" points="409.7,266.8 411.2,260.4 412.7,254.1 414.2,247.8 415.7,241.4 392.3,235.9 390.8,242.2 389.3,248.6 387.8,254.9 386.3,261.2"></polygon><polygon class="r" data-n="8" points="415.7,241.4 417.2,235.1 418.7,228.8 420.2,222.4 421.7,216.1 398.3,210.6 396.8,216.9 395.3,223.2 393.8,229.6 392.3,235.9"></polygon><polygon class="r" data-n="7" points="421.7,216.1 423.2,209.8 424.7,203.4 426.2,197.1 427.7,190.8 404.3,185.2 402.8,191.6 401.3,197.9 399.8,204.2 398.3,210.6"></polygon><polygon class="r" data-n="8" points="427.7,190.8 429.2,184.4 430.7,178.1 432.2,171.8 433.7,165.4 410.3,159.9 408.8,166.2 407.3,172.6 405.8,178.9 404.3,185.2"></polygon><polygon class="r" data-n="7" points="433.7,165.4 435.2,159.1 436.8,151.9 437.2,146.5 438.0,142.3 414.5,137.8 413.4,143.5 413.2,148.1 411.8,153.6 410.3,159.9"></polygon><polygon class="r" data-n="8" points="437.7,143.8 439.0,139.7 440.5,136.5 442.3,133.5 444.6,130.8 447.7,127.9 431.3,110.4 427.1,114.4 422.9,119.4 419.4,124.9 416.7,130.9 414.8,136.3"></polygon><polygon class="r" data-n="7" points="446.6,128.9 450.0,126.4 453.1,124.7 456.3,123.4 459.8,122.5 464.0,122.0 461.0,98.2 455.3,98.9 448.9,100.5 442.9,102.9 437.1,106.1 432.4,109.5"></polygon><polygon class="r" data-n="8" points="462.5,122.1 466.8,122.1 470.2,122.5 473.7,123.4 476.9,124.7 480.7,126.7 492.2,105.7 487.1,102.9 481.1,100.5 474.7,98.9 468.3,98.1 462.5,98.1"></polygon><polygon class="r" data-n="7" points="479.4,125.9 482.8,128.4 485.4,130.8 487.7,133.5 489.5,136.5 491.3,140.4 513.0,130.2 510.6,124.9 507.1,119.4 502.9,114.4 498.1,109.9 493.5,106.5"></polygon><polygon class="r" data-n="8" points="490.8,139.0 492.1,143.0 492.8,146.5 493.0,150.4 493.0,155.0 493.0,160.0 517.0,160.0 517.0,155.0 517.0,149.6 516.6,143.5 515.4,137.1 513.6,131.6"></polygon><polygon class="r" data-n="7" points="493.0,160.0 493.0,165.0 493.0,170.0 493.0,175.0 493.0,180.0 493.0,185.0 517.0,185.0 517.0,180.0 517.0,175.0 517.0,170.0 517.0,165.0 517.0,160.0"></polygon><polygon class="r" data-n="8" points="493.0,185.0 493.0,190.0 517.0,190.0 517.0,185.0"></polygon><path class="r" data-n="1" d="M440 392 C540 372 555 535 425 552 L430 515 C505 505 500 420 444 430 Z"></path><path class="r" data-n="1" d="M150 330 C150 450 160 560 205 615 C240 650 360 650 395 615 C440 560 450 450 450 330 Z"></path><ellipse class="r" data-n="3" cx="300" cy="330" rx="150" ry="30"></ellipse><path class="r" data-n="5" d="M300.0 563.9 C222.5 511.2 231.8 446.1 300.0 483.3 C368.2 446.1 377.5 511.2 300.0 563.9 Z"></path><path class="r" data-n="5" d="M208.0 430.9 C180.5 412.2 183.8 389.1 208.0 402.3 C232.2 389.1 235.5 412.2 208.0 430.9 Z"></path><path class="r" data-n="5" d="M392.0 430.9 C364.5 412.2 367.8 389.1 392.0 402.3 C416.2 389.1 419.5 412.2 392.0 430.9 Z"></path><path class="r" data-n="5" d="M215.0 585.9 C187.5 567.2 190.8 544.1 215.0 557.3 C239.2 544.1 242.5 567.2 215.0 585.9 Z"></path><path class="r" data-n="5" d="M385.0 585.9 C357.5 567.2 360.8 544.1 385.0 557.3 C409.2 544.1 412.5 567.2 385.0 585.9 Z"></path><rect class="r" data-n="7" x="168" y="300" width="52" height="40" rx="11"></rect><ellipse cx="194.0" cy="309" rx="20.0" ry="6" fill="none" stroke="#333" stroke-width="2"></ellipse><rect class="r" data-n="7" x="70" y="600" width="62" height="52" rx="11"></rect><ellipse cx="101.0" cy="609" rx="25.0" ry="6" fill="none" stroke="#333" stroke-width="2"></ellipse><rect class="r" data-n="7" x="120" y="662" width="62" height="52" rx="11"></rect><ellipse cx="151.0" cy="671" rx="25.0" ry="6" fill="none" stroke="#333" stroke-width="2"></ellipse><path class="r" data-n="7" d="M190 330 C168 300 190 262 228 266 C214 236 240 204 272 212 C262 184 290 160 318 168 C312 146 326 128 340 118 C346 140 360 156 350 178 C380 178 402 206 386 228 C420 232 432 272 410 300 C418 318 404 334 380 334 Z"></path><path d="M212 300 C260 292 330 296 390 302 M238 250 C280 240 330 244 372 252 M282 200 C310 192 334 196 350 202" fill="none" stroke="#333" stroke-width="2"></path></g><g class="labels"><text class="lbl" data-l="2" x="40" y="40" font-size="17">2</text><text class="lbl" data-l="2" x="330" y="52" font-size="17">2</text><text class="lbl" data-l="2" x="575" y="200" font-size="17">2</text><text class="lbl" data-l="2" x="28" y="235" font-size="17">2</text><text class="lbl" data-l="2" x="565" y="470" font-size="17">2</text><text class="lbl" data-l="2" x="175" y="215" font-size="17">2</text><text class="lbl" data-l="2" x="520" y="45" font-size="17">2</text><text class="lbl" data-l="3" x="300" y="745" font-size="17">3</text><text class="lbl" data-l="3" x="565" y="740" font-size="17">3</text><text class="lbl" data-l="3" x="560" y="610" font-size="17">3</text><text class="lbl" data-l="3" x="30" y="760" font-size="17">3</text><text class="lbl" data-l="6" x="92" y="126" font-size="15">6</text><text class="lbl" data-l="6" x="562" y="124" font-size="15">6</text><text class="lbl" data-l="6" x="70" y="351" font-size="15">6</text><text class="lbl" data-l="6" x="535" y="666" font-size="15">6</text><text class="lbl" data-l="4" x="255" y="85" font-size="15">4</text><text class="lbl" data-l="4" x="555" y="312" font-size="15">4</text><text class="lbl" data-l="4" x="45" y="497" font-size="15">4</text><text class="lbl" data-l="4" x="432" y="735" font-size="15">4</text><text class="lbl" data-l="4" x="215" y="697" font-size="15">4</text><text class="lbl" data-l="8" x="395.0" y="281.6666666666667" font-size="12">8</text><text class="lbl" data-l="8" x="419.0" y="180.33333333333331" font-size="12">8</text><text class="lbl" data-l="8" x="477.3606797749979" y="116.95773934819385" font-size="12">8</text><text class="lbl" data-l="1" x="510" y="470" font-size="17">1</text><text class="lbl" data-l="3" x="300" y="352" font-size="14">3</text><text class="lbl" data-l="1" x="300" y="400" font-size="17">1</text><text class="lbl" data-l="1" x="300" y="625" font-size="17">1</text><text class="lbl" data-l="1" x="178" y="470" font-size="17">1</text><text class="lbl" data-l="1" x="425" y="470" font-size="17">1</text><text class="lbl" data-l="5" x="300" y="511" font-size="16">5</text><text class="lbl" data-l="5" x="208" y="416" font-size="13">5</text><text class="lbl" data-l="5" x="392" y="416" font-size="13">5</text><text class="lbl" data-l="5" x="215" y="571" font-size="13">5</text><text class="lbl" data-l="5" x="385" y="571" font-size="13">5</text><text class="lbl" data-l="7" x="194.0" y="330.0" font-size="14">7</text><text class="lbl" data-l="7" x="101.0" y="636.0" font-size="14">7</text><text class="lbl" data-l="7" x="151.0" y="698.0" font-size="14">7</text><text class="lbl" data-l="7" x="300" y="320" font-size="15">7</text><text class="lbl" data-l="7" x="290" y="274" font-size="15">7</text><text class="lbl" data-l="7" x="318" y="228" font-size="15">7</text><text class="lbl" data-l="7" x="330" y="186" font-size="15">7</text></g></svg></div>
   <section class="panel" id="panel" aria-live="polite"></section>
 </main>
 <script>
 (function () {
-  var STATIONS = [{n:1,title:"Zahlen ablesen",sub:"Welche Zahl ist das?",color:"#d94b3d",cname:"Rot"},{n:2,title:"Zahlenstrahl",sub:"Welche Zahlen zeigen die Pfeile?",color:"#3d5a99",cname:"Dunkelblau"},{n:3,title:"Zahlen ordnen",sub:"Von der kleinsten zur größten Zahl",color:"#8b5a33",cname:"Braun"},{n:4,title:"Runden auf Zehner",sub:"Runde auf Zehner",color:"#f5c83c",cname:"Gelb"},{n:5,title:"Runden auf Hunderter",sub:"Runde auf Hunderter",color:"#f29bb5",cname:"Rosa"},{n:6,title:"Ergänzen",sub:"Bis zur nächsten Zehner- oder Hunderterzahl",color:"#9fd3f0",cname:"Hellblau"},{n:7,title:"Tausenderstreifen",sub:"Welche Zahlen fehlen?",color:"#fffaf2",cname:"Weiß"},{n:8,title:"Zahlenrätsel",sub:"Welche Zahl bin ich?",color:"#3f9a5a",cname:"Grün"}];
+  var STATIONS = [{n:1,title:"Zahlen ablesen",sub:"Zähle die Platten, Stangen und Würfel. Welche Zahl ist das?",icon:"🧱",color:"#d94b3d",cname:"Rot"},{n:2,title:"Zahlenstrahl",sub:"Welche Zahlen zeigen die Pfeile?",icon:"📏",color:"#3d5a99",cname:"Dunkelblau"},{n:3,title:"Ordnen",sub:"Tippe die Zahlen an: zuerst die kleinste, zum Schluss die größte.",icon:"🔢",color:"#8b5a33",cname:"Braun"},{n:4,title:"Runden auf Zehner",sub:"Runde auf Zehner.",icon:"🎯",color:"#f5c83c",cname:"Gelb"},{n:5,title:"Runden auf Hunderter",sub:"Runde auf Hunderter.",icon:"💯",color:"#f29bb5",cname:"Rosa"},{n:6,title:"Ergänzen",sub:"Wie viel fehlt bis zur nächsten Zehner- oder Hunderterzahl?",icon:"➕",color:"#9fd3f0",cname:"Hellblau"},{n:7,title:"Tausenderstreifen",sub:"Welche Zahlen fehlen in den Kästchen?",icon:"🧩",color:"#fffaf2",cname:"Weiß"},{n:8,title:"Zahlenrätsel",sub:"Lies genau. Welche Zahl bin ich?",icon:"🕵️",color:"#3f9a5a",cname:"Grün"}];
   var KEY = 'malbild-1000-v1';
   var solved = {};
   try { solved = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { solved = {}; }
@@ -91,8 +110,10 @@
     document.querySelectorAll('#bild .lbl[data-l="' + n + '"]').forEach(function (l) { l.classList.add('off'); });
   }
   function updateCount() {
-    var c = Object.keys(solved).length;
-    document.getElementById('count').textContent = c + ' von 8 Farben';
+    var c = Object.keys(solved).length, d = document.getElementById('dots');
+    d.innerHTML = STATIONS.map(function (st) {
+      return '<span style="' + (solved[st.n] ? 'background:' + st.color + ';' : '') + '">' + (solved[st.n] ? '' : st.n) + '</span>';
+    }).join('') + '<b>' + c + ' von 8</b>';
   }
 
   // ---------- answer inputs
@@ -137,19 +158,19 @@
 
   // ---------- station 2: number line
   function numberLine(start, span, marks) {
-    var W = 520, pad = 20, step = (W - 2 * pad) / span, y = 70;
-    var s = '<svg viewBox="0 0 ' + W + ' 110" width="100%" style="max-width:' + W + 'px" role="img" aria-label="Zahlenstrahl von ' + start + ' bis ' + (start + span) + '">';
+    var W = 540, pad = 24, step = (W - 2 * pad) / span, y = 74;
+    var s = '<svg viewBox="0 0 ' + W + ' 116" width="100%" style="max-width:' + W + 'px" role="img" aria-label="Zahlenstrahl von ' + start + ' bis ' + (start + span) + '">';
     s += '<path d="M' + (pad - 10) + ' ' + y + ' H' + (W - pad + 10) + '" stroke="#333" stroke-width="2"></path>';
     for (var i = 0; i <= span; i++) {
       var v = start + i, len = v % 10 === 0 ? 14 : v % 5 === 0 ? 10 : 6, x = pad + i * step;
       s += '<path d="M' + x.toFixed(1) + ' ' + (y - len) + ' V' + (y + len) + '" stroke="#333" stroke-width="' + (v % 10 === 0 ? 2 : 1.2) + '"></path>';
     }
-    s += '<text x="' + pad + '" y="' + (y + 34) + '" text-anchor="middle" font-size="16">' + start + '</text>';
-    s += '<text x="' + (W - pad) + '" y="' + (y + 34) + '" text-anchor="middle" font-size="16">' + (start + span) + '</text>';
+    s += '<text x="' + pad + '" y="' + (y + 34) + '" text-anchor="middle" font-size="20" font-weight="700">' + start + '</text>';
+    s += '<text x="' + (W - pad) + '" y="' + (y + 34) + '" text-anchor="middle" font-size="20" font-weight="700">' + (start + span) + '</text>';
     marks.forEach(function (m, k) {
       var x = pad + (m - start) * step;
       s += '<path d="M' + x.toFixed(1) + ' 22 V' + (y - 16) + '" stroke="#b42318" stroke-width="2.5"></path><path d="M' + (x - 6).toFixed(1) + ' ' + (y - 24) + ' L' + x.toFixed(1) + ' ' + (y - 15) + ' L' + (x + 6).toFixed(1) + ' ' + (y - 24) + '" fill="none" stroke="#b42318" stroke-width="2.5"></path>';
-      s += '<text x="' + x.toFixed(1) + '" y="16" text-anchor="middle" font-size="15" font-weight="700" fill="#b42318">' + 'ABC'[k] + '</text>';
+      s += '<text x="' + x.toFixed(1) + '" y="16" text-anchor="middle" font-size="19" font-weight="800" fill="#b42318">' + 'ABC'[k] + '</text>';
     });
     return s + '</svg>';
   }
@@ -253,7 +274,7 @@
           chips.appendChild(c);
         });
         checks.push(function () { order.style.borderColor = done.v ? '#2f7d4f' : '#b42318'; return done.v; });
-        q.appendChild(el('div', null, 'Tippe die Zahlen von der kleinsten zur größten an.')); q.appendChild(chips); q.appendChild(order); box.appendChild(q);
+        q.appendChild(el('div', null, '<b>Klein</b> → <b>groß</b>')); q.appendChild(chips); q.appendChild(order); box.appendChild(q);
       });
       return { box: box, hint: 'Vergleiche zuerst die Hunderter. Sind sie gleich, vergleiche die Zehner, dann die Einer.' };
     }
@@ -308,27 +329,29 @@
 
   // ---------- views
   function showLegend() {
+    document.body.classList.remove('in-task');
     panel.innerHTML = '';
     var c = Object.keys(solved).length;
     if (c === 8) {
-      var f = el('div', 'finish', '<h2>Geschafft! 🎉</h2><p>Dein Bild ist fertig ausgemalt. Super gerechnet!</p>');
+      var f = el('div', 'finish', '<h2>🏆 Geschafft!</h2><p>Dein Bild ist fertig. Du bist ein Zahlen-Profi!</p>');
       var again = el('button', 'btn soft', 'Noch einmal von vorne'); again.type = 'button';
       again.addEventListener('click', reset); f.appendChild(again); panel.appendChild(f);
     } else {
-      panel.appendChild(el('p', 'intro', 'Wähle eine Zahl. Löse alle Aufgaben richtig, dann werden alle Felder mit dieser Zahl ausgemalt.'));
+      panel.appendChild(el('div', 'how', '<div><span>👆</span>Wähle eine Zahl.</div><div><span>✏️</span>Löse alle Aufgaben.</div><div><span>🖌️</span>Das Bild wird bunt!</div>'));
     }
     var lg = el('div', 'legend');
     STATIONS.forEach(function (st) {
       var b = el('button', 'st' + (solved[st.n] ? ' done' : ''));
       b.type = 'button';
-      b.innerHTML = '<span class="num"' + (solved[st.n] ? ' style="background:' + st.color + ';color:' + (st.n === 7 || st.n === 4 || st.n === 6 ? '#333' : '#fff') + '"' : '') + '>' + st.n + '</span>' +
-        '<span><b>' + st.title + '</b><small>' + (solved[st.n] ? 'Fertig ✓ · ' + st.cname : st.cname) + '</small></span>';
+      b.setAttribute('aria-label', 'Zahl ' + st.n + ': ' + st.title + (solved[st.n] ? ', fertig' : ''));
+      b.innerHTML = '<span class="num" style="border-color:' + (st.n === 7 ? '#333' : st.color) + ';' + (solved[st.n] ? 'background:' + st.color + ';color:' + (st.n === 7 || st.n === 4 || st.n === 6 ? '#333' : '#fff') : '') + '">' + (solved[st.n] ? '✓' : st.n) + '</span>' +
+        '<span class="txt"><b>' + st.title + '</b><small>' + (solved[st.n] ? 'Fertig! Schon ' + st.cname.toLowerCase() : 'Farbe: ' + st.cname) + '</small></span><span class="ic" aria-hidden="true">' + st.icon + '</span>';
       b.addEventListener('click', function () { showStation(st.n); });
       lg.appendChild(b);
     });
     panel.appendChild(lg);
     if (c > 0 && c < 8) {
-      var rs = el('button', 'btn soft', 'Bild zurücksetzen'); rs.type = 'button'; rs.style.marginTop = '14px';
+      var rs = el('button', 'btn soft', 'Ganz von vorne anfangen'); rs.type = 'button'; rs.style.marginTop = '14px';
       rs.addEventListener('click', reset); panel.appendChild(rs);
     }
   }
@@ -337,32 +360,37 @@
     var st = STATIONS[n - 1];
     checks = [];
     panel.innerHTML = '';
+    document.body.classList.add('in-task');
     var t = el('div', 'task');
-    t.appendChild(el('h2', null, '<span class="num">' + n + '</span>' + st.title));
-    t.appendChild(el('p', 'sub', st.sub + ' · Farbe: ' + st.cname));
+    var top = el('div', 'top');
+    top.appendChild(el('h2', null, '<span class="num" style="border-color:' + (n === 7 ? '#333' : st.color) + '">' + n + '</span>' + st.title));
+    var back0 = el('button', 'btn back', '← Zum Bild'); back0.type = 'button'; back0.addEventListener('click', showLegend);
+    top.appendChild(back0); t.appendChild(top);
+    t.appendChild(el('p', 'sub', st.icon + ' ' + st.sub));
     var built = build(n);
     t.appendChild(built.box);
     var fb = el('p', 'fb');
     var btns = el('div', 'btns');
-    var chk = el('button', 'btn main', 'Prüfen'); chk.type = 'button';
-    var back = el('button', 'btn soft', 'Zurück zum Bild'); back.type = 'button';
-    var fresh = el('button', 'btn soft', 'Neue Aufgaben'); fresh.type = 'button';
+    var chk = el('button', 'btn main', '✓ Fertig? Prüfen!'); chk.type = 'button';
+    var back = null;
+    var fresh = el('button', 'btn soft', '🔄 Andere Aufgaben'); fresh.type = 'button';
     chk.addEventListener('click', function () {
       var all = true;
       checks.forEach(function (c) { if (!c()) all = false; });
       if (all) {
-        fb.className = 'fb good'; fb.textContent = 'Super, alles richtig! Die Felder mit der ' + n + ' werden ' + st.cname.toLowerCase() + ' ausgemalt.';
-        if (!solved[n]) { solved[n] = true; save(); paint(n); updateCount(); }
+        fb.className = 'fb good'; fb.textContent = '🎉 Super, alles richtig!';
         chk.disabled = true;
-        setTimeout(showLegend, 1800);
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+        var first = !solved[n];
+        solved[n] = true; save(); updateCount();
+        var party = el('div', 'party', '<div><span>🎉</span>Alles richtig!<br>Jetzt wird die ' + n + ' ' + st.cname.toLowerCase() + '.</div>');
+        document.body.appendChild(party);
+        setTimeout(function () { party.remove(); showLegend(); window.scrollTo({ top: 0, behavior: 'smooth' }); if (first) setTimeout(function () { paint(n); }, 250); }, 2000);
       } else {
-        fb.className = 'fb bad'; fb.textContent = 'Noch nicht ganz. Die roten Felder stimmen noch nicht. Tipp: ' + built.hint;
+        fb.className = 'fb bad'; fb.innerHTML = '<b>Fast! Die roten Kästchen stimmen noch nicht.</b><br>💡 Tipp: ' + built.hint;
       }
     });
-    back.addEventListener('click', showLegend);
     fresh.addEventListener('click', function () { showStation(n); });
-    btns.appendChild(chk); btns.appendChild(fresh); btns.appendChild(back);
+    btns.appendChild(chk); btns.appendChild(fresh);
     t.appendChild(btns); t.appendChild(fb);
     panel.appendChild(t);
     var first = panel.querySelector('input.ans, .chip'); if (first) first.focus({ preventScroll: true });
