@@ -193,9 +193,11 @@
     var minC = 9, maxC = 0, minR = 9, maxR = 0;
     shape.forEach(function (p) { minR = Math.min(minR, p[0]); maxR = Math.max(maxR, p[0]); minC = Math.min(minC, p[1]); maxC = Math.max(maxC, p[1]); });
     var gc = shape[given][1], gr = shape[given][0];
+    // Each hundred is its own Hundertertafel (rows 1-10, 11-20 ... 91-100), so a section never
+    // crosses into the next hundred: nothing lies below the row 291-300 or above the row 201-210.
     var col = ri(gc - minC, 9 - (maxC - gc));               // column 0..9 inside the row of ten
-    var rowStart = ri(10 + (gr - minR), 97 - (maxR - gr)) * 10 + 1;  // first number of the given cell's row
-    var gv = rowStart + col;
+    var row = ri(gr - minR, 9 - (maxR - gr));               // row 0..9 inside the hundred board
+    var gv = ri(1, 8) * 100 + row * 10 + col + 1;
     var box = el('div', 'grid');
     box.style.gridTemplateColumns = 'repeat(' + (maxC - minC + 1) + ', 96px)';
     shape.forEach(function (p, k) {
