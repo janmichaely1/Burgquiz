@@ -60,9 +60,13 @@
   .order span.sep { color: #6b7480; }
   .shake { animation: shake .35s; border-color: #b42318 !important; }
   @keyframes shake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-7px); } 75% { transform: translateX(7px); } }
-  .grid { display: inline-grid; gap: 0; }
-  .grid .cell { width: 90px; height: 62px; border: 2.5px solid #333; margin: -1px; display: flex; align-items: center; justify-content: center; font-size: 1.45rem; font-weight: 800; background: #fff; }
-  .grid .cell input.ans { width: 78px; height: 50px; border-width: 2.5px; }
+  .grid { display: inline-grid; gap: 3px; padding: 3px; grid-auto-rows: 64px; }
+  .grid .cell { width: 96px; height: 64px; box-shadow: 0 0 0 3px #333; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; font-weight: 800; background: #fff; }
+  .grid .cell input.ans { width: 82px; height: 50px; border-width: 2.5px; }
+  .stars { display: flex; gap: 6px; align-items: center; margin: 0 0 12px; font-weight: 700; color: #4a5563; }
+  .stars svg { width: 34px; height: 34px; }
+  .stars .now { transform: scale(1.15); }
+  .stars span { margin-left: 8px; }
   .riddle { font-size: 1.2rem; line-height: 1.55; margin: 0 0 10px; }
   .finish { text-align: center; padding: 10px 10px 18px; }
   .finish h2 { font-size: 2rem; margin: 0 0 6px; color: #2f7d4f; }
@@ -153,7 +157,7 @@
       parts.push('<rect x="' + (x + (k % 5) * 9) + '" y="' + (k < 5 ? 38 : 48) + '" width="6" height="6" fill="#ffd2dc" stroke="#333" stroke-width="1.1"></rect>');
     }
     x += 50;
-    return '<svg width="' + x + '" height="62" viewBox="0 0 ' + x + ' 62" role="img" aria-label="Hunderterplatten, Zehnerstangen und Einerwürfel">' + parts.join('') + '</svg>';
+    return '<svg width="' + Math.round(x * 1.5) + '" height="93" viewBox="0 0 ' + x + ' 62" role="img" aria-label="Hunderterplatten, Zehnerstangen und Einerwürfel">' + parts.join('') + '</svg>';
   }
 
   // ---------- station 2: number line
@@ -191,7 +195,7 @@
     var rowStart = ri(1 + (gr - minR), 97 - (maxR - gr)) * 10 + 1;  // first number of the given cell's row
     var gv = rowStart + col;
     var box = el('div', 'grid');
-    box.style.gridTemplateColumns = 'repeat(' + (maxC - minC + 1) + ', 76px)';
+    box.style.gridTemplateColumns = 'repeat(' + (maxC - minC + 1) + ', 96px)';
     shape.forEach(function (p, k) {
       var v = gv + (p[0] - gr) * 10 + (p[1] - gc);
       var c = el('div', 'cell');
@@ -221,7 +225,7 @@
       { t: 'An der Einerstelle ist meine Zahl halb so groß wie an der Zehnerstelle. An der Hunderterstelle ist sie doppelt so groß wie an der Zehnerstelle. Finde beide Zahlen.',
         f: function (H, Z, E) { return 2 * E === Z && H === 2 * Z; } },
     ];
-    var pick = shuffle(singles).slice(0, 2).concat(shuffle(doubles).slice(0, 1));
+    var pick = shuffle(shuffle(singles).slice(0, 3).concat(doubles));
     return pick.map(function (r) {
       var sol = [];
       for (var n = 100; n <= 999; n++) { var H = Math.floor(n / 100), Z = Math.floor(n / 10) % 10, E = n % 10; if (r.f(H, Z, E, n)) sol.push(n); }
@@ -229,103 +233,110 @@
     });
   }
 
-  // ---------- building the stations
-  function build(n) {
-    var box = el('div');
+  // ---------- building the stations: every station has 5 single tasks, shown one after the other
+  function q1(content) { var q = el('div', 'q'); q.appendChild(content); return q; }
+  function item(label, ans) { var it = el('div', 'item', label); it.appendChild(input(ans)); return it; }
+
+  function plan(n) {
+    var list = [];
     if (n === 1) {
-      var ns = [ri(1, 9) * 100 + ri(1, 9) * 10 + ri(1, 9), ri(1, 9) * 100 + ri(1, 9), ri(1, 9) * 100 + ri(1, 9) * 10];
-      shuffle(ns).forEach(function (v) {
-        var q = el('div', 'q'); var r = el('div', 'row');
-        r.appendChild(el('div', null, blocks(v))); var it = el('div', 'item', '= '); it.appendChild(input(v)); r.appendChild(it);
-        q.appendChild(r); box.appendChild(q);
-      });
-      return { box: box, hint: 'Zähle zuerst die Hunderterplatten, dann die Zehnerstangen, dann die Einerwürfel. Fehlt eine Stelle, schreibst du dort eine 0.' };
+      [ri(1, 9) * 100 + ri(1, 9) * 10 + ri(1, 9), ri(1, 9) * 100 + ri(1, 9), ri(1, 9) * 100 + ri(1, 9) * 10, ri(1, 9) * 100 + ri(1, 9) * 10 + ri(1, 9), ri(2, 9) * 100 + ri(5, 9)]
+        .forEach(function (v) {
+          list.push(function () { var r = el('div', 'row'); r.appendChild(el('div', null, blocks(v))); r.appendChild(item('= ', v)); return r; });
+        });
+      return { list: list, hint: 'Zähle zuerst die Hunderterplatten, dann die Zehnerstangen, dann die Einerwürfel. Fehlt eine Stelle, schreibst du dort eine 0.' };
     }
     if (n === 2) {
-      [[ri(10, 95) * 10, 40], [ri(10, 96) * 10 - 10, 30]].forEach(function (cfg) {
-        var start = cfg[0], span = cfg[1], pool = [];
+      for (var k = 0; k < 5; k++) (function (k) {
+        var span = k % 2 ? 30 : 40, start = (k % 2 ? ri(10, 96) * 10 - 10 : ri(10, 95) * 10), pool = [];
         for (var i = 1; i < span; i++) if (i % 10 !== 0) pool.push(i);
-        var picked;
-        do { picked = shuffle(pool).slice(0, 3).sort(function (a, b) { return a - b; }); } while (picked[1] - picked[0] < 5 || picked[2] - picked[1] < 5);
-        var marks = picked.map(function (i) { return start + i; });
-        var q = el('div', 'q'); q.appendChild(el('div', null, numberLine(start, span, marks)));
-        var r = el('div', 'row');
-        marks.forEach(function (m, k) { var it = el('div', 'item', '<b>' + 'ABC'[k] + '</b> ='); it.appendChild(input(m)); r.appendChild(it); });
-        q.appendChild(r); box.appendChild(q);
-      });
-      return { box: box, hint: 'Ein kleiner Strich ist 1 weiter, der mittlere Strich ist eine Fünferzahl, die langen Striche sind Zehnerzahlen.' };
+        var m = start + pool[ri(0, pool.length - 1)];
+        list.push(function () { var d = el('div'); d.appendChild(el('div', null, numberLine(start, span, [m]))); var r = el('div', 'row'); r.appendChild(item('<b>A</b> =', m)); d.appendChild(r); return d; });
+      })(k);
+      return { list: list, hint: 'Ein kleiner Strich ist 1 weiter, der mittlere Strich ist eine Fünferzahl, die langen Striche sind Zehnerzahlen.' };
     }
     if (n === 3) {
+      var sets = [];
       var dg = shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9]).slice(0, 3);
-      var perms = [[0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0]].map(function (p) { return dg[p[0]] * 100 + dg[p[1]] * 10 + dg[p[2]]; });
-      var a = ri(3, 8), set2 = [a * 100 + 70, a * 100 + 60, a * 100 + 78, (a + 1) * 100 + 28, (a + 1) * 100 + 30];
-      [shuffle(perms).slice(0, 5), set2].forEach(function (nums) {
-        var q = el('div', 'q'); var chips = el('div', 'chips'); var order = el('div', 'order'); var sorted = nums.slice().sort(function (x, y) { return x - y; }); var pos = 0;
-        var done = { v: false };
-        shuffle(nums).forEach(function (v) {
-          var c = el('button', 'chip', String(v)); c.type = 'button';
-          c.addEventListener('click', function () {
-            if (v === sorted[pos]) {
-              if (pos > 0) order.appendChild(el('span', 'sep', '&lt;'));
-              order.appendChild(el('span', null, String(v))); c.classList.add('used'); pos++;
-              if (pos === sorted.length) { done.v = true; order.style.borderColor = '#2f7d4f'; order.style.background = '#e5f5ea'; }
-            } else { c.classList.remove('shake'); void c.offsetWidth; c.classList.add('shake'); }
+      sets.push(shuffle([[0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0]]).slice(0, 4).map(function (p) { return dg[p[0]] * 100 + dg[p[1]] * 10 + dg[p[2]]; }));
+      var a = ri(2, 8); sets.push([a * 100 + 70, a * 100 + 60, a * 100 + 78, (a + 1) * 100 + 28]);
+      var b = ri(1, 8); sets.push([b * 100 + 9, b * 100 + 90, b * 100 + 19, (b + 1) * 100 + 1]);
+      var c = ri(2, 8) * 100 + ri(1, 8) * 10; sets.push([c, c + 1, c - 1, c + 10]);
+      var dd = shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9]).slice(0, 2); sets.push([dd[0] * 100 + dd[1] * 10 + dd[0], dd[1] * 100 + dd[0] * 10 + dd[1], dd[0] * 100 + dd[0] * 10 + dd[1], dd[1] * 100 + dd[1] * 10 + dd[0]]);
+      sets.forEach(function (nums) {
+        list.push(function () {
+          var d = el('div'); var chips = el('div', 'chips'); var order = el('div', 'order');
+          var sorted = nums.slice().sort(function (x, y) { return x - y; }); var pos = 0, done = false;
+          shuffle(nums).forEach(function (v) {
+            var c = el('button', 'chip', String(v)); c.type = 'button';
+            c.addEventListener('click', function () {
+              if (v === sorted[pos]) {
+                if (pos > 0) order.appendChild(el('span', 'sep', '&lt;'));
+                order.appendChild(el('span', null, String(v))); c.classList.add('used'); pos++;
+                if (pos === sorted.length) { done = true; order.style.borderColor = '#2f7d4f'; order.style.background = '#e5f5ea'; }
+              } else { c.classList.remove('shake'); void c.offsetWidth; c.classList.add('shake'); }
+            });
+            chips.appendChild(c);
           });
-          chips.appendChild(c);
+          checks.push(function () { order.style.borderColor = done ? '#2f7d4f' : '#b42318'; return done; });
+          d.appendChild(el('div', null, '<b>Klein</b> → <b>groß</b>')); d.appendChild(chips); d.appendChild(order); return d;
         });
-        checks.push(function () { order.style.borderColor = done.v ? '#2f7d4f' : '#b42318'; return done.v; });
-        q.appendChild(el('div', null, '<b>Klein</b> → <b>groß</b>')); q.appendChild(chips); q.appendChild(order); box.appendChild(q);
       });
-      return { box: box, hint: 'Vergleiche zuerst die Hunderter. Sind sie gleich, vergleiche die Zehner, dann die Einer.' };
+      return { list: list, hint: 'Vergleiche zuerst die Hunderter. Sind sie gleich, vergleiche die Zehner, dann die Einer.' };
     }
     if (n === 4 || n === 5) {
-      var to = n === 4 ? 10 : 100, vals = [];
-      if (n === 4) vals = [ri(11, 98) * 10 + ri(1, 4), ri(11, 98) * 10 + ri(6, 9), ri(11, 98) * 10 + 5, ri(1, 9) * 100 + 90 + ri(5, 9)];
-      else vals = [ri(1, 8) * 100 + ri(1, 4) * 10 + ri(0, 9), ri(1, 8) * 100 + ri(6, 9) * 10 + ri(0, 9), ri(1, 8) * 100 + 50, ri(1, 8) * 100 + 40 + ri(5, 9)];
-      var q = el('div', 'q'); var r = el('div', 'row');
+      var to = n === 4 ? 10 : 100, vals;
+      if (n === 4) vals = [ri(11, 98) * 10 + ri(1, 4), ri(11, 98) * 10 + ri(6, 9), ri(11, 98) * 10 + 5, ri(1, 9) * 100 + 90 + ri(5, 9), ri(11, 98) * 10 + ri(1, 9)];
+      else vals = [ri(1, 8) * 100 + ri(1, 4) * 10 + ri(0, 9), ri(1, 8) * 100 + ri(6, 9) * 10 + ri(0, 9), ri(1, 8) * 100 + 50, ri(1, 8) * 100 + 40 + ri(5, 9), ri(1, 9) * 100 + ri(0, 9)];
       shuffle(vals).forEach(function (v) {
-        var res = Math.round(v / to) * to; if (v % to === to / 2) res = v + to / 2;
-        var it = el('div', 'item', v + ' ≈'); it.appendChild(input(res)); r.appendChild(it);
+        var res = Math.floor((v + to / 2) / to) * to;
+        list.push(function () { var r = el('div', 'row'); r.appendChild(item(v + ' ≈', res)); return r; });
       });
-      q.appendChild(r); box.appendChild(q);
-      return { box: box, hint: n === 4 ? 'Schau auf die Einer: Bei 0, 1, 2, 3, 4 rundest du ab, bei 5, 6, 7, 8, 9 rundest du auf.' : 'Schau auf die Zehner: Bei 0 bis 4 rundest du ab, bei 5 bis 9 rundest du auf.' };
+      return { list: list, hint: n === 4 ? 'Schau auf die Einer: Bei 0, 1, 2, 3, 4 rundest du ab, bei 5, 6, 7, 8, 9 rundest du auf.' : 'Schau auf die Zehner: Bei 0 bis 4 rundest du ab, bei 5 bis 9 rundest du auf.' };
     }
     if (n === 6) {
-      [10, 10, 100, 100].forEach(function (to, k) {
+      [10, 100, 10, 100, 10].forEach(function (to) {
         var v = to === 10 ? ri(10, 98) * 10 + ri(1, 9) : ri(1, 8) * 100 + ri(1, 9) * 10 + ri(0, 9);
-        var target = Math.ceil((v + 1) / to) * to; if (v % to === 0) target = v + to;
-        if (k === 0 || k === 2) box.appendChild(el('p', 'intro', '<b>' + (to === 10 ? 'Ergänze zur nächsten Zehnerzahl.' : 'Ergänze zur nächsten Hunderterzahl.') + '</b>'));
-        var q = el('div', 'q'); var it = el('div', 'item', v + ' +'); it.appendChild(input(target - v)); it.appendChild(document.createTextNode(' = ')); it.appendChild(input(target));
-        q.appendChild(it); box.appendChild(q);
+        var target = Math.floor(v / to) * to + to;
+        list.push(function () {
+          var d = el('div'); d.appendChild(el('p', 'intro', '<b>' + (to === 10 ? 'Ergänze zur nächsten Zehnerzahl.' : 'Ergänze zur nächsten Hunderterzahl.') + '</b>'));
+          var it = el('div', 'item', v + ' +'); it.appendChild(input(target - v)); it.appendChild(document.createTextNode(' = ')); it.appendChild(input(target));
+          d.appendChild(it); return d;
+        });
       });
-      return { box: box, hint: 'Welche Zehnerzahl (oder Hunderterzahl) kommt als Nächstes? Wie viel fehlt noch bis dorthin?' };
+      return { list: list, hint: 'Welche Zehnerzahl (oder Hunderterzahl) kommt als Nächstes? Wie viel fehlt noch bis dorthin?' };
     }
     if (n === 7) {
-      shuffle(SHAPES).slice(0, 2).forEach(function (s, k) {
-        var q = el('div', 'q'); q.appendChild(el('div', null, '<b>' + 'ab'[k] + ')</b>')); q.appendChild(strip(s)); box.appendChild(q);
-      });
-      return { box: box, hint: 'Nach rechts +1, nach links −1, nach unten +10, nach oben −10.' };
+      SHAPES.concat([SHAPES[ri(0, SHAPES.length - 1)]]).forEach(function (s) { list.push(function () { return strip(s); }); });
+      list = shuffle(list);
+      return { list: list, hint: 'Nach rechts +1, nach links −1, nach unten +10, nach oben −10.' };
     }
-    var rs = riddles();
-    rs.forEach(function (r) {
-      var q = el('div', 'q'); q.appendChild(el('p', 'riddle', r.t)); var row = el('div', 'row');
-      if (r.sol.length === 1) { var it = el('div', 'item', 'Ich bin'); it.appendChild(input(r.sol[0])); row.appendChild(it); }
-      else {
-        var given = [];
-        var mk = function () {
-          var i = input(null, function (v) { var x = Number(v); var ok = v !== '' && r.sol.indexOf(x) >= 0 && given.filter(function (g) { return g === x; }).length === 1; return ok; });
-          return i;
-        };
-        var a = mk(), b = mk();
-        var collect = function () { given = [Number(a.value.trim()), Number(b.value.trim())]; };
-        a.addEventListener('input', collect); b.addEventListener('input', collect);
-        var it2 = el('div', 'item', 'Die Zahl könnte'); it2.appendChild(a); it2.appendChild(document.createTextNode(' oder ')); it2.appendChild(b); it2.appendChild(document.createTextNode(' heißen.'));
-        row.appendChild(it2);
-      }
-      q.appendChild(row); box.appendChild(q);
+    riddles().forEach(function (r) {
+      list.push(function () {
+        var d = el('div'); d.appendChild(el('p', 'riddle', r.t)); var row = el('div', 'row');
+        if (r.sol.length === 1) row.appendChild(item('Ich bin', r.sol[0]));
+        else {
+          var a = el('input', 'ans'), b = el('input', 'ans');
+          [a, b].forEach(function (i) { i.type = 'text'; i.inputMode = 'numeric'; i.autocomplete = 'off'; i.setAttribute('aria-label', 'Antwort'); i.addEventListener('input', function () { i.classList.remove('ok', 'bad'); }); });
+          checks.push(function () {
+            var x = Number(a.value.trim()), y = Number(b.value.trim());
+            var okA = a.value.trim() !== '' && r.sol.indexOf(x) >= 0, okB = b.value.trim() !== '' && r.sol.indexOf(y) >= 0 && y !== x;
+            a.classList.toggle('ok', okA); a.classList.toggle('bad', !okA); b.classList.toggle('ok', okB); b.classList.toggle('bad', !okB);
+            return okA && okB;
+          });
+          var it = el('div', 'item', 'Die Zahl könnte'); it.appendChild(a); it.appendChild(document.createTextNode(' oder ')); it.appendChild(b); it.appendChild(document.createTextNode(' heißen.'));
+          row.appendChild(it);
+        }
+        d.appendChild(row); return d;
+      });
     });
-    return { box: box, hint: 'Lies jeden Hinweis einzeln. Schreibe dir H, Z, E auf und probiere Ziffern aus.' };
+    return { list: list, hint: 'Lies jeden Hinweis einzeln. Schreibe dir H, Z, E auf und probiere Ziffern aus.' };
   }
+
+  var STAR = function (state) {
+    var fill = state === 'done' ? '#f5c83c' : '#ffffff', stroke = state === 'todo' ? '#b5c2cf' : '#7a5a00';
+    return '<svg viewBox="0 0 24 24" class="' + (state === 'now' ? 'now' : '') + '"><polygon points="12,1.8 14.9,8.6 22.2,9.2 16.6,14 18.3,21.2 12,17.4 5.7,21.2 7.4,14 1.8,9.2 9.1,8.6" fill="' + fill + '" stroke="' + stroke + '" stroke-width="1.6" stroke-linejoin="round"></polygon></svg>';
+  };
 
   // ---------- views
   function showLegend() {
@@ -358,42 +369,49 @@
 
   function showStation(n) {
     var st = STATIONS[n - 1];
-    checks = [];
-    panel.innerHTML = '';
+    var p = plan(n), step = 0;
     document.body.classList.add('in-task');
-    var t = el('div', 'task');
-    var top = el('div', 'top');
-    top.appendChild(el('h2', null, '<span class="num" style="border-color:' + (n === 7 ? '#333' : st.color) + '">' + n + '</span>' + st.title));
-    var back0 = el('button', 'btn back', '← Zum Bild'); back0.type = 'button'; back0.addEventListener('click', showLegend);
-    top.appendChild(back0); t.appendChild(top);
-    t.appendChild(el('p', 'sub', st.icon + ' ' + st.sub));
-    var built = build(n);
-    t.appendChild(built.box);
-    var fb = el('p', 'fb');
-    var btns = el('div', 'btns');
-    var chk = el('button', 'btn main', '✓ Fertig? Prüfen!'); chk.type = 'button';
-    var back = null;
-    var fresh = el('button', 'btn soft', '🔄 Andere Aufgaben'); fresh.type = 'button';
-    chk.addEventListener('click', function () {
-      var all = true;
-      checks.forEach(function (c) { if (!c()) all = false; });
-      if (all) {
-        fb.className = 'fb good'; fb.textContent = '🎉 Super, alles richtig!';
+    function render() {
+      checks = [];
+      panel.innerHTML = '';
+      var t = el('div', 'task');
+      var top = el('div', 'top');
+      top.appendChild(el('h2', null, '<span class="num" style="border-color:' + (n === 7 ? '#333' : st.color) + '">' + n + '</span>' + st.title));
+      var back0 = el('button', 'btn back', '← Zum Bild'); back0.type = 'button'; back0.addEventListener('click', showLegend);
+      top.appendChild(back0); t.appendChild(top);
+      var stars = el('div', 'stars');
+      stars.innerHTML = [0, 1, 2, 3, 4].map(function (k) { return STAR(k < step ? 'done' : k === step ? 'now' : 'todo'); }).join('') + '<span>Aufgabe ' + (step + 1) + ' von 5</span>';
+      t.appendChild(stars);
+      t.appendChild(el('p', 'sub', st.icon + ' ' + st.sub));
+      t.appendChild(q1(p.list[step]()));
+      var fb = el('p', 'fb');
+      var btns = el('div', 'btns');
+      var chk = el('button', 'btn main', '✓ Prüfen'); chk.type = 'button';
+      btns.appendChild(chk);
+      t.appendChild(btns); t.appendChild(fb);
+      panel.appendChild(t);
+      var first = panel.querySelector('input.ans, .chip'); if (first) first.focus({ preventScroll: true });
+      panel.querySelectorAll('input.ans').forEach(function (i) { i.addEventListener('keydown', function (e) { if (e.key === 'Enter') chk.click(); }); });
+      chk.addEventListener('click', function () {
+        var all = true;
+        checks.forEach(function (c) { if (!c()) all = false; });
+        if (!all) { fb.className = 'fb bad'; fb.innerHTML = '<b>Fast! Die roten Kästchen stimmen noch nicht.</b><br>💡 Tipp: ' + p.hint; return; }
         chk.disabled = true;
-        var first = !solved[n];
-        solved[n] = true; save(); updateCount();
-        var party = el('div', 'party', '<div><span>🎉</span>Alles richtig!<br>Jetzt wird die ' + n + ' ' + st.cname.toLowerCase() + '.</div>');
-        document.body.appendChild(party);
-        setTimeout(function () { party.remove(); showLegend(); window.scrollTo({ top: 0, behavior: 'smooth' }); if (first) setTimeout(function () { paint(n); }, 250); }, 2000);
-      } else {
-        fb.className = 'fb bad'; fb.innerHTML = '<b>Fast! Die roten Kästchen stimmen noch nicht.</b><br>💡 Tipp: ' + built.hint;
-      }
-    });
-    fresh.addEventListener('click', function () { showStation(n); });
-    btns.appendChild(chk); btns.appendChild(fresh);
-    t.appendChild(btns); t.appendChild(fb);
-    panel.appendChild(t);
-    var first = panel.querySelector('input.ans, .chip'); if (first) first.focus({ preventScroll: true });
+        step++;
+        stars.innerHTML = [0, 1, 2, 3, 4].map(function (k) { return STAR(k < step ? 'done' : 'todo'); }).join('') + '<span>' + step + ' von 5 geschafft</span>';
+        if (step < 5) {
+          fb.className = 'fb good'; fb.textContent = ['Richtig! ⭐', 'Super! ⭐', 'Klasse! ⭐', 'Prima! ⭐'][step - 1];
+          setTimeout(render, 1100);
+        } else {
+          var firstTime = !solved[n];
+          solved[n] = true; save(); updateCount();
+          var party = el('div', 'party', '<div><span>🎉</span>Alle 5 Sterne!<br>Jetzt wird die ' + n + ' ' + st.cname.toLowerCase() + '.</div>');
+          document.body.appendChild(party);
+          setTimeout(function () { party.remove(); showLegend(); window.scrollTo({ top: 0, behavior: 'smooth' }); if (firstTime) setTimeout(function () { paint(n); }, 250); }, 2100);
+        }
+      });
+    }
+    render();
   }
 
   function reset() {
