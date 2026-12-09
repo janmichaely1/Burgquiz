@@ -94,7 +94,7 @@
 </main>
 <script>
 (function () {
-  var STATIONS = [{n:1,title:"Zahlen ablesen",sub:"Zähle die Platten, Stangen und Würfel. Welche Zahl ist das?",icon:"🧱",color:"#d94b3d",cname:"Rot"},{n:2,title:"Zahlenstrahl",sub:"Welche Zahlen zeigen die Pfeile?",icon:"📏",color:"#3d5a99",cname:"Dunkelblau"},{n:3,title:"Ordnen",sub:"Tippe die Zahlen an: zuerst die kleinste, zum Schluss die größte.",icon:"🔢",color:"#8b5a33",cname:"Braun"},{n:4,title:"Runden auf Zehner",sub:"Runde auf Zehner.",icon:"🎯",color:"#f5c83c",cname:"Gelb"},{n:5,title:"Runden auf Hunderter",sub:"Runde auf Hunderter.",icon:"💯",color:"#f29bb5",cname:"Rosa"},{n:6,title:"Ergänzen",sub:"Wie viel fehlt bis zur nächsten Zehner- oder Hunderterzahl?",icon:"➕",color:"#9fd3f0",cname:"Hellblau"},{n:7,title:"Tausenderstreifen",sub:"Welche Zahlen fehlen in den Kästchen?",icon:"🧩",color:"#fffaf2",cname:"Weiß"},{n:8,title:"Zahlenrätsel",sub:"Lies genau. Welche Zahl bin ich?",icon:"🕵️",color:"#3f9a5a",cname:"Grün"}];
+  var STATIONS = [{n:1,title:"Zahlen ablesen",sub:"Zähle die Platten, Stangen und Würfel. Welche Zahl ist das?",icon:"🧱",color:"#d94b3d",cname:"Rot"},{n:2,title:"Zahlenstrahl",sub:"Welche Zahlen zeigen die Pfeile?",icon:"📏",color:"#3d5a99",cname:"Dunkelblau"},{n:3,title:"Ordnen",sub:"Tippe die Zahlen an: zuerst die kleinste, zum Schluss die größte.",icon:"🔢",color:"#8b5a33",cname:"Braun"},{n:4,title:"Runden auf Zehner",sub:"Runde auf Zehner.",icon:"🎯",color:"#f5c83c",cname:"Gelb"},{n:5,title:"Runden auf Hunderter",sub:"Runde auf Hunderter.",icon:"💯",color:"#f29bb5",cname:"Rosa"},{n:6,title:"Ergänzen",sub:"Wie viel fehlt bis zur nächsten Zehner- oder Hunderterzahl?",icon:"➕",color:"#9fd3f0",cname:"Hellblau"},{n:7,title:"Tausenderstreifen",sub:"Welche Zahl gehört in das leere Feld?",icon:"🧩",color:"#fffaf2",cname:"Weiß"},{n:8,title:"Zahlenrätsel",sub:"Lies genau. Welche Zahl bin ich?",icon:"🕵️",color:"#3f9a5a",cname:"Grün"}];
   var KEY = 'malbild-1000-v1';
   var solved = {};
   try { solved = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { solved = {}; }
@@ -188,11 +188,13 @@
   ];
   function strip(shape) {
     var given = ri(0, shape.length - 1);
+    var others = shape.map(function (_, k) { return k; }).filter(function (k) { return k !== given; });
+    var ask = others[ri(0, others.length - 1)];
     var minC = 9, maxC = 0, minR = 9, maxR = 0;
     shape.forEach(function (p) { minR = Math.min(minR, p[0]); maxR = Math.max(maxR, p[0]); minC = Math.min(minC, p[1]); maxC = Math.max(maxC, p[1]); });
     var gc = shape[given][1], gr = shape[given][0];
     var col = ri(gc - minC, 9 - (maxC - gc));               // column 0..9 inside the row of ten
-    var rowStart = ri(1 + (gr - minR), 97 - (maxR - gr)) * 10 + 1;  // first number of the given cell's row
+    var rowStart = ri(10 + (gr - minR), 97 - (maxR - gr)) * 10 + 1;  // first number of the given cell's row
     var gv = rowStart + col;
     var box = el('div', 'grid');
     box.style.gridTemplateColumns = 'repeat(' + (maxC - minC + 1) + ', 96px)';
@@ -200,7 +202,9 @@
       var v = gv + (p[0] - gr) * 10 + (p[1] - gc);
       var c = el('div', 'cell');
       c.style.gridRow = (p[0] - minR + 1); c.style.gridColumn = (p[1] - minC + 1);
-      if (k === given) c.textContent = v; else c.appendChild(input(v));
+      if (k === given) c.textContent = v;
+      else if (k === ask) c.appendChild(input(v));
+      else c.style.background = '#eef2f6';
       box.appendChild(c);
     });
     return box;
@@ -219,18 +223,21 @@
       { t: 'Ich bin die kleinste dreistellige Zahl mit den Ziffernkarten ' + q[0] + ', 0 und ' + q[1] + '.',
         f: function (H, Z, E) { return [H, Z, E].slice().sort().join() === [0, q[0], q[1]].sort().join() && H === Math.min(q[0], q[1]) && Z === 0; } },
     ];
-    var doubles = [
-      { t: 'An der Hunderterstelle ist meine Zahl viermal so groß wie an der Einerstelle. Zehnerstelle und Einerstelle sind gleich. Finde beide Zahlen.',
-        f: function (H, Z, E) { return H === 4 * E && Z === E; } },
-      { t: 'An der Einerstelle ist meine Zahl halb so groß wie an der Zehnerstelle. An der Hunderterstelle ist sie doppelt so groß wie an der Zehnerstelle. Finde beide Zahlen.',
-        f: function (H, Z, E) { return 2 * E === Z && H === 2 * Z; } },
+    var m = ri(2, 9) * 100 + ri(0, 7) * 10, w = [10, 20, 30][ri(0, 2)];
+    var more = [
+      { t: 'An der Hunderterstelle ist meine Zahl viermal so groß wie an der Einerstelle. Zehnerstelle und Einerstelle sind gleich. Ich bin größer als 500.',
+        f: function (H, Z, E) { return H === 4 * E && Z === E && H * 100 + Z * 10 + E > 500; } },
+      { t: 'An der Einerstelle ist meine Zahl halb so groß wie an der Zehnerstelle. An der Hunderterstelle ist sie doppelt so groß wie an der Zehnerstelle. Ich bin kleiner als 500.',
+        f: function (H, Z, E) { return 2 * E === Z && H === 2 * Z && H > 0 && H * 100 + Z * 10 + E < 500; } },
+      { t: 'Ich liege genau in der Mitte zwischen ' + (m - w) + ' und ' + (m + w) + '.',
+        f: function (H, Z, E, n) { return n === m; } },
     ];
-    var pick = shuffle(shuffle(singles).slice(0, 3).concat(doubles));
+    var pick = shuffle(shuffle(singles).slice(0, 3).concat(shuffle(more).slice(0, 2)));
     return pick.map(function (r) {
       var sol = [];
       for (var n = 100; n <= 999; n++) { var H = Math.floor(n / 100), Z = Math.floor(n / 10) % 10, E = n % 10; if (r.f(H, Z, E, n)) sol.push(n); }
       return { t: r.t, sol: sol };
-    });
+    }).filter(function (r) { return r.sol.length === 1; });
   }
 
   // ---------- building the stations: every station has 5 single tasks, shown one after the other
@@ -300,7 +307,7 @@
         var target = Math.floor(v / to) * to + to;
         list.push(function () {
           var d = el('div'); d.appendChild(el('p', 'intro', '<b>' + (to === 10 ? 'Ergänze zur nächsten Zehnerzahl.' : 'Ergänze zur nächsten Hunderterzahl.') + '</b>'));
-          var it = el('div', 'item', v + ' +'); it.appendChild(input(target - v)); it.appendChild(document.createTextNode(' = ')); it.appendChild(input(target));
+          var it = el('div', 'item', v + ' +'); it.appendChild(input(target - v)); it.appendChild(document.createTextNode(' = ' + target));
           d.appendChild(it); return d;
         });
       });
