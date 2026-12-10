@@ -65,7 +65,17 @@
   @keyframes fade { 0% { opacity: 0; transform: scale(.9); } 15% { opacity: 1; transform: scale(1); } 80% { opacity: 1; } 100% { opacity: 0; } }
   .node-now { animation: glow 1.4s ease-in-out infinite alternate; }
   @keyframes glow { from { filter: drop-shadow(0 0 2px #ffd34d); } to { filter: drop-shadow(0 0 9px #ffd34d); } }
-  @media (max-width: 860px) { main { grid-template-columns: 1fr; } .map { position: static; max-width: 420px; margin: 0 auto; width: 100%; } }
+  body.kerker { background: radial-gradient(ellipse at top, #3a1f1f 0%, #1a1010 55%, #0d0808 100%); }
+  body.kerker .map, body.kerker .panel { border-color: #7a2f2f; }
+  body.kerker .btn.main { background: #8a2a2a; box-shadow: 0 4px 0 #561616; }
+  .map { max-height: calc(100vh - 90px); overflow: auto; }
+  .codebox { margin-top: 18px; padding: 14px; border-radius: 16px; background: #2b1d0e; color: #f6e7b8; }
+  .codebox .code { font-size: 2.4rem; font-weight: 900; letter-spacing: .25em; color: #ffd34d; margin: 6px 0; }
+  .enter { margin-top: 18px; padding: 14px; border-radius: 16px; border: 3px dashed #8a2a2a; background: rgba(255,255,255,.5); text-align: center; }
+  .enter input { width: 220px; height: 56px; font: inherit; font-size: 1.5rem; font-weight: 800; text-align: center; letter-spacing: .15em; text-transform: uppercase; border: 3px solid #8a2a2a; border-radius: 12px; }
+  .enter .row { justify-content: center; margin-top: 10px; }
+  .level { display: inline-block; padding: 2px 10px; border-radius: 10px; background: #8a2a2a; color: #fff; font-size: .85rem; margin-left: 6px; }
+  @media (max-width: 860px) { .map { max-height: none; } main { grid-template-columns: 1fr; } .map { position: static; max-width: 420px; margin: 0 auto; width: 100%; } }
   @media (max-width: 460px) { .doors { grid-template-columns: 1fr; } }
 </style>
 </head>
@@ -80,8 +90,19 @@
 </main>
 <script>
 (function () {
-  var SCENES = [{"icon": "🚪", "name": "Das Eingangstor", "text": "Ein schweres Holztor versperrt den Weg ins Labyrinth. Löse die Aufgabe, dann springt das Schloss auf."}, {"icon": "🔥", "name": "Die Fackelhalle", "text": "Nur die richtige Antwort entzündet die Fackeln, damit du den Weg siehst."}, {"icon": "🌉", "name": "Die wackelige Brücke", "text": "Eine Brücke aus Seilen über einer tiefen Schlucht. Jede richtige Zahl ist ein fester Balken."}, {"icon": "🔀", "name": "Die erste Weggabelung", "text": "Zwei Pfade! Welchen nimmst du?"}, {"icon": "🕷️", "name": "Der Spinnengang", "text": "Dicke Spinnweben hängen hier. Die richtige Antwort lässt sie zu Staub zerfallen."}, {"icon": "🗝️", "name": "Die Schlüsseltruhe", "text": "In der Truhe liegt ein goldener Schlüssel. Sie öffnet sich nur für Rechenprofis."}, {"icon": "🧌", "name": "Der Steintroll", "text": "Ein Troll versperrt den Gang. Er lässt dich nur vorbei, wenn du seine Aufgabe löst."}, {"icon": "💧", "name": "Der unterirdische See", "text": "Steine tauchen aus dem Wasser auf, wenn du richtig rechnest."}, {"icon": "🔀", "name": "Die zweite Weggabelung", "text": "Wieder zwei Wege. Wähle mutig!"}, {"icon": "🦉", "name": "Die weise Eule", "text": "Die Eule hütet das nächste Tor. Sie liebt knifflige Zahlen."}, {"icon": "🌀", "name": "Das Zauberportal", "text": "Das Portal flackert. Mit der richtigen Zahl springst du hindurch."}, {"icon": "🍄", "name": "Der Pilzwald", "text": "Leuchtende Pilze zeigen dir den Weg, aber nur nach der richtigen Antwort."}, {"icon": "🧱", "name": "Die Geheimwand", "text": "Eine Wand mit Zahlen. Drückst du die richtige Lösung, schiebt sie sich zur Seite."}, {"icon": "🔀", "name": "Die dritte Weggabelung", "text": "Links oder rechts? Du entscheidest."}, {"icon": "⚔️", "name": "Die Rüstungshalle", "text": "Die Ritterrüstungen bewegen sich! Nur eine richtige Antwort lässt sie erstarren."}, {"icon": "🌙", "name": "Der Mondscheinhof", "text": "Im Mondlicht erscheint eine Aufgabe auf den Steinplatten."}, {"icon": "🪜", "name": "Die Turmtreppe", "text": "Die Stufen tauchen erst auf, wenn du richtig rechnest."}, {"icon": "🔀", "name": "Die letzte Weggabelung", "text": "Zwei letzte Wege. Der Ausgang ist schon nah!"}, {"icon": "🔮", "name": "Die Kristallkammer", "text": "Ein Zauberkristall leuchtet nur bei der richtigen Zahl."}, {"icon": "🐉", "name": "Das Drachentor", "text": "Der Drache bewacht den Ausgang. Löse seine letzte Aufgabe, dann bist du frei!"}];
-  var FORKS = {"3": [{"icon": "🌲", "name": "Der Nebelwald"}, {"icon": "💎", "name": "Die Kristallhöhle"}], "8": [{"icon": "🏚️", "name": "Die alte Mühle"}, {"icon": "🌋", "name": "Der Lavapfad"}], "13": [{"icon": "🌸", "name": "Der Feengarten"}, {"icon": "🦇", "name": "Die Fledermaushöhle"}], "17": [{"icon": "🌊", "name": "Der Wasserfall"}, {"icon": "❄️", "name": "Die Eisgrotte"}]};
+  var MODES = {
+    laby: { n: 20, cols: 4, scenes: [{"icon": "🚪", "name": "Das Eingangstor", "text": "Ein schweres Holztor versperrt den Weg ins Labyrinth. Löse die Aufgabe, dann springt das Schloss auf."}, {"icon": "🔥", "name": "Die Fackelhalle", "text": "Nur die richtige Antwort entzündet die Fackeln, damit du den Weg siehst."}, {"icon": "🌉", "name": "Die wackelige Brücke", "text": "Eine Brücke aus Seilen über einer tiefen Schlucht. Jede richtige Zahl ist ein fester Balken."}, {"icon": "🔀", "name": "Die erste Weggabelung", "text": "Zwei Pfade! Welchen nimmst du?"}, {"icon": "🕷️", "name": "Der Spinnengang", "text": "Dicke Spinnweben hängen hier. Die richtige Antwort lässt sie zu Staub zerfallen."}, {"icon": "🗝️", "name": "Die Schlüsseltruhe", "text": "In der Truhe liegt ein goldener Schlüssel. Sie öffnet sich nur für Rechenprofis."}, {"icon": "🧌", "name": "Der Steintroll", "text": "Ein Troll versperrt den Gang. Er lässt dich nur vorbei, wenn du seine Aufgabe löst."}, {"icon": "💧", "name": "Der unterirdische See", "text": "Steine tauchen aus dem Wasser auf, wenn du richtig rechnest."}, {"icon": "🔀", "name": "Die zweite Weggabelung", "text": "Wieder zwei Wege. Wähle mutig!"}, {"icon": "🦉", "name": "Die weise Eule", "text": "Die Eule hütet das nächste Tor. Sie liebt knifflige Zahlen."}, {"icon": "🌀", "name": "Das Zauberportal", "text": "Das Portal flackert. Mit der richtigen Zahl springst du hindurch."}, {"icon": "🍄", "name": "Der Pilzwald", "text": "Leuchtende Pilze zeigen dir den Weg, aber nur nach der richtigen Antwort."}, {"icon": "🧱", "name": "Die Geheimwand", "text": "Eine Wand mit Zahlen. Drückst du die richtige Lösung, schiebt sie sich zur Seite."}, {"icon": "🔀", "name": "Die dritte Weggabelung", "text": "Links oder rechts? Du entscheidest."}, {"icon": "⚔️", "name": "Die Rüstungshalle", "text": "Die Ritterrüstungen bewegen sich! Nur eine richtige Antwort lässt sie erstarren."}, {"icon": "🌙", "name": "Der Mondscheinhof", "text": "Im Mondlicht erscheint eine Aufgabe auf den Steinplatten."}, {"icon": "🪜", "name": "Die Turmtreppe", "text": "Die Stufen tauchen erst auf, wenn du richtig rechnest."}, {"icon": "🔀", "name": "Die letzte Weggabelung", "text": "Zwei letzte Wege. Der Ausgang ist schon nah!"}, {"icon": "🔮", "name": "Die Kristallkammer", "text": "Ein Zauberkristall leuchtet nur bei der richtigen Zahl."}, {"icon": "🐉", "name": "Das Drachentor", "text": "Der Drache bewacht den Ausgang. Löse seine letzte Aufgabe, dann bist du frei!"}], forks: {"3": [{"icon": "🌲", "name": "Der Nebelwald"}, {"icon": "💎", "name": "Die Kristallhöhle"}], "8": [{"icon": "🏚️", "name": "Die alte Mühle"}, {"icon": "🌋", "name": "Der Lavapfad"}], "13": [{"icon": "🌸", "name": "Der Feengarten"}, {"icon": "🦇", "name": "Die Fledermaushöhle"}], "17": [{"icon": "🌊", "name": "Der Wasserfall"}, {"icon": "❄️", "name": "Die Eisgrotte"}]}, key: 'labyrinth-1000-v1' },
+    kerker: { n: 50, cols: 5, scenes: [{"icon": "⛓️", "name": "Die Kettenhalle", "text": "Schwere Ketten rasseln. Erst die richtige Zahl lässt sie zu Boden fallen.", "level": 1}, {"icon": "💀", "name": "Die Knochenkammer", "text": "Ein Skelett hält eine Steintafel mit einer Aufgabe in den Händen.", "level": 1}, {"icon": "🕯️", "name": "Der Kerzengang", "text": "Die Kerzen flackern. Rechnest du falsch, gehen sie aus.", "level": 1}, {"icon": "🐀", "name": "Der Rattentunnel", "text": "Die Ratten des Kerkermeisters versperren den Tunnel. Eine Zahl verjagt sie.", "level": 1}, {"icon": "🗡️", "name": "Die Waffenkammer", "text": "Die Schwerter an der Wand zeigen auf ein Rätsel.", "level": 1}, {"icon": "🔀", "name": "Die Kerkergabelung", "text": "Zwei dunkle Gänge. Welchen wagst du?", "level": 1}, {"icon": "🧪", "name": "Das Hexenlabor", "text": "Im Kessel blubbert es. Nur die richtige Zahl macht den Trank ungefährlich.", "level": 1}, {"icon": "🪤", "name": "Die Fallgrube", "text": "Der Boden ist voller Fallen. Nur richtige Antworten zeigen die sicheren Steine.", "level": 1}, {"icon": "👻", "name": "Der Geistergang", "text": "Ein Geist schwebt heran und stellt dir eine Aufgabe.", "level": 1}, {"icon": "🚪", "name": "Das Ebenentor", "text": "Ein eisernes Tor führt tiefer in den Kerker.", "level": 1}, {"icon": "⛓️", "name": "Die Kettenhalle", "text": "Schwere Ketten rasseln. Erst die richtige Zahl lässt sie zu Boden fallen.", "level": 2}, {"icon": "💀", "name": "Die Knochenkammer", "text": "Ein Skelett hält eine Steintafel mit einer Aufgabe in den Händen.", "level": 2}, {"icon": "🕯️", "name": "Der Kerzengang", "text": "Die Kerzen flackern. Rechnest du falsch, gehen sie aus.", "level": 2}, {"icon": "🐀", "name": "Der Rattentunnel", "text": "Die Ratten des Kerkermeisters versperren den Tunnel. Eine Zahl verjagt sie.", "level": 2}, {"icon": "🗡️", "name": "Die Waffenkammer", "text": "Die Schwerter an der Wand zeigen auf ein Rätsel.", "level": 2}, {"icon": "🔀", "name": "Die Kerkergabelung", "text": "Zwei dunkle Gänge. Welchen wagst du?", "level": 2}, {"icon": "🧪", "name": "Das Hexenlabor", "text": "Im Kessel blubbert es. Nur die richtige Zahl macht den Trank ungefährlich.", "level": 2}, {"icon": "🪤", "name": "Die Fallgrube", "text": "Der Boden ist voller Fallen. Nur richtige Antworten zeigen die sicheren Steine.", "level": 2}, {"icon": "👻", "name": "Der Geistergang", "text": "Ein Geist schwebt heran und stellt dir eine Aufgabe.", "level": 2}, {"icon": "🚪", "name": "Das Ebenentor", "text": "Ein eisernes Tor führt tiefer in den Kerker.", "level": 2}, {"icon": "⛓️", "name": "Die Kettenhalle", "text": "Schwere Ketten rasseln. Erst die richtige Zahl lässt sie zu Boden fallen.", "level": 3}, {"icon": "💀", "name": "Die Knochenkammer", "text": "Ein Skelett hält eine Steintafel mit einer Aufgabe in den Händen.", "level": 3}, {"icon": "🕯️", "name": "Der Kerzengang", "text": "Die Kerzen flackern. Rechnest du falsch, gehen sie aus.", "level": 3}, {"icon": "🐀", "name": "Der Rattentunnel", "text": "Die Ratten des Kerkermeisters versperren den Tunnel. Eine Zahl verjagt sie.", "level": 3}, {"icon": "🗡️", "name": "Die Waffenkammer", "text": "Die Schwerter an der Wand zeigen auf ein Rätsel.", "level": 3}, {"icon": "🔀", "name": "Die Kerkergabelung", "text": "Zwei dunkle Gänge. Welchen wagst du?", "level": 3}, {"icon": "🧪", "name": "Das Hexenlabor", "text": "Im Kessel blubbert es. Nur die richtige Zahl macht den Trank ungefährlich.", "level": 3}, {"icon": "🪤", "name": "Die Fallgrube", "text": "Der Boden ist voller Fallen. Nur richtige Antworten zeigen die sicheren Steine.", "level": 3}, {"icon": "👻", "name": "Der Geistergang", "text": "Ein Geist schwebt heran und stellt dir eine Aufgabe.", "level": 3}, {"icon": "🚪", "name": "Das Ebenentor", "text": "Ein eisernes Tor führt tiefer in den Kerker.", "level": 3}, {"icon": "⛓️", "name": "Die Kettenhalle", "text": "Schwere Ketten rasseln. Erst die richtige Zahl lässt sie zu Boden fallen.", "level": 4}, {"icon": "💀", "name": "Die Knochenkammer", "text": "Ein Skelett hält eine Steintafel mit einer Aufgabe in den Händen.", "level": 4}, {"icon": "🕯️", "name": "Der Kerzengang", "text": "Die Kerzen flackern. Rechnest du falsch, gehen sie aus.", "level": 4}, {"icon": "🐀", "name": "Der Rattentunnel", "text": "Die Ratten des Kerkermeisters versperren den Tunnel. Eine Zahl verjagt sie.", "level": 4}, {"icon": "🗡️", "name": "Die Waffenkammer", "text": "Die Schwerter an der Wand zeigen auf ein Rätsel.", "level": 4}, {"icon": "🔀", "name": "Die Kerkergabelung", "text": "Zwei dunkle Gänge. Welchen wagst du?", "level": 4}, {"icon": "🧪", "name": "Das Hexenlabor", "text": "Im Kessel blubbert es. Nur die richtige Zahl macht den Trank ungefährlich.", "level": 4}, {"icon": "🪤", "name": "Die Fallgrube", "text": "Der Boden ist voller Fallen. Nur richtige Antworten zeigen die sicheren Steine.", "level": 4}, {"icon": "👻", "name": "Der Geistergang", "text": "Ein Geist schwebt heran und stellt dir eine Aufgabe.", "level": 4}, {"icon": "🚪", "name": "Das Ebenentor", "text": "Ein eisernes Tor führt tiefer in den Kerker.", "level": 4}, {"icon": "⛓️", "name": "Die Kettenhalle", "text": "Schwere Ketten rasseln. Erst die richtige Zahl lässt sie zu Boden fallen.", "level": 5}, {"icon": "💀", "name": "Die Knochenkammer", "text": "Ein Skelett hält eine Steintafel mit einer Aufgabe in den Händen.", "level": 5}, {"icon": "🕯️", "name": "Der Kerzengang", "text": "Die Kerzen flackern. Rechnest du falsch, gehen sie aus.", "level": 5}, {"icon": "🐀", "name": "Der Rattentunnel", "text": "Die Ratten des Kerkermeisters versperren den Tunnel. Eine Zahl verjagt sie.", "level": 5}, {"icon": "🗡️", "name": "Die Waffenkammer", "text": "Die Schwerter an der Wand zeigen auf ein Rätsel.", "level": 5}, {"icon": "🔀", "name": "Die Kerkergabelung", "text": "Zwei dunkle Gänge. Welchen wagst du?", "level": 5}, {"icon": "🧪", "name": "Das Hexenlabor", "text": "Im Kessel blubbert es. Nur die richtige Zahl macht den Trank ungefährlich.", "level": 5}, {"icon": "🪤", "name": "Die Fallgrube", "text": "Der Boden ist voller Fallen. Nur richtige Antworten zeigen die sicheren Steine.", "level": 5}, {"icon": "👻", "name": "Der Geistergang", "text": "Ein Geist schwebt heran und stellt dir eine Aufgabe.", "level": 5}, {"icon": "👑", "name": "Der Thron des Kerkermeisters", "text": "Der Kerkermeister persönlich stellt dir die allerletzte Aufgabe!", "level": 5}], forks: {"5": [{"icon": "🦂", "name": "Der Skorpiongang"}, {"icon": "🌫️", "name": "Der Nebelschacht"}], "15": [{"icon": "🔥", "name": "Die Feuerbrücke"}, {"icon": "🧊", "name": "Der Eistunnel"}], "25": [{"icon": "🕸️", "name": "Das Spinnennest"}, {"icon": "🪨", "name": "Der Felsspalt"}], "35": [{"icon": "🌊", "name": "Der Kerkerfluss"}, {"icon": "⚙️", "name": "Das Zahnradwerk"}], "45": [{"icon": "🦇", "name": "Die Fledermausgrotte"}, {"icon": "💀", "name": "Die Gruft"}]}, key: 'labyrinth-1000-kerker-v1' }
+  };
+  var CODE = 'DRACHE';
+  var MODE = 'laby', SCENES, FORKS, N;
+  function setMode(m) {
+    MODE = m;
+    try { localStorage.setItem('labyrinth-1000-mode', m); } catch (e) {} SCENES = MODES[m].scenes; FORKS = MODES[m].forks; N = MODES[m].n; KEY = MODES[m].key;
+    document.body.classList.toggle('kerker', m === 'kerker');
+    document.querySelector('header h1').textContent = m === 'kerker' ? '⛓️ Der schwere Kerker' : '🏰 Das Zahlen-Labyrinth';
+    buildNodes();
+  }
   var TYPES = [
     { n: 1, name: 'Zahlen ablesen', ask: 'Welche Zahl ist das?' },
     { n: 2, name: 'Zahlenstrahl', ask: 'Welche Zahl zeigt der Pfeil?' },
@@ -92,7 +113,7 @@
     { n: 7, name: 'Tausenderstreifen', ask: 'Welche Zahl gehört in das leere Feld?' },
     { n: 8, name: 'Zahlenrätsel', ask: 'Welche Zahl bin ich?' },
   ];
-  var KEY = 'labyrinth-1000-v1';
+  var KEY;
   var panel = document.getElementById('panel');
   var state;
 
@@ -326,12 +347,161 @@
 
 
 
+  // ---------- harder tasks for the Kerker (always exactly one answer)
+  function blocksHZE(h, z, e) {
+    var parts = [], x = 2;
+    for (var k = 0; k < h; k++) {
+      var g = '<g transform="translate(' + x + ',' + (k % 2 ? 8 : 2) + ')"><rect width="50" height="50" fill="#ffe7b8" stroke="#333" stroke-width="1.5"></rect>';
+      for (var t = 5; t < 50; t += 5) g += '<path d="M' + t + ' 0 V50 M0 ' + t + ' H50" stroke="#a88" stroke-width="0.6"></path>';
+      parts.push(g + '</g>'); x += 34;
+    }
+    x += 26;
+    for (k = 0; k < z; k++) {
+      var r = '<g transform="translate(' + x + ',4)"><rect width="6" height="50" fill="#cfe6ff" stroke="#333" stroke-width="1.2"></rect>';
+      for (t = 5; t < 50; t += 5) r += '<path d="M0 ' + t + ' H6" stroke="#79a" stroke-width="0.6"></path>';
+      parts.push(r + '</g>'); x += 9;
+    }
+    x += 12;
+    var cols = Math.ceil(e / 3);
+    for (k = 0; k < e; k++) parts.push('<rect x="' + (x + Math.floor(k / 3) * 9) + '" y="' + (34 + (k % 3) * 9) + '" width="6" height="6" fill="#ffd2dc" stroke="#333" stroke-width="1.1"></rect>');
+    x += cols * 9 + 6;
+    return '<svg width="' + Math.round(x * 1.4) + '" height="87" viewBox="0 0 ' + x + ' 62" role="img" aria-label="Hunderterplatten, Zehnerstangen und Einerwürfel">' + parts.join('') + '</svg>';
+  }
+
+  function numberLineStep(start, span, step, mark) {
+    var W = 540, pad = 24, n = span / step, dx = (W - 2 * pad) / n, y = 74;
+    var s = '<svg viewBox="0 0 ' + W + ' 116" width="100%" style="max-width:' + W + 'px" role="img" aria-label="Zahlenstrahl von ' + start + ' bis ' + (start + span) + '">';
+    s += '<path d="M' + (pad - 10) + ' ' + y + ' H' + (W - pad + 10) + '" stroke="#333" stroke-width="2"></path>';
+    for (var i = 0; i <= n; i++) {
+      var v = start + i * step, big = v % (step * 10) === 0, mid = v % (step * 5) === 0, len = big ? 14 : mid ? 10 : 6, x = pad + i * dx;
+      s += '<path d="M' + x.toFixed(1) + ' ' + (y - len) + ' V' + (y + len) + '" stroke="#333" stroke-width="' + (big ? 2 : 1.2) + '"></path>';
+    }
+    s += '<text x="' + pad + '" y="' + (y + 34) + '" text-anchor="middle" font-size="20" font-weight="700">' + start + '</text>';
+    s += '<text x="' + (W - pad) + '" y="' + (y + 34) + '" text-anchor="middle" font-size="20" font-weight="700">' + (start + span) + '</text>';
+    var mx = pad + (mark - start) / step * dx;
+    s += '<path d="M' + mx.toFixed(1) + ' 22 V' + (y - 16) + '" stroke="#b42318" stroke-width="2.5"></path><path d="M' + (mx - 6).toFixed(1) + ' ' + (y - 24) + ' L' + mx.toFixed(1) + ' ' + (y - 15) + ' L' + (mx + 6).toFixed(1) + ' ' + (y - 24) + '" fill="none" stroke="#b42318" stroke-width="2.5"></path>';
+    s += '<text x="' + mx.toFixed(1) + '" y="16" text-anchor="middle" font-size="19" font-weight="800" fill="#b42318">A</text>';
+    return s + '</svg>';
+  }
+
+  function hardRiddle() {
+    for (var tries = 0; tries < 400; tries++) {
+      var t = ri(102, 998), H = Math.floor(t / 100), Z = Math.floor(t / 10) % 10, E = t % 10;
+      var lo = Math.floor(t / 100) * 100, cands = [
+        { t: 'Ich liege zwischen ' + lo + ' und ' + (lo + 100) + '.', f: function (h, z, e, n) { return n > lo && n < lo + 100; } },
+        { t: 'Meine Quersumme ist ' + (H + Z + E) + '.', f: function (h, z, e) { return h + z + e === H + Z + E; } },
+        { t: t % 2 ? 'Ich bin eine ungerade Zahl.' : 'Ich bin eine gerade Zahl.', f: function (h, z, e, n) { return n % 2 === t % 2; } },
+        { t: Z > E ? 'Meine Zehnerziffer ist größer als meine Einerziffer.' : Z < E ? 'Meine Zehnerziffer ist kleiner als meine Einerziffer.' : 'Zehnerziffer und Einerziffer sind gleich.',
+          f: function (h, z, e) { return Z > E ? z > e : Z < E ? z < e : z === e; } },
+        { t: 'Meine Einerziffer ist ' + E + '.', f: function (h, z, e) { return e === E; } },
+        { t: 'Meine Zehnerziffer ist um ' + Math.abs(Z - H) + (Z >= H ? ' größer' : ' kleiner') + ' als meine Hunderterziffer.', f: function (h, z, e) { return z - h === Z - H; } },
+      ];
+      if (E && H * 2 === E) cands.push({ t: 'Meine Einerziffer ist doppelt so groß wie meine Hunderterziffer.', f: function (h, z, e) { return e === 2 * h; } });
+      if (Z === H + E) cands.push({ t: 'Meine Zehnerziffer ist so groß wie Hunderter- und Einerziffer zusammen.', f: function (h, z, e) { return z === h + e; } });
+      cands = shuffle(cands);
+      var used = [];
+      for (var k = 0; k < cands.length; k++) {
+        used.push(cands[k]);
+        var sol = [];
+        for (var n = 100; n <= 999; n++) { var h = Math.floor(n / 100), z = Math.floor(n / 10) % 10, e = n % 10; if (used.every(function (c) { return c.f(h, z, e, n); })) sol.push(n); }
+        if (sol.length === 1 && sol[0] === t && used.length >= 3) return { t: used.map(function (c) { return c.t; }), sol: sol[0] };
+      }
+    }
+    return { t: ['Ich bin die größte dreistellige Zahl.'], sol: 999 };
+  }
+
+  function hardPlan(n) {
+    var make, hint;
+    if (n === 1) {
+      var h = ri(1, 7), z = ri(10, 16), e = ri(10, 15);
+      var v = h * 100 + z * 10 + e;
+      make = function () { var d = el('div'); d.appendChild(el('p', 'intro', 'Achtung: Hier sind mehr als 9 Stangen oder Würfel. Bündle!')); var r = el('div', 'row'); r.appendChild(el('div', null, blocksHZE(h, z, e))); r.appendChild(item('= ', v)); d.appendChild(r); return d; };
+      hint = '10 Einerwürfel sind 1 Zehnerstange, 10 Zehnerstangen sind 1 Hunderterplatte. Zähle alles zusammen.';
+    } else if (n === 2) {
+      var step = [2, 5, 10][ri(0, 2)], span = step * 20, start = ri(1, Math.floor((1000 - span) / (step * 10))) * step * 10;
+      if (start + span > 1000) start = 1000 - span;
+      var m = start + step * shuffle([1, 2, 3, 4, 6, 7, 8, 9, 11, 12, 13, 14, 16, 17, 18, 19])[0];
+      make = function () { var d = el('div'); d.appendChild(el('div', null, numberLineStep(start, span, step, m))); var r = el('div', 'row'); r.appendChild(item('<b>A</b> =', m)); d.appendChild(r); return d; };
+      hint = 'Rechne zuerst aus, wie viel ein kleiner Strich bedeutet: Wie weit ist es vom Anfang bis zum Ende, und wie viele Striche sind es?';
+    } else if (n === 3) {
+      var dg = shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9]).slice(0, 3);
+      var nums = shuffle([[0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0]]).slice(0, 5).map(function (p) { return dg[p[0]] * 100 + dg[p[1]] * 10 + dg[p[2]]; });
+      make = function () {
+        var d = el('div'); var chips = el('div', 'chips'); var order = el('div', 'order');
+        var sorted = nums.slice().sort(function (x, y) { return y - x; }); var pos = 0, done = false;
+        shuffle(nums).forEach(function (v) {
+          var c = el('button', 'chip', String(v)); c.type = 'button';
+          c.addEventListener('click', function () {
+            if (v === sorted[pos]) {
+              if (pos > 0) order.appendChild(el('span', 'sep', '&gt;'));
+              order.appendChild(el('span', null, String(v))); c.classList.add('used'); pos++;
+              if (pos === sorted.length) { done = true; order.style.borderColor = '#2f7d4f'; order.style.background = '#e5f5ea'; }
+            } else { c.classList.remove('shake'); void c.offsetWidth; c.classList.add('shake'); }
+          });
+          chips.appendChild(c);
+        });
+        checks.push(function () { order.style.borderColor = done ? '#2f7d4f' : '#b42318'; return done; });
+        d.appendChild(el('div', null, '<b>Achtung, umgekehrt: Groß</b> → <b>klein</b>. Tippe zuerst die größte Zahl an.')); d.appendChild(chips); d.appendChild(order); return d;
+      };
+      hint = 'Alle Zahlen haben dieselben Ziffern. Vergleiche zuerst die Hunderter, dann die Zehner, dann die Einer. Die größte Zahl kommt zuerst!';
+    } else if (n === 4 || n === 5) {
+      var to = n === 4 ? 10 : 100, kind = ri(0, 2), X, ask, ans;
+      if (kind === 0) {
+        var v4 = n === 4 ? ri(1, 9) * 100 + 90 + ri(5, 9) : ri(9, 9) * 100 + ri(5, 9) * 10 + ri(0, 9);
+        if (n === 5 && Math.random() < 0.5) v4 = ri(1, 8) * 100 + 49 + ri(0, 1);
+        ask = 'Runde ' + v4 + ' auf ' + (n === 4 ? 'Zehner' : 'Hunderter') + '.'; ans = Math.floor((v4 + to / 2) / to) * to;
+        make = function () { var r = el('div', 'row'); r.appendChild(item(v4 + ' ≈', ans)); return r; };
+      } else {
+        X = n === 4 ? ri(11, 99) * 10 : ri(2, 9) * 100;
+        var small = kind === 1;
+        ans = small ? X - to / 2 : X + to / 2 - 1;
+        make = function () {
+          var d = el('div'); d.appendChild(el('p', 'riddle', 'Welche ist die <b>' + (small ? 'kleinste' : 'größte') + '</b> Zahl, die auf ' + (n === 4 ? 'Zehner' : 'Hunderter') + ' gerundet <b>' + X + '</b> ergibt?'));
+          var r = el('div', 'row'); r.appendChild(item('Die Zahl heißt', ans)); d.appendChild(r); return d;
+        };
+      }
+      hint = n === 4 ? 'Ab der Einerziffer 5 wird aufgerundet. Auf ' + 'Zehner gerundet ergeben z. B. 445 bis 454 die Zahl 450.' : 'Ab der Zehnerziffer 5 wird aufgerundet. Auf Hunderter gerundet ergeben z. B. 350 bis 449 die Zahl 400.';
+    } else if (n === 6) {
+      var kind6 = ri(0, 2);
+      if (kind6 === 0) { var v6 = ri(101, 989); if (v6 % 10 === 0) v6++; make = function () { var d = el('div'); d.appendChild(el('p', 'intro', '<b>Ergänze bis 1000.</b>')); var it = el('div', 'item', v6 + ' +'); it.appendChild(input(1000 - v6)); it.appendChild(document.createTextNode(' = 1000')); d.appendChild(it); return d; }; }
+      else if (kind6 === 1) { var tgt = ri(3, 9) * 100, w6 = tgt - ri(105, 289); make = function () { var d = el('div'); d.appendChild(el('p', 'intro', '<b>Welche Zahl fehlt vorne?</b>')); var it = el('div', 'item'); it.appendChild(input(w6)); it.appendChild(document.createTextNode(' + ' + (tgt - w6) + ' = ' + tgt)); d.appendChild(it); return d; }; }
+      else { var a6 = ri(1, 6) * 100 + ri(1, 9) * 10 + ri(1, 9), tg = Math.floor(a6 / 100) * 100 + 300; make = function () { var d = el('div'); d.appendChild(el('p', 'intro', '<b>Ergänze bis ' + tg + '.</b>')); var it = el('div', 'item', a6 + ' +'); it.appendChild(input(tg - a6)); it.appendChild(document.createTextNode(' = ' + tg)); d.appendChild(it); return d; }; }
+      hint = 'Rechne in Schritten: erst bis zur nächsten Zehnerzahl, dann bis zur nächsten Hunderterzahl, dann bis zum Ziel. Zähle die Schritte zusammen.';
+    } else if (n === 7) {
+      var R = 3, C = ri(3, 4);
+      var gr = ri(0, R - 1), gc = ri(0, C - 1), cells = [];
+      for (var rr = 0; rr < R; rr++) for (var cc = 0; cc < C; cc++) if (Math.abs(rr - gr) + Math.abs(cc - gc) >= 2) cells.push([rr, cc]);
+      var target = cells[ri(0, cells.length - 1)];
+      var tens0 = ri(0, 10 - R), ones0 = ri(0, 10 - C), hund = ri(1, 9) * 100;
+      var val = function (rr, cc) { return hund + (tens0 + rr) * 10 + (ones0 + cc); };
+      make = function () {
+        var box = el('div', 'grid'); box.style.gridTemplateColumns = 'repeat(' + C + ', 96px)';
+        for (var rr = 0; rr < R; rr++) for (var cc = 0; cc < C; cc++) {
+          var c = el('div', 'cell'); c.style.gridRow = rr + 1; c.style.gridColumn = cc + 1;
+          if (rr === gr && cc === gc) c.textContent = val(rr, cc);
+          else if (rr === target[0] && cc === target[1]) c.appendChild(input(val(rr, cc)));
+          else c.style.background = '#eef2f6';
+          box.appendChild(c);
+        }
+        return box;
+      };
+      hint = 'Gehe Feld für Feld: nach rechts +1, nach links −1, nach unten +10, nach oben −10.';
+    } else {
+      var rd = hardRiddle();
+      make = function () { var d = el('div'); d.appendChild(el('p', 'riddle', rd.t.map(function (x) { return '🔹 ' + x; }).join('<br>'))); var r = el('div', 'row'); r.appendChild(item('Ich bin', rd.sol)); d.appendChild(r); return d; };
+      hint = 'Nimm einen Hinweis nach dem anderen und streiche Zahlen, die nicht passen. Probiere Ziffern aus.';
+    }
+    return { list: [make], hint: hint };
+  }
+
   // ---------- route: 20 task types, never the same type twice in a row (fork doors offer two different types)
   function makeRoute() {
-    for (var tries = 0; tries < 500; tries++) {
-      var pool = shuffle([1, 2, 3, 4, 5, 6, 7, 8, 1, 2, 3, 4, 5, 6, 7, 8, 1, 2, 4, 5].concat([]));
+    for (var tries = 0; tries < 2000; tries++) {
+      var base = [];
+      while (base.length < N) base = base.concat(shuffle([1, 2, 3, 4, 5, 6, 7, 8]));
+      var pool = shuffle(base.slice(0, N));
       var route = [], ok = true;
-      for (var i = 0; i < 20; i++) {
+      for (var i = 0; i < N; i++) {
         var prev = i > 0 ? route[i - 1].t : 0;
         var k = pool.findIndex(function (t) { return t !== prev; });
         if (k < 0) { ok = false; break; }
@@ -341,7 +511,7 @@
       // fork doors: second type differs from main type, the previous and the next station
       Object.keys(FORKS).forEach(function (s) {
         s = Number(s);
-        var bad = [route[s].t, s > 0 ? route[s - 1].t : 0, s < 19 ? route[s + 1].t : 0];
+        var bad = [route[s].t, s > 0 ? route[s - 1].t : 0, s < N - 1 ? route[s + 1].t : 0];
         var alt = shuffle([1, 2, 3, 4, 5, 6, 7, 8]).filter(function (t) { return bad.indexOf(t) < 0; })[0];
         route[s].alt = alt;
       });
@@ -350,37 +520,43 @@
   }
 
   function load() {
-    try { var s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s && s.route && s.route.length === 20) return s; } catch (e) {}
+    try { var s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s && s.route && s.route.length === N) return s; } catch (e) {}
     return { route: makeRoute(), pos: 0, started: false };
   }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
 
   // ---------- map: serpentine path through a stone maze (5 rows x 4 columns)
-  var NODES = [];
-  for (var r = 0; r < 5; r++) for (var c = 0; c < 4; c++) NODES.push({ x: 50 + 100 * (r % 2 ? 3 - c : c), y: 60 + 100 * r });
+  var NODES = [], COLS = 4, ROWS = 5;
+  function buildNodes() {
+    COLS = MODES[MODE].cols; ROWS = N / COLS; NODES = [];
+    for (var r = 0; r < ROWS; r++) for (var c = 0; c < COLS; c++) NODES.push({ x: 50 + 100 * (r % 2 ? COLS - 1 - c : c), y: 60 + 100 * r });
+  }
   function drawMap() {
-    var s = '<svg viewBox="0 0 400 540" role="img" aria-label="Karte des Labyrinths mit 20 Stationen">';
+    var W = COLS * 100, H = ROWS * 100 + 40;
+    var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Karte mit ' + N + ' Stationen">';
     s += '<defs><pattern id="stone" width="20" height="12" patternUnits="userSpaceOnUse"><rect width="20" height="12" fill="#3a3466"></rect><path d="M0 6 H20 M10 0 V6 M0 12 M5 6 V12 M15 6 V12" stroke="#2a2550" stroke-width="1.2"></path></pattern>'
        + '<radialGradient id="glowg"><stop offset="0" stop-color="#ffe27a" stop-opacity=".9"></stop><stop offset="1" stop-color="#ffe27a" stop-opacity="0"></stop></radialGradient></defs>';
-    s += '<rect x="0" y="0" width="400" height="540" rx="14" fill="url(#stone)"></rect>';
+    s += '<rect x="0" y="0" width="' + W + '" height="' + H + '" rx="14" fill="url(#stone)"></rect>';
     // corridors (floor) along the path
     var d = 'M50 8 L50 60';
     NODES.forEach(function (p, i) { if (i) d += ' L' + p.x + ' ' + p.y; });
-    d += ' L50 532';
+    var last = NODES[N - 1]; d += ' L' + last.x + ' ' + (H - 8);
     s += '<path d="' + d + '" fill="none" stroke="#1a1630" stroke-width="54" stroke-linejoin="round" stroke-linecap="round"></path>';
     s += '<path d="' + d + '" fill="none" stroke="#c9b27a" stroke-width="44" stroke-linejoin="round" stroke-linecap="round" opacity=".28"></path>';
     // dead ends to make it feel like a maze
-    [[150, 60, 150, 110], [250, 160, 250, 110], [350, 260, 350, 310], [150, 360, 150, 310], [250, 460, 250, 410], [50, 160, 50, 210]].forEach(function (a) {
+    var ends = [];
+    for (var rr = 0; rr < ROWS - 1; rr++) { var cx = 150 + 100 * ((rr * 2 + 1) % (COLS - 1)); ends.push([cx, 60 + 100 * rr, cx, 110 + 100 * rr]); }
+    ends.forEach(function (a) {
       s += '<path d="M' + a[0] + ' ' + a[1] + ' L' + a[2] + ' ' + a[3] + '" stroke="#1a1630" stroke-width="40" stroke-linecap="round"></path>';
       s += '<path d="M' + a[0] + ' ' + a[1] + ' L' + a[2] + ' ' + a[3] + '" stroke="#c9b27a" stroke-width="30" stroke-linecap="round" opacity=".18"></path>';
     });
     // walked part glows
     var dw = 'M50 8 L50 60';
-    for (var i = 1; i <= Math.min(state.pos, 19); i++) dw += ' L' + NODES[i].x + ' ' + NODES[i].y;
-    if (state.pos >= 20) dw += ' L50 532';
+    for (var i = 1; i <= Math.min(state.pos, N - 1); i++) dw += ' L' + NODES[i].x + ' ' + NODES[i].y;
+    if (state.pos >= N) dw += ' L' + last.x + ' ' + (H - 8);
     s += '<path d="' + dw + '" fill="none" stroke="#ffd34d" stroke-width="6" stroke-dasharray="2 9" stroke-linecap="round" stroke-linejoin="round"></path>';
     s += '<text x="50" y="22" text-anchor="middle" font-size="12" fill="#f6e7b8" font-weight="700">Start</text>';
-    s += '<text x="50" y="530" text-anchor="middle" font-size="18">🌅</text>';
+    s += '<text x="' + last.x + '" y="' + (H - 10) + '" text-anchor="middle" font-size="18">' + (MODE === 'kerker' ? '🏆' : '🌅') + '</text>';
     NODES.forEach(function (p, i) {
       var sc = SCENES[i], done = i < state.pos, now = i === state.pos;
       if (now) s += '<circle cx="' + p.x + '" cy="' + p.y + '" r="34" fill="url(#glowg)"></circle>';
@@ -390,8 +566,10 @@
     });
     document.getElementById('map').innerHTML = s + '</svg>';
     var t = '';
-    for (var k = 0; k < 20; k++) t += '<i class="' + (k < state.pos ? 'lit' : '') + '"></i>';
-    document.getElementById('torches').innerHTML = t + '<b>' + Math.min(state.pos, 20) + ' von 20</b>';
+    for (var k = 0; k < N; k++) t += '<i class="' + (k < state.pos ? 'lit' : '') + '"' + (N > 20 ? ' style="width:8px;height:16px"' : '') + '></i>';
+    document.getElementById('torches').innerHTML = t + '<b>' + Math.min(state.pos, N) + ' von ' + N + '</b>';
+    var nowNode = document.querySelector('#map .node-now');
+    if (nowNode && N > 20) { var m = document.getElementById('map'); var y = (NODES[Math.min(state.pos, N - 1)].y / H) * m.scrollHeight; m.scrollTop = Math.max(0, y - m.clientHeight / 2); }
   }
 
   function pop(icon, text, then) {
@@ -402,6 +580,7 @@
 
   // ---------- screens
   function showStart() {
+    if (MODE !== 'laby') { setMode('laby'); state = load(); drawMap(); }
     panel.innerHTML = '';
     var d = el('div', 'start', '<div class="big">🧙‍♂️</div><h2>Willkommen, junge Zauberin, junger Zauberer!</h2>'
       + '<p>Der Zauberer <b>Zahlinus</b> hat dich in sein Labyrinth gesperrt. 20 Türen, Brücken und Weggabelungen liegen zwischen dir und dem Ausgang.</p>'
@@ -410,26 +589,49 @@
     b.addEventListener('click', function () { state.started = true; save(); showStep(); });
     d.appendChild(b);
     if (state.pos > 0) d.insertBefore(el('p', null, 'Du warst schon bis Station ' + (state.pos + 1) + ' gekommen.'), b);
+    var en = el('div', 'enter', '<b>⛓️ Geheimer Code für den schweren Kerker</b><br><small>Den Code bekommst du am Ende des Labyrinths.</small>');
+    var row = el('div', 'row'); var ci = el('input'); ci.type = 'text'; ci.autocomplete = 'off'; ci.setAttribute('aria-label', 'Code');
+    var cb = el('button', 'btn soft', 'Öffnen'); cb.type = 'button';
+    var cf = el('p', 'fb');
+    function tryCode() {
+      if (ci.value.trim().toUpperCase() === CODE) {
+        try { localStorage.setItem('labyrinth-1000-kerker-open', '1'); } catch (e) {}
+        setMode('kerker'); state = load(); state.started = true; save(); drawMap(); showStep();
+      } else { cf.className = 'fb bad'; cf.innerHTML = '<b>Dieser Code öffnet das Kerkertor nicht.</b> Schau genau, was der Drache dir gesagt hat.'; }
+    }
+    cb.addEventListener('click', tryCode); ci.addEventListener('keydown', function (e) { if (e.key === 'Enter') tryCode(); });
+    row.appendChild(ci); row.appendChild(cb); en.appendChild(row); en.appendChild(cf);
+    d.appendChild(en);
     panel.appendChild(d);
   }
 
   function showEnd() {
     panel.innerHTML = '';
-    var d = el('div', 'end', '<div class="big">🌅🐉💎</div><h2>Du bist frei!</h2><p>Du hast alle 20 Stationen geschafft. Der Drache verneigt sich und schenkt dir den Zahlenkristall. Du bist ein echter Zahlen-Zauberprofi!</p>');
-    var b = el('button', 'btn soft', '🔁 Neues Labyrinth spielen'); b.type = 'button';
-    b.addEventListener('click', function () { state = { route: makeRoute(), pos: 0, started: true }; save(); drawMap(); showStep(); });
-    d.appendChild(b); panel.appendChild(d);
+    var d;
+    if (MODE === 'kerker') {
+      d = el('div', 'end', '<div class="big">👑🏆⛓️</div><h2>Du hast den Kerker bezwungen!</h2><p>Alle 50 schweren Aufgaben sind gelöst. Der Kerkermeister gibt auf und ernennt dich zum <b>Großmeister der Zahlen</b>!</p>');
+      var b2 = el('button', 'btn soft', '🔁 Neuer Kerker'); b2.type = 'button';
+      b2.addEventListener('click', function () { state = { route: makeRoute(), pos: 0, started: true }; save(); drawMap(); showStep(); });
+      d.appendChild(b2);
+    } else {
+      d = el('div', 'end', '<div class="big">🌅🐉💎</div><h2>Du bist frei!</h2><p>Du hast alle 20 Stationen geschafft. Der Drache verneigt sich und schenkt dir den Zahlenkristall.</p>'
+        + '<div class="codebox">Der Drache flüstert dir einen geheimen Code zu:<div class="code">' + CODE + '</div>Merke ihn dir gut! Mit diesem Code kommst du in den <b>schweren Kerker</b>.</div>');
+      var b3 = el('button', 'btn main', '⛓️ Zurück zum Start und in den Kerker'); b3.type = 'button'; b3.style.marginTop = '16px';
+      b3.addEventListener('click', function () { state = { route: makeRoute(), pos: 0, started: false }; save(); drawMap(); showStart(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+      d.appendChild(b3);
+    }
+    panel.appendChild(d);
   }
 
   function head(i) {
     var sc = SCENES[i];
-    var h = el('div', 'scene', '<span class="big" aria-hidden="true">' + sc.icon + '</span><div><small>Station ' + (i + 1) + ' von 20</small><h2>' + sc.name + '</h2></div>');
+    var h = el('div', 'scene', '<span class="big" aria-hidden="true">' + sc.icon + '</span><div><small>Station ' + (i + 1) + ' von ' + N + (sc.level ? '<span class="level">Ebene ' + sc.level + '</span>' : '') + '</small><h2>' + sc.name + '</h2></div>');
     return h;
   }
 
   function showStep() {
     drawMap();
-    if (state.pos >= 20) { showEnd(); return; }
+    if (state.pos >= N) { showEnd(); return; }
     var i = state.pos, step = state.route[i];
     panel.innerHTML = '';
     panel.appendChild(head(i));
@@ -449,9 +651,10 @@
     var type = FORKS[i] && step.choice === 1 ? step.alt : step.t;
     var text = FORKS[i] ? 'Du nimmst den Weg durch ' + (FORKS[i][step.choice].name.replace(/^Der /, 'den ').replace(/^Die /, 'die ').replace(/^Das /, 'das ')) + '. Dort versperrt dir ein Zauber den Weg.' : SCENES[i].text;
     panel.appendChild(el('p', 'story', text));
-    panel.appendChild(el('p', 'ask', '✨ ' + TYPES[type - 1].ask));
+    var KASK = ['Welche Zahl ist das?', 'Welche Zahl zeigt der Pfeil?', 'Ordne die Zahlen von groß nach klein.', 'Runden auf Zehner', 'Runden auf Hunderter', 'Ergänzen', 'Welche Zahl gehört in das leere Feld?', 'Welche Zahl bin ich?'];
+    panel.appendChild(el('p', 'ask', '✨ ' + (MODE === 'kerker' ? KASK[type - 1] : TYPES[type - 1].ask)));
     checks = [];
-    var p = plan(type);
+    var p = MODE === 'kerker' ? hardPlan(type) : plan(type);
     var q = el('div', 'q'); q.appendChild(p.list[ri(0, p.list.length - 1)]()); panel.appendChild(q);
     var chk = el('button', 'btn main', '✓ Prüfen'); chk.type = 'button';
     var fb = el('p', 'fb');
@@ -466,10 +669,18 @@
       fb.className = 'fb good'; fb.textContent = 'Richtig! Der Weg ist frei.';
       state.pos++; save();
       var msgs = ['Das Tor öffnet sich!', 'Weiter geht’s!', 'Der Zauber ist gebrochen!', 'Super, du kommst voran!', 'Klasse gerechnet!'];
-      pop(state.pos >= 20 ? '🐉' : '✨', state.pos >= 20 ? 'Das Drachentor öffnet sich!' : msgs[ri(0, msgs.length - 1)], function () { showStep(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+      var fin = state.pos >= N;
+      pop(fin ? (MODE === 'kerker' ? '👑' : '🐉') : '✨', fin ? (MODE === 'kerker' ? 'Der Kerkermeister gibt auf!' : 'Das Drachentor öffnet sich!') : msgs[ri(0, msgs.length - 1)], function () { showStep(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
     });
   }
 
+  // resume where the child was: in the Kerker if it was entered with the code and is not finished
+  var lastMode = 'laby'; try { lastMode = localStorage.getItem('labyrinth-1000-mode') || 'laby'; } catch (e) {}
+  if (lastMode === 'kerker') {
+    setMode('kerker'); state = load();
+    if (state.started && state.pos < N) { drawMap(); showStep(); return; }
+  }
+  setMode('laby');
   state = load();
   drawMap();
   if (!state.started) showStart(); else showStep();
