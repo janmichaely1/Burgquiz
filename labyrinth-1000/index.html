@@ -1,0 +1,479 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Das Zahlen-Labyrinth – Zahlenraum bis 1000</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Andika", "Comic Neue", "Segoe UI", system-ui, Arial, sans-serif; font-size: 18px; color: #2b1d0e;
+         background: radial-gradient(ellipse at top, #3b2f6b 0%, #1b1838 55%, #120f26 100%); min-height: 100vh; -webkit-tap-highlight-color: transparent; }
+  main { max-width: 1120px; margin: 0 auto; padding: 14px; display: grid; grid-template-columns: minmax(0, 400px) minmax(0, 1fr); gap: 16px; align-items: start; }
+  header { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; color: #f6e7b8; }
+  header h1 { margin: 0; font-size: 1.8rem; letter-spacing: .02em; text-shadow: 0 2px 0 #000; }
+  .torches { display: flex; gap: 3px; flex-wrap: wrap; align-items: center; }
+  .torches i { width: 14px; height: 22px; border-radius: 7px 7px 3px 3px; background: #4a4470; display: block; }
+  .torches i.lit { background: linear-gradient(#ffe27a, #ff8a1f); box-shadow: 0 0 8px #ffb347; }
+  .torches b { margin-left: 8px; color: #f6e7b8; }
+  .map { background: #241f45; border: 3px solid #8b6c2f; border-radius: 22px; padding: 8px; position: sticky; top: 10px; box-shadow: 0 0 0 3px #1b1838, 0 8px 24px rgba(0,0,0,.5); }
+  .map svg { width: 100%; height: auto; display: block; }
+  .panel { background: linear-gradient(#fbf3df, #f3e4bf); border: 4px solid #8b6c2f; border-radius: 22px; padding: 18px; box-shadow: 0 8px 24px rgba(0,0,0,.45); }
+  .scene { display: flex; gap: 14px; align-items: center; margin-bottom: 12px; }
+  .scene .big { font-size: 3rem; line-height: 1; flex: none; filter: drop-shadow(0 2px 0 rgba(0,0,0,.25)); }
+  .scene h2 { margin: 0; font-size: 1.45rem; color: #4a2c0a; }
+  .scene small { display: block; color: #7a5a2a; font-weight: 700; }
+  .story { margin: 0 0 14px; font-size: 1.12rem; line-height: 1.5; background: rgba(255,255,255,.55); border-radius: 14px; padding: 10px 14px; border: 2px dashed #c9a96a; }
+  .ask { margin: 0 0 10px; font-weight: 700; font-size: 1.15rem; }
+  .q { margin: 0 0 14px; padding: 14px; border-radius: 16px; background: #fffaf0; border: 2.5px solid #c9a96a; }
+  .row { display: flex; flex-wrap: wrap; gap: 14px 26px; align-items: center; }
+  .item { display: flex; align-items: center; gap: 10px; font-size: 1.45rem; font-weight: 600; }
+  .intro { margin: 0 0 10px; font-size: 1.1rem; }
+  .riddle { font-size: 1.2rem; line-height: 1.55; margin: 0 0 10px; }
+  input.ans { width: 100px; height: 56px; font: inherit; font-size: 1.5rem; font-weight: 700; text-align: center; border: 3px solid #b49558; border-radius: 12px; background: #fff; color: #2b1d0e; }
+  input.ans.ok { border-color: #2f7d4f; background: #e5f5ea; }
+  input.ans.bad { border-color: #b42318; background: #fbe4e1; }
+  .chips { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; }
+  .chip { min-width: 84px; min-height: 56px; padding: 8px 14px; border-radius: 14px; border: 3px solid #b49558; background: #fff; font: inherit; font-size: 1.45rem; font-weight: 800; cursor: pointer; box-shadow: 0 3px 0 #c9a96a; color: #2b1d0e; }
+  .chip.used { visibility: hidden; }
+  .order { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; min-height: 60px; margin-top: 12px; padding: 8px 12px; border: 3px dashed #b49558; border-radius: 14px; font-size: 1.45rem; font-weight: 800; background: #fff; }
+  .order:empty::before { content: 'Hier erscheint deine Reihe'; color: #9a8a6a; font-size: 1rem; font-weight: 400; }
+  .order span.sep { color: #7a6a4a; }
+  .shake { animation: shake .35s; border-color: #b42318 !important; }
+  @keyframes shake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-7px); } 75% { transform: translateX(7px); } }
+  .grid { display: inline-grid; gap: 3px; padding: 3px; grid-auto-rows: 64px; }
+  .grid .cell { width: 96px; height: 64px; box-shadow: 0 0 0 3px #3a2a14; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; font-weight: 800; background: #fff; }
+  .grid .cell input.ans { width: 82px; height: 50px; border-width: 2.5px; }
+  .btn { min-height: 58px; padding: 10px 22px; border-radius: 16px; border: none; font: inherit; font-weight: 800; font-size: 1.25rem; cursor: pointer; }
+  .btn.main { background: #6b3fa0; color: #fff; box-shadow: 0 4px 0 #43256a; width: 100%; }
+  .btn.soft { background: #f6e7b8; color: #4a2c0a; box-shadow: 0 3px 0 #c9a96a; }
+  .btn:focus-visible, .chip:focus-visible, input:focus-visible, .door:focus-visible { outline: 4px solid #ffd34d; outline-offset: 2px; }
+  .fb { margin: 12px 0 0; border-radius: 16px; font-size: 1.15rem; line-height: 1.45; }
+  .fb.good { background: #e5f5ea; border: 3px solid #2f7d4f; padding: 12px 16px; color: #1d5534; font-weight: 700; }
+  .fb.bad { background: #fff3c4; border: 3px solid #d9a520; padding: 12px 16px; }
+  .fb.bad b { color: #b42318; }
+  .doors { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .door { min-height: 150px; border-radius: 80px 80px 16px 16px; border: 4px solid #5a3a12; background: linear-gradient(#a0703a, #7a4f22); color: #fff7dc; font: inherit; font-weight: 800; font-size: 1.15rem; cursor: pointer;
+          display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; box-shadow: inset 0 0 0 4px rgba(255,220,150,.25), 0 5px 0 #3a2508; padding: 14px; text-align: center; }
+  .door span { font-size: 2.6rem; }
+  .door small { font-weight: 600; font-size: .95rem; opacity: .95; }
+  .start, .end { text-align: center; }
+  .start .big, .end .big { font-size: 4rem; }
+  .start p, .end p { font-size: 1.2rem; line-height: 1.5; }
+  .pop { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; z-index: 9; pointer-events: none; animation: fade 1.6s forwards; }
+  .pop div { background: #fbf3df; border: 4px solid #8b6c2f; border-radius: 24px; padding: 18px 28px; font-size: 1.5rem; font-weight: 800; color: #4a2c0a; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,.4); }
+  .pop div span { display: block; font-size: 2.8rem; }
+  @keyframes fade { 0% { opacity: 0; transform: scale(.9); } 15% { opacity: 1; transform: scale(1); } 80% { opacity: 1; } 100% { opacity: 0; } }
+  .node-now { animation: glow 1.4s ease-in-out infinite alternate; }
+  @keyframes glow { from { filter: drop-shadow(0 0 2px #ffd34d); } to { filter: drop-shadow(0 0 9px #ffd34d); } }
+  @media (max-width: 860px) { main { grid-template-columns: 1fr; } .map { position: static; max-width: 420px; margin: 0 auto; width: 100%; } }
+  @media (max-width: 460px) { .doors { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>🏰 Das Zahlen-Labyrinth</h1>
+    <div class="torches" id="torches" aria-label="Fortschritt"></div>
+  </header>
+  <div class="map" id="map"></div>
+  <section class="panel" id="panel" aria-live="polite"></section>
+</main>
+<script>
+(function () {
+  var SCENES = [{"icon": "🚪", "name": "Das Eingangstor", "text": "Ein schweres Holztor versperrt den Weg ins Labyrinth. Löse die Aufgabe, dann springt das Schloss auf."}, {"icon": "🔥", "name": "Die Fackelhalle", "text": "Nur die richtige Antwort entzündet die Fackeln, damit du den Weg siehst."}, {"icon": "🌉", "name": "Die wackelige Brücke", "text": "Eine Brücke aus Seilen über einer tiefen Schlucht. Jede richtige Zahl ist ein fester Balken."}, {"icon": "🔀", "name": "Die erste Weggabelung", "text": "Zwei Pfade! Welchen nimmst du?"}, {"icon": "🕷️", "name": "Der Spinnengang", "text": "Dicke Spinnweben hängen hier. Die richtige Antwort lässt sie zu Staub zerfallen."}, {"icon": "🗝️", "name": "Die Schlüsseltruhe", "text": "In der Truhe liegt ein goldener Schlüssel. Sie öffnet sich nur für Rechenprofis."}, {"icon": "🧌", "name": "Der Steintroll", "text": "Ein Troll versperrt den Gang. Er lässt dich nur vorbei, wenn du seine Aufgabe löst."}, {"icon": "💧", "name": "Der unterirdische See", "text": "Steine tauchen aus dem Wasser auf, wenn du richtig rechnest."}, {"icon": "🔀", "name": "Die zweite Weggabelung", "text": "Wieder zwei Wege. Wähle mutig!"}, {"icon": "🦉", "name": "Die weise Eule", "text": "Die Eule hütet das nächste Tor. Sie liebt knifflige Zahlen."}, {"icon": "🌀", "name": "Das Zauberportal", "text": "Das Portal flackert. Mit der richtigen Zahl springst du hindurch."}, {"icon": "🍄", "name": "Der Pilzwald", "text": "Leuchtende Pilze zeigen dir den Weg, aber nur nach der richtigen Antwort."}, {"icon": "🧱", "name": "Die Geheimwand", "text": "Eine Wand mit Zahlen. Drückst du die richtige Lösung, schiebt sie sich zur Seite."}, {"icon": "🔀", "name": "Die dritte Weggabelung", "text": "Links oder rechts? Du entscheidest."}, {"icon": "⚔️", "name": "Die Rüstungshalle", "text": "Die Ritterrüstungen bewegen sich! Nur eine richtige Antwort lässt sie erstarren."}, {"icon": "🌙", "name": "Der Mondscheinhof", "text": "Im Mondlicht erscheint eine Aufgabe auf den Steinplatten."}, {"icon": "🪜", "name": "Die Turmtreppe", "text": "Die Stufen tauchen erst auf, wenn du richtig rechnest."}, {"icon": "🔀", "name": "Die letzte Weggabelung", "text": "Zwei letzte Wege. Der Ausgang ist schon nah!"}, {"icon": "🔮", "name": "Die Kristallkammer", "text": "Ein Zauberkristall leuchtet nur bei der richtigen Zahl."}, {"icon": "🐉", "name": "Das Drachentor", "text": "Der Drache bewacht den Ausgang. Löse seine letzte Aufgabe, dann bist du frei!"}];
+  var FORKS = {"3": [{"icon": "🌲", "name": "Der Nebelwald"}, {"icon": "💎", "name": "Die Kristallhöhle"}], "8": [{"icon": "🏚️", "name": "Die alte Mühle"}, {"icon": "🌋", "name": "Der Lavapfad"}], "13": [{"icon": "🌸", "name": "Der Feengarten"}, {"icon": "🦇", "name": "Die Fledermaushöhle"}], "17": [{"icon": "🌊", "name": "Der Wasserfall"}, {"icon": "❄️", "name": "Die Eisgrotte"}]};
+  var TYPES = [
+    { n: 1, name: 'Zahlen ablesen', ask: 'Welche Zahl ist das?' },
+    { n: 2, name: 'Zahlenstrahl', ask: 'Welche Zahl zeigt der Pfeil?' },
+    { n: 3, name: 'Ordnen', ask: 'Tippe die Zahlen an: zuerst die kleinste, zum Schluss die größte.' },
+    { n: 4, name: 'Runden auf Zehner', ask: 'Runde auf Zehner.' },
+    { n: 5, name: 'Runden auf Hunderter', ask: 'Runde auf Hunderter.' },
+    { n: 6, name: 'Ergänzen', ask: 'Wie viel fehlt?' },
+    { n: 7, name: 'Tausenderstreifen', ask: 'Welche Zahl gehört in das leere Feld?' },
+    { n: 8, name: 'Zahlenrätsel', ask: 'Welche Zahl bin ich?' },
+  ];
+  var KEY = 'labyrinth-1000-v1';
+  var panel = document.getElementById('panel');
+  var state;
+
+  function ri(a, b) { return a + Math.floor(Math.random() * (b - a + 1)); }
+  function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function el(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
+  var checks = [];
+
+  // ---------- answer inputs
+  var checks = [];
+  function input(answer, accept) {
+    var i = el('input', 'ans');
+    i.type = 'text'; i.inputMode = 'numeric'; i.autocomplete = 'off'; i.setAttribute('aria-label', 'Antwort');
+    checks.push(function () {
+      var v = i.value.replace(/\s/g, '');
+      var ok = accept ? accept(v) : (v !== '' && Number(v) === answer);
+      i.classList.toggle('ok', ok); i.classList.toggle('bad', !ok);
+      return ok;
+    });
+    i.addEventListener('input', function () { i.classList.remove('ok', 'bad'); });
+    return i;
+  }
+
+  // ---------- pictures for station 1: base-ten blocks
+  function blocks(n) {
+    var h = Math.floor(n / 100), z = Math.floor(n / 10) % 10, e = n % 10;
+    var parts = [], x = 2;
+    for (var k = 0; k < h; k++) {
+      var g = '<g transform="translate(' + x + ',' + (k % 2 ? 8 : 2) + ')"><rect width="50" height="50" fill="#ffe7b8" stroke="#333" stroke-width="1.5"></rect>';
+      for (var t = 5; t < 50; t += 5) g += '<path d="M' + t + ' 0 V50 M0 ' + t + ' H50" stroke="#a88" stroke-width="0.6"></path>';
+      parts.push(g + '</g>');
+      x += 34;
+    }
+    x += 26;
+    for (k = 0; k < z; k++) {
+      var r = '<g transform="translate(' + x + ',4)"><rect width="6" height="50" fill="#cfe6ff" stroke="#333" stroke-width="1.2"></rect>';
+      for (t = 5; t < 50; t += 5) r += '<path d="M0 ' + t + ' H6" stroke="#79a" stroke-width="0.6"></path>';
+      parts.push(r + '</g>');
+      x += 9;
+    }
+    x += 12;
+    for (k = 0; k < e; k++) {
+      parts.push('<rect x="' + (x + (k % 5) * 9) + '" y="' + (k < 5 ? 38 : 48) + '" width="6" height="6" fill="#ffd2dc" stroke="#333" stroke-width="1.1"></rect>');
+    }
+    x += 50;
+    return '<svg width="' + Math.round(x * 1.5) + '" height="93" viewBox="0 0 ' + x + ' 62" role="img" aria-label="Hunderterplatten, Zehnerstangen und Einerwürfel">' + parts.join('') + '</svg>';
+  }
+
+  // ---------- station 2: number line
+  function numberLine(start, span, marks) {
+    var W = 540, pad = 24, step = (W - 2 * pad) / span, y = 74;
+    var s = '<svg viewBox="0 0 ' + W + ' 116" width="100%" style="max-width:' + W + 'px" role="img" aria-label="Zahlenstrahl von ' + start + ' bis ' + (start + span) + '">';
+    s += '<path d="M' + (pad - 10) + ' ' + y + ' H' + (W - pad + 10) + '" stroke="#333" stroke-width="2"></path>';
+    for (var i = 0; i <= span; i++) {
+      var v = start + i, len = v % 10 === 0 ? 14 : v % 5 === 0 ? 10 : 6, x = pad + i * step;
+      s += '<path d="M' + x.toFixed(1) + ' ' + (y - len) + ' V' + (y + len) + '" stroke="#333" stroke-width="' + (v % 10 === 0 ? 2 : 1.2) + '"></path>';
+    }
+    s += '<text x="' + pad + '" y="' + (y + 34) + '" text-anchor="middle" font-size="20" font-weight="700">' + start + '</text>';
+    s += '<text x="' + (W - pad) + '" y="' + (y + 34) + '" text-anchor="middle" font-size="20" font-weight="700">' + (start + span) + '</text>';
+    marks.forEach(function (m, k) {
+      var x = pad + (m - start) * step;
+      s += '<path d="M' + x.toFixed(1) + ' 22 V' + (y - 16) + '" stroke="#b42318" stroke-width="2.5"></path><path d="M' + (x - 6).toFixed(1) + ' ' + (y - 24) + ' L' + x.toFixed(1) + ' ' + (y - 15) + ' L' + (x + 6).toFixed(1) + ' ' + (y - 24) + '" fill="none" stroke="#b42318" stroke-width="2.5"></path>';
+      s += '<text x="' + x.toFixed(1) + '" y="16" text-anchor="middle" font-size="19" font-weight="800" fill="#b42318">' + 'ABC'[k] + '</text>';
+    });
+    return s + '</svg>';
+  }
+
+  // ---------- station 7: section of the thousand strip (rows of ten: right +1, down +10)
+  var SHAPES = [
+    [[0, 0], [0, 1], [1, 1], [2, 1]],
+    [[0, 0], [0, 1], [0, 2], [1, 1]],
+    [[0, 1], [1, 0], [1, 1], [1, 2], [2, 1]],
+    [[0, 0], [1, 0], [1, 1], [1, 2]],
+  ];
+  function strip(shape) {
+    var given = ri(0, shape.length - 1);
+    var others = shape.map(function (_, k) { return k; }).filter(function (k) { return k !== given; });
+    var ask = others[ri(0, others.length - 1)];
+    var minC = 9, maxC = 0, minR = 9, maxR = 0;
+    shape.forEach(function (p) { minR = Math.min(minR, p[0]); maxR = Math.max(maxR, p[0]); minC = Math.min(minC, p[1]); maxC = Math.max(maxC, p[1]); });
+    var gc = shape[given][1], gr = shape[given][0];
+    // Each hundred is its own board with the rows x00-x09, x10-x19 ... x90-x99.
+    // A section never leaves its board: nothing below the 90s row, nothing above the 00s row,
+    // nothing right of an x9 number, nothing left of an x0 number.
+    var col = ri(gc - minC, 9 - (maxC - gc));               // ones digit of the given cell
+    var row = ri(gr - minR, 9 - (maxR - gr));               // tens digit of the given cell
+    var gv = ri(1, 9) * 100 + row * 10 + col;
+    var box = el('div', 'grid');
+    box.style.gridTemplateColumns = 'repeat(' + (maxC - minC + 1) + ', 96px)';
+    shape.forEach(function (p, k) {
+      var v = gv + (p[0] - gr) * 10 + (p[1] - gc);
+      var c = el('div', 'cell');
+      c.style.gridRow = (p[0] - minR + 1); c.style.gridColumn = (p[1] - minC + 1);
+      if (k === given) c.textContent = v;
+      else if (k === ask) c.appendChild(input(v));
+      else c.style.background = '#eef2f6';
+      box.appendChild(c);
+    });
+    return box;
+  }
+
+  // ---------- station 8: riddles (solutions found by trying all three-digit numbers)
+  function riddles() {
+    var h = ri(1, 8), h2 = ri(4, 7), d = shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9]).slice(0, 3), q = shuffle([2, 3, 4, 5, 6, 7, 8, 9]).slice(0, 2);
+    var singles = [
+      { t: 'Ich bin eine dreistellige Zahl. Ich bin größer als ' + h + '00 und kleiner als ' + (h + 1) + '00. Alle meine drei Ziffern sind gleich.',
+        f: function (H, Z, E, n) { return n > h * 100 && n < (h + 1) * 100 && H === Z && Z === E; } },
+      { t: 'Meine Hunderterziffer ist ' + h2 + '. Meine Zehnerziffer ist um 3 kleiner. Meine Einerziffer ist doppelt so groß wie meine Zehnerziffer.',
+        f: function (H, Z, E) { return H === h2 && Z === h2 - 3 && E === 2 * Z; } },
+      { t: 'Ich bin die größte Zahl, die man mit den Ziffernkarten ' + d.join(', ') + ' legen kann.',
+        f: function (H, Z, E) { return [H, Z, E].slice().sort().join() === d.slice().sort().join() && H >= Z && Z >= E; } },
+      { t: 'Ich bin die kleinste dreistellige Zahl mit den Ziffernkarten ' + q[0] + ', 0 und ' + q[1] + '.',
+        f: function (H, Z, E) { return [H, Z, E].slice().sort().join() === [0, q[0], q[1]].sort().join() && H === Math.min(q[0], q[1]) && Z === 0; } },
+    ];
+    var m = ri(2, 9) * 100 + ri(0, 7) * 10, w = [10, 20, 30][ri(0, 2)];
+    var more = [
+      { t: 'An der Hunderterstelle ist meine Zahl viermal so groß wie an der Einerstelle. Zehnerstelle und Einerstelle sind gleich. Ich bin größer als 500.',
+        f: function (H, Z, E) { return H === 4 * E && Z === E && H * 100 + Z * 10 + E > 500; } },
+      { t: 'An der Einerstelle ist meine Zahl halb so groß wie an der Zehnerstelle. An der Hunderterstelle ist sie doppelt so groß wie an der Zehnerstelle. Ich bin kleiner als 500.',
+        f: function (H, Z, E) { return 2 * E === Z && H === 2 * Z && H > 0 && H * 100 + Z * 10 + E < 500; } },
+      { t: 'Ich liege genau in der Mitte zwischen ' + (m - w) + ' und ' + (m + w) + '.',
+        f: function (H, Z, E, n) { return n === m; } },
+    ];
+    var pick = shuffle(shuffle(singles).slice(0, 3).concat(shuffle(more).slice(0, 2)));
+    return pick.map(function (r) {
+      var sol = [];
+      for (var n = 100; n <= 999; n++) { var H = Math.floor(n / 100), Z = Math.floor(n / 10) % 10, E = n % 10; if (r.f(H, Z, E, n)) sol.push(n); }
+      return { t: r.t, sol: sol };
+    }).filter(function (r) { return r.sol.length === 1; });
+  }
+
+  // ---------- building the stations: every station has 5 single tasks, shown one after the other
+  function q1(content) { var q = el('div', 'q'); q.appendChild(content); return q; }
+  function item(label, ans) { var it = el('div', 'item', label); it.appendChild(input(ans)); return it; }
+
+  function plan(n) {
+    var list = [];
+    if (n === 1) {
+      [ri(1, 9) * 100 + ri(1, 9) * 10 + ri(1, 9), ri(1, 9) * 100 + ri(1, 9), ri(1, 9) * 100 + ri(1, 9) * 10, ri(1, 9) * 100 + ri(1, 9) * 10 + ri(1, 9), ri(2, 9) * 100 + ri(5, 9)]
+        .forEach(function (v) {
+          list.push(function () { var r = el('div', 'row'); r.appendChild(el('div', null, blocks(v))); r.appendChild(item('= ', v)); return r; });
+        });
+      return { list: list, hint: 'Zähle zuerst die Hunderterplatten, dann die Zehnerstangen, dann die Einerwürfel. Fehlt eine Stelle, schreibst du dort eine 0.' };
+    }
+    if (n === 2) {
+      for (var k = 0; k < 5; k++) (function (k) {
+        var span = k % 2 ? 30 : 40, start = (k % 2 ? ri(10, 96) * 10 - 10 : ri(10, 95) * 10), pool = [];
+        for (var i = 1; i < span; i++) if (i % 10 !== 0) pool.push(i);
+        var m = start + pool[ri(0, pool.length - 1)];
+        list.push(function () { var d = el('div'); d.appendChild(el('div', null, numberLine(start, span, [m]))); var r = el('div', 'row'); r.appendChild(item('<b>A</b> =', m)); d.appendChild(r); return d; });
+      })(k);
+      return { list: list, hint: 'Ein kleiner Strich ist 1 weiter, der mittlere Strich ist eine Fünferzahl, die langen Striche sind Zehnerzahlen.' };
+    }
+    if (n === 3) {
+      var sets = [];
+      var dg = shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9]).slice(0, 3);
+      sets.push(shuffle([[0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0]]).slice(0, 4).map(function (p) { return dg[p[0]] * 100 + dg[p[1]] * 10 + dg[p[2]]; }));
+      var a = ri(2, 8); sets.push([a * 100 + 70, a * 100 + 60, a * 100 + 78, (a + 1) * 100 + 28]);
+      var b = ri(1, 8); sets.push([b * 100 + 9, b * 100 + 90, b * 100 + 19, (b + 1) * 100 + 1]);
+      var c = ri(2, 8) * 100 + ri(1, 8) * 10; sets.push([c, c + 1, c - 1, c + 10]);
+      var dd = shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9]).slice(0, 2); sets.push([dd[0] * 100 + dd[1] * 10 + dd[0], dd[1] * 100 + dd[0] * 10 + dd[1], dd[0] * 100 + dd[0] * 10 + dd[1], dd[1] * 100 + dd[1] * 10 + dd[0]]);
+      sets.forEach(function (nums) {
+        list.push(function () {
+          var d = el('div'); var chips = el('div', 'chips'); var order = el('div', 'order');
+          var sorted = nums.slice().sort(function (x, y) { return x - y; }); var pos = 0, done = false;
+          shuffle(nums).forEach(function (v) {
+            var c = el('button', 'chip', String(v)); c.type = 'button';
+            c.addEventListener('click', function () {
+              if (v === sorted[pos]) {
+                if (pos > 0) order.appendChild(el('span', 'sep', '&lt;'));
+                order.appendChild(el('span', null, String(v))); c.classList.add('used'); pos++;
+                if (pos === sorted.length) { done = true; order.style.borderColor = '#2f7d4f'; order.style.background = '#e5f5ea'; }
+              } else { c.classList.remove('shake'); void c.offsetWidth; c.classList.add('shake'); }
+            });
+            chips.appendChild(c);
+          });
+          checks.push(function () { order.style.borderColor = done ? '#2f7d4f' : '#b42318'; return done; });
+          d.appendChild(el('div', null, '<b>Klein</b> → <b>groß</b>')); d.appendChild(chips); d.appendChild(order); return d;
+        });
+      });
+      return { list: list, hint: 'Vergleiche zuerst die Hunderter. Sind sie gleich, vergleiche die Zehner, dann die Einer.' };
+    }
+    if (n === 4 || n === 5) {
+      var to = n === 4 ? 10 : 100, vals;
+      if (n === 4) vals = [ri(11, 98) * 10 + ri(1, 4), ri(11, 98) * 10 + ri(6, 9), ri(11, 98) * 10 + 5, ri(1, 9) * 100 + 90 + ri(5, 9), ri(11, 98) * 10 + ri(1, 9)];
+      else vals = [ri(1, 8) * 100 + ri(1, 4) * 10 + ri(0, 9), ri(1, 8) * 100 + ri(6, 9) * 10 + ri(0, 9), ri(1, 8) * 100 + 50, ri(1, 8) * 100 + 40 + ri(5, 9), ri(1, 9) * 100 + ri(0, 9)];
+      shuffle(vals).forEach(function (v) {
+        var res = Math.floor((v + to / 2) / to) * to;
+        list.push(function () { var r = el('div', 'row'); r.appendChild(item(v + ' ≈', res)); return r; });
+      });
+      return { list: list, hint: n === 4 ? 'Schau auf die Einer: Bei 0, 1, 2, 3, 4 rundest du ab, bei 5, 6, 7, 8, 9 rundest du auf.' : 'Schau auf die Zehner: Bei 0 bis 4 rundest du ab, bei 5 bis 9 rundest du auf.' };
+    }
+    if (n === 6) {
+      [10, 100, 10, 100, 10].forEach(function (to) {
+        var v = to === 10 ? ri(10, 98) * 10 + ri(1, 9) : ri(1, 8) * 100 + ri(1, 9) * 10 + ri(0, 9);
+        var target = Math.floor(v / to) * to + to;
+        list.push(function () {
+          var d = el('div'); d.appendChild(el('p', 'intro', '<b>' + (to === 10 ? 'Ergänze zur nächsten Zehnerzahl.' : 'Ergänze zur nächsten Hunderterzahl.') + '</b>'));
+          var it = el('div', 'item', v + ' +'); it.appendChild(input(target - v)); it.appendChild(document.createTextNode(' = ' + target));
+          d.appendChild(it); return d;
+        });
+      });
+      return { list: list, hint: 'Welche Zehnerzahl (oder Hunderterzahl) kommt als Nächstes? Wie viel fehlt noch bis dorthin?' };
+    }
+    if (n === 7) {
+      SHAPES.concat([SHAPES[ri(0, SHAPES.length - 1)]]).forEach(function (s) { list.push(function () { return strip(s); }); });
+      list = shuffle(list);
+      return { list: list, hint: 'Nach rechts +1, nach links −1, nach unten +10, nach oben −10.' };
+    }
+    riddles().forEach(function (r) {
+      list.push(function () {
+        var d = el('div'); d.appendChild(el('p', 'riddle', r.t)); var row = el('div', 'row');
+        if (r.sol.length === 1) row.appendChild(item('Ich bin', r.sol[0]));
+        else {
+          var a = el('input', 'ans'), b = el('input', 'ans');
+          [a, b].forEach(function (i) { i.type = 'text'; i.inputMode = 'numeric'; i.autocomplete = 'off'; i.setAttribute('aria-label', 'Antwort'); i.addEventListener('input', function () { i.classList.remove('ok', 'bad'); }); });
+          checks.push(function () {
+            var x = Number(a.value.trim()), y = Number(b.value.trim());
+            var okA = a.value.trim() !== '' && r.sol.indexOf(x) >= 0, okB = b.value.trim() !== '' && r.sol.indexOf(y) >= 0 && y !== x;
+            a.classList.toggle('ok', okA); a.classList.toggle('bad', !okA); b.classList.toggle('ok', okB); b.classList.toggle('bad', !okB);
+            return okA && okB;
+          });
+          var it = el('div', 'item', 'Die Zahl könnte'); it.appendChild(a); it.appendChild(document.createTextNode(' oder ')); it.appendChild(b); it.appendChild(document.createTextNode(' heißen.'));
+          row.appendChild(it);
+        }
+        d.appendChild(row); return d;
+      });
+    });
+    return { list: list, hint: 'Lies jeden Hinweis einzeln. Schreibe dir H, Z, E auf und probiere Ziffern aus.' };
+  }
+
+
+
+  // ---------- route: 20 task types, never the same type twice in a row (fork doors offer two different types)
+  function makeRoute() {
+    for (var tries = 0; tries < 500; tries++) {
+      var pool = shuffle([1, 2, 3, 4, 5, 6, 7, 8, 1, 2, 3, 4, 5, 6, 7, 8, 1, 2, 4, 5].concat([]));
+      var route = [], ok = true;
+      for (var i = 0; i < 20; i++) {
+        var prev = i > 0 ? route[i - 1].t : 0;
+        var k = pool.findIndex(function (t) { return t !== prev; });
+        if (k < 0) { ok = false; break; }
+        route.push({ t: pool.splice(k, 1)[0] });
+      }
+      if (!ok) continue;
+      // fork doors: second type differs from main type, the previous and the next station
+      Object.keys(FORKS).forEach(function (s) {
+        s = Number(s);
+        var bad = [route[s].t, s > 0 ? route[s - 1].t : 0, s < 19 ? route[s + 1].t : 0];
+        var alt = shuffle([1, 2, 3, 4, 5, 6, 7, 8]).filter(function (t) { return bad.indexOf(t) < 0; })[0];
+        route[s].alt = alt;
+      });
+      return route;
+    }
+  }
+
+  function load() {
+    try { var s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s && s.route && s.route.length === 20) return s; } catch (e) {}
+    return { route: makeRoute(), pos: 0, started: false };
+  }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+
+  // ---------- map: serpentine path through a stone maze (5 rows x 4 columns)
+  var NODES = [];
+  for (var r = 0; r < 5; r++) for (var c = 0; c < 4; c++) NODES.push({ x: 50 + 100 * (r % 2 ? 3 - c : c), y: 60 + 100 * r });
+  function drawMap() {
+    var s = '<svg viewBox="0 0 400 540" role="img" aria-label="Karte des Labyrinths mit 20 Stationen">';
+    s += '<defs><pattern id="stone" width="20" height="12" patternUnits="userSpaceOnUse"><rect width="20" height="12" fill="#3a3466"></rect><path d="M0 6 H20 M10 0 V6 M0 12 M5 6 V12 M15 6 V12" stroke="#2a2550" stroke-width="1.2"></path></pattern>'
+       + '<radialGradient id="glowg"><stop offset="0" stop-color="#ffe27a" stop-opacity=".9"></stop><stop offset="1" stop-color="#ffe27a" stop-opacity="0"></stop></radialGradient></defs>';
+    s += '<rect x="0" y="0" width="400" height="540" rx="14" fill="url(#stone)"></rect>';
+    // corridors (floor) along the path
+    var d = 'M50 8 L50 60';
+    NODES.forEach(function (p, i) { if (i) d += ' L' + p.x + ' ' + p.y; });
+    d += ' L50 532';
+    s += '<path d="' + d + '" fill="none" stroke="#1a1630" stroke-width="54" stroke-linejoin="round" stroke-linecap="round"></path>';
+    s += '<path d="' + d + '" fill="none" stroke="#c9b27a" stroke-width="44" stroke-linejoin="round" stroke-linecap="round" opacity=".28"></path>';
+    // dead ends to make it feel like a maze
+    [[150, 60, 150, 110], [250, 160, 250, 110], [350, 260, 350, 310], [150, 360, 150, 310], [250, 460, 250, 410], [50, 160, 50, 210]].forEach(function (a) {
+      s += '<path d="M' + a[0] + ' ' + a[1] + ' L' + a[2] + ' ' + a[3] + '" stroke="#1a1630" stroke-width="40" stroke-linecap="round"></path>';
+      s += '<path d="M' + a[0] + ' ' + a[1] + ' L' + a[2] + ' ' + a[3] + '" stroke="#c9b27a" stroke-width="30" stroke-linecap="round" opacity=".18"></path>';
+    });
+    // walked part glows
+    var dw = 'M50 8 L50 60';
+    for (var i = 1; i <= Math.min(state.pos, 19); i++) dw += ' L' + NODES[i].x + ' ' + NODES[i].y;
+    if (state.pos >= 20) dw += ' L50 532';
+    s += '<path d="' + dw + '" fill="none" stroke="#ffd34d" stroke-width="6" stroke-dasharray="2 9" stroke-linecap="round" stroke-linejoin="round"></path>';
+    s += '<text x="50" y="22" text-anchor="middle" font-size="12" fill="#f6e7b8" font-weight="700">Start</text>';
+    s += '<text x="50" y="530" text-anchor="middle" font-size="18">🌅</text>';
+    NODES.forEach(function (p, i) {
+      var sc = SCENES[i], done = i < state.pos, now = i === state.pos;
+      if (now) s += '<circle cx="' + p.x + '" cy="' + p.y + '" r="34" fill="url(#glowg)"></circle>';
+      s += '<g class="' + (now ? 'node-now' : '') + '"><circle cx="' + p.x + '" cy="' + p.y + '" r="21" fill="' + (done ? '#f5c83c' : now ? '#fbf3df' : '#4a4470') + '" stroke="' + (done || now ? '#8b6c2f' : '#2a2550') + '" stroke-width="3"></circle>';
+      s += '<text x="' + p.x + '" y="' + (p.y + 7) + '" text-anchor="middle" font-size="' + (done ? 18 : 20) + '"' + (done || now ? '' : ' opacity=".55"') + '>' + (done ? '✔️' : now ? '🧙' : sc.icon) + '</text></g>';
+      s += '<text x="' + (p.x + 17) + '" y="' + (p.y - 15) + '" font-size="11" font-weight="800" fill="#f6e7b8">' + (i + 1) + '</text>';
+    });
+    document.getElementById('map').innerHTML = s + '</svg>';
+    var t = '';
+    for (var k = 0; k < 20; k++) t += '<i class="' + (k < state.pos ? 'lit' : '') + '"></i>';
+    document.getElementById('torches').innerHTML = t + '<b>' + Math.min(state.pos, 20) + ' von 20</b>';
+  }
+
+  function pop(icon, text, then) {
+    var p = el('div', 'pop', '<div><span>' + icon + '</span>' + text + '</div>');
+    document.body.appendChild(p);
+    setTimeout(function () { p.remove(); then(); }, 1500);
+  }
+
+  // ---------- screens
+  function showStart() {
+    panel.innerHTML = '';
+    var d = el('div', 'start', '<div class="big">🧙‍♂️</div><h2>Willkommen, junge Zauberin, junger Zauberer!</h2>'
+      + '<p>Der Zauberer <b>Zahlinus</b> hat dich in sein Labyrinth gesperrt. 20 Türen, Brücken und Weggabelungen liegen zwischen dir und dem Ausgang.</p>'
+      + '<p>An jeder Station wartet eine Aufgabe. Löst du sie richtig, geht es weiter. Bei einer Weggabelung entscheidest du selbst, welchen Pfad du nimmst.</p>');
+    var b = el('button', 'btn main', '🗝️ Ins Labyrinth!'); b.type = 'button';
+    b.addEventListener('click', function () { state.started = true; save(); showStep(); });
+    d.appendChild(b);
+    if (state.pos > 0) d.insertBefore(el('p', null, 'Du warst schon bis Station ' + (state.pos + 1) + ' gekommen.'), b);
+    panel.appendChild(d);
+  }
+
+  function showEnd() {
+    panel.innerHTML = '';
+    var d = el('div', 'end', '<div class="big">🌅🐉💎</div><h2>Du bist frei!</h2><p>Du hast alle 20 Stationen geschafft. Der Drache verneigt sich und schenkt dir den Zahlenkristall. Du bist ein echter Zahlen-Zauberprofi!</p>');
+    var b = el('button', 'btn soft', '🔁 Neues Labyrinth spielen'); b.type = 'button';
+    b.addEventListener('click', function () { state = { route: makeRoute(), pos: 0, started: true }; save(); drawMap(); showStep(); });
+    d.appendChild(b); panel.appendChild(d);
+  }
+
+  function head(i) {
+    var sc = SCENES[i];
+    var h = el('div', 'scene', '<span class="big" aria-hidden="true">' + sc.icon + '</span><div><small>Station ' + (i + 1) + ' von 20</small><h2>' + sc.name + '</h2></div>');
+    return h;
+  }
+
+  function showStep() {
+    drawMap();
+    if (state.pos >= 20) { showEnd(); return; }
+    var i = state.pos, step = state.route[i];
+    panel.innerHTML = '';
+    panel.appendChild(head(i));
+    if (FORKS[i] && step.choice == null) {
+      panel.appendChild(el('p', 'story', SCENES[i].text));
+      var doors = el('div', 'doors');
+      [0, 1].forEach(function (k) {
+        var f = FORKS[i][k], t = k === 0 ? step.t : step.alt;
+        var b = el('button', 'door', '<span aria-hidden="true">' + f.icon + '</span>' + f.name + '<small>Aufgabe: ' + TYPES[t - 1].name + '</small>');
+        b.type = 'button';
+        b.addEventListener('click', function () { step.choice = k; save(); showStep(); });
+        doors.appendChild(b);
+      });
+      panel.appendChild(doors);
+      return;
+    }
+    var type = FORKS[i] && step.choice === 1 ? step.alt : step.t;
+    var text = FORKS[i] ? 'Du nimmst den Weg durch ' + (FORKS[i][step.choice].name.replace(/^Der /, 'den ').replace(/^Die /, 'die ').replace(/^Das /, 'das ')) + '. Dort versperrt dir ein Zauber den Weg.' : SCENES[i].text;
+    panel.appendChild(el('p', 'story', text));
+    panel.appendChild(el('p', 'ask', '✨ ' + TYPES[type - 1].ask));
+    checks = [];
+    var p = plan(type);
+    var q = el('div', 'q'); q.appendChild(p.list[ri(0, p.list.length - 1)]()); panel.appendChild(q);
+    var chk = el('button', 'btn main', '✓ Prüfen'); chk.type = 'button';
+    var fb = el('p', 'fb');
+    panel.appendChild(chk); panel.appendChild(fb);
+    var first = panel.querySelector('input.ans, .chip'); if (first) first.focus({ preventScroll: true });
+    panel.querySelectorAll('input.ans').forEach(function (inp) { inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') chk.click(); }); });
+    chk.addEventListener('click', function () {
+      var all = true;
+      checks.forEach(function (c) { if (!c()) all = false; });
+      if (!all) { fb.className = 'fb bad'; fb.innerHTML = '<b>Der Zauber hält noch! Die roten Kästchen stimmen nicht.</b><br>💡 Tipp: ' + p.hint; return; }
+      chk.disabled = true;
+      fb.className = 'fb good'; fb.textContent = 'Richtig! Der Weg ist frei.';
+      state.pos++; save();
+      var msgs = ['Das Tor öffnet sich!', 'Weiter geht’s!', 'Der Zauber ist gebrochen!', 'Super, du kommst voran!', 'Klasse gerechnet!'];
+      pop(state.pos >= 20 ? '🐉' : '✨', state.pos >= 20 ? 'Das Drachentor öffnet sich!' : msgs[ri(0, msgs.length - 1)], function () { showStep(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+    });
+  }
+
+  state = load();
+  drawMap();
+  if (!state.started) showStart(); else showStep();
+})();
+</script>
+</body>
+</html>
