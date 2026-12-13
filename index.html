@@ -74,8 +74,12 @@ h1{margin:0;font:700 clamp(36px,9vw,52px)/1.05 'Grenze Gotisch',Georgia,serif;te
 .vid h2{margin:0 0 8px;font-size:20px}
 .vid video{display:block;width:100%;aspect-ratio:16/9;border-radius:12px;background:#000}
 .vid p{margin:8px 0 0;font-size:15px;color:var(--soft)}
+.speed{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:10px}
+#slow{display:inline-flex;align-items:center;gap:10px;min-height:54px;padding:6px 18px 6px 10px;border:3px solid var(--line);border-radius:999px;background:var(--bg);color:var(--ink);font-size:19px;font-weight:700;cursor:pointer}
+#slow[aria-pressed=true]{background:#5f9e4a;border-color:#3f7d4a;color:#fff}
+#speedinfo{font-size:16px;color:var(--soft)}
 </style>
-<section class="vid"><h2>1. Schau dir zuerst das Video an</h2><video id="vid" controls playsinline preload="metadata"></video><p>Danach beantwortest du unten die 5 Fragen.</p></section>
+<section class="vid"><h2>1. Schau dir zuerst das Video an</h2><video id="vid" controls playsinline preload="metadata"></video><div class="speed"><button type="button" id="slow" aria-pressed="false"><svg viewBox="0 0 64 40" width="44" height="28" aria-hidden="true"><ellipse cx="30" cy="22" rx="20" ry="13" fill="#5f9e4a" stroke="#2b2118" stroke-width="2.5"/><path d="M16 22 h28 M30 10 v24 M20 14 l20 16 M40 14 l-20 16" stroke="#3f7d4a" stroke-width="2"/><circle cx="55" cy="20" r="7" fill="#8bc06a" stroke="#2b2118" stroke-width="2.5"/><circle cx="57" cy="18" r="1.6" fill="#2b2118"/><path d="M14 32 l-4 6 M44 32 l4 6 M12 14 l-4 -5 M46 13 l3 -5" stroke="#2b2118" stroke-width="4" stroke-linecap="round"/><path d="M10 24 l-7 2" stroke="#2b2118" stroke-width="3" stroke-linecap="round"/></svg><span>Schildkröten-Tempo</span></button><span id="speedinfo">Normales Tempo</span></div><p>Danach beantwortest du unten die 5 Fragen.</p></section>
 <h2 style="margin:22px 0 0;font-size:20px">2. Jetzt kommt das Quiz</h2>
 <div class="steps" id="steps" aria-hidden="true"></div>
 <div class="pts"><span id="stepinfo"></span><span id="points"></span></div>
@@ -236,12 +240,20 @@ $("ladder0").innerHTML = ladder(-1);
 
 let cur, step, pts, results, st;
 
+let SLOW = false;
+$("slow").addEventListener("click", () => {
+  SLOW = !SLOW; const v = $("vid");
+  v.defaultPlaybackRate = v.playbackRate = SLOW ? .5 : 1;
+  $("slow").setAttribute("aria-pressed", SLOW);
+  $("speedinfo").textContent = SLOW ? "Langsam: alles halb so schnell" : "Normales Tempo";
+});
+$("vid").addEventListener("loadedmetadata", e => { e.target.playbackRate = SLOW ? .5 : 1; });
 function start(key) {
   cur = key; step = 0; pts = 0; results = [];
   const r = R[key];
   document.documentElement.style.setProperty("--acc", r.acc);
   $("fig").src = r.fig; $("fig").alt = "Zeichnung: " + r.name;
-  $("name").textContent = r.name; document.title = r.name + " – Quiz"; const v = $("vid"); if (v.dataset.k !== key) { v.dataset.k = key; v.poster = "videos/" + key + ".jpg"; v.src = "videos/" + key + ".mp4"; }
+  $("name").textContent = r.name; document.title = r.name + " – Quiz"; const v = $("vid"); if (v.dataset.k !== key) { v.dataset.k = key; v.poster = "videos/" + key + ".jpg"; v.src = "videos/" + key + ".mp4"; } v.defaultPlaybackRate = v.playbackRate = SLOW ? .5 : 1;
   show();
 }
 
