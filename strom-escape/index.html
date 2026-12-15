@@ -1,0 +1,894 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Das Strom-Haus – Escape Game</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Fredoka:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #1A1A1A; --blue: #1D4E89; --yel: #FFC93C; --glow: #FFE79A; --paper: #FAFAF7;
+    --line: #D9D6CC; --mute: #5F5F5F; --ok: #1B7A3E; --ok-bg: #E6F4EA; --no: #A63A0B; --no-bg: #FCEBE3;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { font-family: Andika, "Comic Sans MS", system-ui, sans-serif; background: var(--paper); color: var(--ink); font-size: 20px; line-height: 1.5; min-height: 100vh; }
+  header { background: #fff; border-bottom: 2px solid var(--ink); padding: 12px 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .brand { font-family: Fredoka, sans-serif; font-weight: 600; font-size: 22px; display: flex; align-items: center; gap: 10px; }
+  .code { display: flex; align-items: center; gap: 6px; }
+  .code .lbl { font-size: 15px; color: var(--mute); margin-right: 4px; }
+  .slot { width: 34px; height: 42px; border: 2px solid var(--ink); border-radius: 8px; display: grid; place-items: center; font-family: Fredoka, sans-serif; font-weight: 600; font-size: 22px; background: #fff; }
+  .slot.full { background: var(--yel); }
+  main { max-width: 880px; margin: 0 auto; padding: 24px 16px 64px; }
+  h2 { font-family: Fredoka, sans-serif; font-weight: 600; font-size: 32px; line-height: 1.2; margin: 0 0 8px; }
+  h2:focus { outline: none; }
+  p { margin: 0 0 12px; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  button:focus-visible, .hot:focus-visible { outline: 4px solid var(--blue); outline-offset: 3px; }
+  .btn { border: 2px solid var(--ink); background: #fff; border-radius: 14px; min-height: 52px; padding: 8px 20px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+  .btn:hover { background: #F1EFE8; }
+  .btn.main { background: var(--ink); color: #fff; }
+  .btn.main:hover { background: #333; }
+  .btn.small { min-height: 42px; padding: 4px 14px; font-size: 17px; }
+  .btn:disabled { opacity: .4; cursor: default; }
+  .row { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+  .muted { color: var(--mute); }
+  .center { text-align: center; }
+
+  /* Start */
+  .intro { display: grid; gap: 20px; justify-items: center; text-align: center; padding-top: 12px; }
+  .intro p { max-width: 600px; }
+
+  /* Hausplan */
+  .plan { max-width: 640px; margin: 0 auto; }
+  .roof { display: block; width: 100%; height: auto; }
+  .house { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border: 3px solid var(--ink); border-top: none; background: #fff; }
+  .room { border: none; border-right: 2px solid var(--ink); border-bottom: 2px solid var(--ink); background: #fff; min-height: 128px; padding: 12px; text-align: left; display: flex; flex-direction: column; gap: 4px; position: relative; }
+  .room:nth-child(3n) { border-right: none; }
+  .room:hover:not(:disabled) { background: #F6F4EC; }
+  .room .nr { font-size: 15px; color: var(--mute); }
+  .room .nm { font-family: Fredoka, sans-serif; font-weight: 600; font-size: 21px; line-height: 1.15; }
+  .room .st { margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 15px; }
+  .room.locked { background: repeating-linear-gradient(135deg, #fff 0 10px, #F3F1EA 10px 20px); color: #8A8A8A; cursor: default; }
+  .room.now { box-shadow: inset 0 0 0 4px var(--yel); }
+  .room .got { width: 34px; height: 34px; border-radius: 50%; background: var(--yel); display: grid; place-items: center; font-family: Fredoka, sans-serif; font-weight: 600; font-size: 20px; color: var(--ink); }
+  .exitrow { display: flex; justify-content: center; border: 3px solid var(--ink); border-top: none; background: #fff; padding: 14px; }
+  .exit { border: 2px solid var(--ink); border-radius: 14px 14px 0 0; background: #fff; padding: 10px 26px; font-family: Fredoka, sans-serif; font-weight: 600; font-size: 20px; display: flex; gap: 10px; align-items: center; }
+  .exit:disabled { color: #8A8A8A; border-style: dashed; cursor: default; }
+  .exit.now { background: var(--yel); }
+  .bolts { display: inline-flex; gap: 2px; }
+  .legend { display: flex; justify-content: center; gap: 18px; flex-wrap: wrap; font-size: 15px; color: var(--mute); margin-top: 14px; }
+
+  /* Raum */
+  .rhead { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+  .kicker { font-size: 16px; color: var(--mute); }
+  .level { border: 2px solid var(--ink); border-radius: 999px; padding: 2px 12px; font-size: 16px; display: inline-flex; gap: 6px; align-items: center; white-space: nowrap; }
+  .story { font-size: 20px; }
+  .task { border-left: 6px solid var(--yel); padding: 4px 0 4px 14px; font-weight: 700; margin: 4px 0 14px; }
+  .tools { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
+  .hintbox { background: #fff; border: 2px dashed var(--ink); border-radius: 12px; padding: 10px 14px; margin-bottom: 16px; }
+  .stage { background: #fff; border: 2px solid var(--ink); border-radius: 18px; padding: 16px; }
+  .scene { display: block; width: 100%; height: auto; }
+  .fb { min-height: 32px; margin-top: 14px; border-radius: 12px; padding: 0 14px; }
+  .fb.ok { background: var(--ok-bg); border: 2px solid var(--ok); padding: 10px 14px; }
+  .fb.no { background: var(--no-bg); border: 2px solid var(--no); padding: 10px 14px; }
+  .fb.info { background: #F3F1EA; border: 2px solid var(--line); padding: 10px 14px; }
+  .win { margin-top: 18px; border: 3px solid var(--ink); border-radius: 18px; background: #fff; padding: 20px; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 20px; align-items: center; }
+  .bigletter { width: 96px; height: 96px; border-radius: 50%; background: var(--yel); display: grid; place-items: center; font-family: Fredoka, sans-serif; font-weight: 600; font-size: 56px; }
+  .merke { font-size: 18px; border-top: 2px solid var(--line); padding-top: 10px; margin-top: 10px; }
+
+  /* SVG Hotspots */
+  .hot { cursor: pointer; }
+  .hot:hover .hl { stroke: var(--blue); }
+  .hit { fill: transparent; stroke: transparent; }
+  .wrongmark { fill: none; stroke: var(--no); stroke-width: 4; }
+  .okmark { fill: none; stroke: var(--ok); stroke-width: 5; }
+
+  /* Küche */
+  .meter { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; font-size: 17px; flex-wrap: wrap; }
+  .bar { display: flex; gap: 4px; }
+  .bar i { width: 34px; height: 18px; border: 2px solid var(--ink); border-radius: 4px; background: #fff; }
+  .bar i.on { background: var(--yel); }
+  .grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .dev { border: 2px solid var(--ink); border-radius: 14px; background: #fff; padding: 12px 10px; display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center; }
+  .dev:hover { background: #F6F4EC; }
+  .dev .nm { font-weight: 700; }
+  .dev .cap { font-size: 15px; color: var(--mute); line-height: 1.3; min-height: 40px; }
+  .pill { margin-top: 6px; font-size: 15px; font-weight: 700; border-radius: 999px; padding: 1px 12px; border: 2px solid var(--ink); }
+  .pill.an { background: var(--yel); }
+  .pill.aus { background: #fff; color: var(--mute); border-color: #9A9A9A; }
+  .dev.isoff svg { opacity: .45; }
+
+  /* Wohnzimmer */
+  .grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .opt { border: 2px solid var(--ink); border-radius: 14px; background: #fff; padding: 10px; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .opt:hover:not(:disabled) { background: #F6F4EC; }
+  .opt .tag { font-family: Fredoka, sans-serif; font-weight: 600; font-size: 22px; width: 40px; height: 40px; border: 2px solid var(--ink); border-radius: 50%; display: grid; place-items: center; }
+  .opt.wrong { border-color: var(--no); background: var(--no-bg); opacity: .75; cursor: default; }
+  .opt.right { border-color: var(--ok); border-width: 4px; background: var(--ok-bg); }
+  .opt svg { width: 100%; max-width: 300px; height: auto; }
+
+  /* Werkstatt */
+  .grid4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+  .item { border: 2px solid var(--ink); border-radius: 14px; padding: 10px 8px; display: flex; flex-direction: column; align-items: center; gap: 6px; background: #fff; }
+  .item .nm { font-weight: 700; font-size: 17px; text-align: center; line-height: 1.2; min-height: 42px; display: grid; place-items: center; }
+  .item.bad { border-color: var(--no); border-width: 4px; animation: shake .4s; }
+  .item.good { border-color: var(--ok); border-width: 4px; }
+  .choice { display: flex; flex-direction: column; gap: 6px; width: 100%; }
+  .choice button { border: 2px solid var(--ink); border-radius: 10px; background: #fff; font-size: 15px; font-weight: 700; min-height: 40px; padding: 2px 4px; }
+  .choice button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+  .choice button.yes[aria-pressed="true"] { background: var(--yel); color: var(--ink); }
+  @keyframes shake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+
+  /* Keller */
+  .steps { display: flex; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+  .steps span { border: 2px solid var(--ink); border-radius: 999px; padding: 0 12px; font-size: 16px; }
+  .steps span.done { background: var(--yel); }
+  .steps span.cur { background: var(--ink); color: #fff; }
+  .partbtn { border: 2px solid var(--ink); border-radius: 12px; background: #fff; padding: 6px 12px; display: flex; flex-direction: column; align-items: center; font-weight: 700; font-size: 16px; }
+  .partbtn:hover:not(:disabled) { background: #F6F4EC; }
+  .partbtn.wrong { border-color: var(--no); background: var(--no-bg); opacity: .7; }
+
+  /* Haustür */
+  .slots { display: flex; gap: 8px; justify-content: center; margin: 14px 0; flex-wrap: wrap; }
+  .slots div { width: 56px; height: 64px; border: 3px solid var(--ink); border-radius: 12px; display: grid; place-items: center; font-family: Fredoka, sans-serif; font-weight: 600; font-size: 34px; background: #fff; }
+  .slots.bad div { border-color: var(--no); background: var(--no-bg); }
+  .slots.good div { border-color: var(--ok); background: var(--yel); }
+  .tiles { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+  .tile { width: 60px; height: 60px; border: 2px solid var(--ink); border-radius: 12px; background: var(--yel); font-family: Fredoka, sans-serif; font-weight: 600; font-size: 30px; }
+  .tile:disabled { background: #EEE; color: #BBB; border-color: #CCC; cursor: default; }
+
+  /* Ziel */
+  .cert { border: 3px solid var(--ink); border-radius: 18px; background: #fff; padding: 24px; text-align: center; max-width: 560px; margin: 0 auto; outline: 2px solid var(--ink); outline-offset: 6px; }
+  .cert input { font: inherit; font-size: 26px; text-align: center; border: none; border-bottom: 2px solid var(--ink); width: 80%; max-width: 360px; background: transparent; padding: 4px; }
+  .cert input:focus { outline: none; border-bottom-color: var(--blue); }
+
+  @media (max-width: 640px) {
+    body { font-size: 18px; }
+    h2 { font-size: 26px; }
+    .grid3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid2 { grid-template-columns: minmax(0, 1fr); }
+    .room { min-height: 110px; padding: 8px; }
+    .room .nm { font-size: 17px; }
+    .win { grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; }
+    .slot { width: 28px; height: 36px; font-size: 18px; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <svg aria-hidden="true" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#1A1A1A" stroke-width="2" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M13 12l-3 4h4l-3 4" stroke="#1A1A1A" fill="none"/></svg>
+    Das Strom-Haus
+  </div>
+  <div class="code" aria-label="Deine gefundenen Buchstaben">
+    <span class="lbl">Buchstaben:</span>
+    <div id="codeSlots" class="code"></div>
+  </div>
+</header>
+<main id="app"></main>
+
+<script>
+(function () {
+  'use strict';
+  var INK = '#1A1A1A', YEL = '#FFC93C', GLOW = '#FFE79A', BLUE = '#1D4E89', NO = '#A63A0B', OK = '#1B7A3E';
+  var KEY = 'stromhaus-escape-v1';
+  var app = document.getElementById('app');
+
+  // ---------- Spielstand ----------
+  var state = load();
+  function fresh() { return { solved: [false, false, false, false, false, false], hints: 0, escaped: false, name: '' }; }
+  function load() {
+    try { var s = JSON.parse(localStorage.getItem(KEY)); if (s && s.solved && s.solved.length === 6) return s; } catch (e) {}
+    return fresh();
+  }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+  function started() { return state.solved.some(Boolean); }
+
+  // ---------- Vorlesen ----------
+  function speak(text) {
+    try {
+      if (!('speechSynthesis' in window)) return;
+      speechSynthesis.cancel();
+      var u = new SpeechSynthesisUtterance(text);
+      u.lang = 'de-DE'; u.rate = 0.92;
+      var v = speechSynthesis.getVoices().filter(function (x) { return /^de/i.test(x.lang); })[0];
+      if (v) u.voice = v;
+      speechSynthesis.speak(u);
+    } catch (e) {}
+  }
+  function stopSpeak() { try { speechSynthesis.cancel(); } catch (e) {} }
+
+  // ---------- kleine Helfer ----------
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function bolts(n, max) {
+    var out = '<span class="bolts" role="img" aria-label="' + n + ' von ' + (max || 3) + ' Blitzen">';
+    for (var i = 0; i < (max || 3); i++) out += '<svg width="17" height="22" viewBox="0 0 14 18"><path d="M8 1L2 10h5l-1 7 6-9H7z" fill="' + (i < n ? YEL : 'none') + '" stroke="' + (i < n ? INK : '#BDBDBD') + '" stroke-width="1.4" stroke-linejoin="round"/></svg>';
+    return out + '</span>';
+  }
+  var ICON = {
+    speak: '<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9a4 4 0 0 1 0 6"/><path d="M19 6a8 8 0 0 1 0 12"/></svg>',
+    hint: '<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3z"/></svg>',
+    plan: '<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg>',
+    lock: '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
+    door: '<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 21V3h12v18"/><path d="M3 21h18"/><circle cx="14.5" cy="12" r="1" fill="currentColor"/></svg>'
+  };
+
+  function renderCode() {
+    var box = document.getElementById('codeSlots'), h = '';
+    for (var i = 0; i < 6; i++) {
+      var on = state.solved[i];
+      h += '<div class="slot' + (on ? ' full' : '') + '" aria-label="' + (on ? 'Buchstabe ' + ROOMS[i].letter : 'noch leer') + '">' + (on ? ROOMS[i].letter : '') + '</div>';
+    }
+    box.innerHTML = h;
+  }
+
+  // ---------- Zeichnungen ----------
+  // Flachbatterie 4,5 V wie im Heft: kurze Lasche = Plus (links), lange Lasche = Minus (rechts)
+  function flatBattery(x, y) {
+    return '<g transform="translate(' + x + ',' + y + ')">' +
+      '<rect x="0" y="30" width="120" height="80" rx="6" fill="' + YEL + '" stroke="' + INK + '" stroke-width="3"/>' +
+      '<rect x="0" y="30" width="120" height="22" rx="6" fill="' + BLUE + '" stroke="' + INK + '" stroke-width="3"/>' +
+      '<text x="60" y="88" text-anchor="middle" font-family="Andika, sans-serif" font-size="18" font-weight="700" fill="' + INK + '">4,5 V</text>' +
+      '<rect x="22" y="12" width="14" height="20" fill="#B8B8B8" stroke="' + INK + '" stroke-width="2.5"/>' +
+      '<rect x="82" y="0" width="14" height="32" fill="#B8B8B8" stroke="' + INK + '" stroke-width="2.5"/>' +
+      '<text x="29" y="8" text-anchor="middle" font-family="Andika, sans-serif" font-size="16" font-weight="700" fill="' + INK + '">+</text>' +
+      '<text x="108" y="14" text-anchor="middle" font-family="Andika, sans-serif" font-size="18" font-weight="700" fill="' + INK + '">–</text></g>';
+  }
+  function bulb(x, y, on) {
+    return '<g transform="translate(' + x + ',' + y + ')">' +
+      (on ? '<circle cx="30" cy="30" r="42" fill="' + GLOW + '"/>' : '') +
+      '<circle cx="30" cy="30" r="26" fill="#FFFFFF" stroke="' + INK + '" stroke-width="3"/>' +
+      '<path d="M22 54 L22 40 M38 54 L38 40" stroke="' + INK + '" stroke-width="2"/>' +
+      '<path d="M22 40 q4 -10 8 0 q4 -10 8 0" fill="none" stroke="' + (on ? NO : INK) + '" stroke-width="2.5"/>' +
+      '<rect x="17" y="54" width="26" height="18" fill="#B8B8B8" stroke="' + INK + '" stroke-width="2.5"/>' +
+      '<path d="M17 60h26M17 66h26" stroke="' + INK + '" stroke-width="1.5"/>' +
+      '<rect x="25" y="72" width="10" height="6" fill="' + INK + '"/></g>';
+  }
+  function wire(d) { return '<path d="' + d + '" fill="none" stroke="' + INK + '" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>'; }
+  function clip(x, y) { return '<rect x="' + (x - 5) + '" y="' + (y - 4) + '" width="10" height="10" rx="2" fill="#555" stroke="' + INK + '" stroke-width="1.5"/>'; }
+
+  // Bildlicher Stromkreis (wie im Heft), mit Fehler-Varianten
+  function pictureCircuit(kind, lit) {
+    var s = flatBattery(20, 60) + bulb(200, 10, lit);
+    if (kind === 'minus2') {
+      s += wire('M104 60 L104 14 L185 14 L185 76 L217 76') + clip(104, 60);
+      s += wire('M114 60 L114 36 L160 36 L160 182 L230 182 L230 88') + clip(114, 60);
+    } else if (kind === 'loose') {
+      s += wire('M49 72 L49 14 L185 14 L185 76 L217 76') + clip(49, 72);
+      s += wire('M109 60 L109 36 L160 36 L160 182 L230 182 L230 124') + clip(109, 60) + clip(230, 124);
+    } else if (kind === 'open') {
+      s += wire('M49 72 L49 14 L185 14 L185 76 L217 76') + clip(49, 72);
+      s += wire('M109 60 L109 36 L160 36 L160 182 L180 182') + clip(109, 60);
+      s += '<path d="M182 182 L204 160" stroke="' + INK + '" stroke-width="4" stroke-linecap="round"/>' +
+           '<circle cx="182" cy="182" r="5" fill="' + INK + '"/><circle cx="208" cy="182" r="5" fill="' + INK + '"/>';
+      s += wire('M208 182 L230 182 L230 88');
+    } else {
+      s += wire('M49 72 L49 14 L185 14 L185 76 L217 76') + clip(49, 72);
+      s += wire('M109 60 L109 36 L160 36 L160 182 L230 182 L230 88') + clip(109, 60);
+    }
+    return '<svg viewBox="0 0 300 196" role="img" aria-label="Stromkreis mit Flachbatterie, Lämpchen und Kabeln">' + s + '</svg>';
+  }
+
+  // Schaltplan mit Schaltzeichen. opts: {switchOpen, gap, noBattery, lit, hot, marks}
+  function schematic(o) {
+    var st = 'stroke="' + INK + '" stroke-width="4" stroke-linecap="round" fill="none"';
+    var parts = {};
+    // Leitung oben (zwei Stücke links/rechts der Lampe)
+    parts.top = '<path d="M60 50 H186 M234 50 H360" ' + st + '/>';
+    // Lampe oben
+    parts.lamp = (o.lit ? '<circle cx="210" cy="50" r="34" fill="' + GLOW + '"/>' : '') +
+      '<circle cx="210" cy="50" r="22" fill="' + (o.lit ? YEL : '#fff') + '" ' + st.replace('fill="none"', '') + '/>' +
+      '<path d="M195 35 L225 65 M225 35 L195 65" ' + st + '/>';
+    // rechts: Leitung + Schalter
+    parts.right = '<path d="M360 50 V100 M360 150 V200" ' + st + '/>';
+    parts.sw = '<circle cx="360" cy="104" r="5" fill="' + INK + '"/><circle cx="360" cy="146" r="5" fill="' + INK + '"/>' +
+      (o.switchOpen ? '<path d="M360 104 L334 140" ' + st + '/>' : '<path d="M360 104 V146" ' + st + '/>');
+    // links
+    parts.left = o.gap ? '<path d="M60 50 V108 M60 146 V200" ' + st + '/>' : '<path d="M60 50 V200" ' + st + '/>';
+    // unten: Batterie oder nur Leitung
+    if (o.noBattery) {
+      parts.bottom = '<path d="M60 200 H360" ' + st + '/>';
+      parts.bat = '';
+    } else {
+      parts.bottom = '<path d="M60 200 H202 M218 200 H360" ' + st + '/>';
+      parts.bat = '<path d="M202 176 V224" stroke="' + INK + '" stroke-width="4"/><path d="M218 188 V212" stroke="' + INK + '" stroke-width="9"/>' +
+        '<text x="190" y="172" font-family="Andika, sans-serif" font-size="18" font-weight="700" fill="' + INK + '">+</text>' +
+        '<text x="222" y="180" font-family="Andika, sans-serif" font-size="20" font-weight="700" fill="' + INK + '">–</text>';
+    }
+    var HIT = {
+      top: '<rect class="hit" x="60" y="35" width="126" height="30"/><rect class="hit" x="234" y="35" width="126" height="30"/>',
+      lamp: '<circle class="hit" cx="210" cy="50" r="30"/>',
+      right: '<rect class="hit" x="345" y="50" width="30" height="46"/><rect class="hit" x="345" y="154" width="30" height="46"/>',
+      sw: '<rect class="hit" x="320" y="96" width="70" height="58"/>',
+      left: '<rect class="hit" x="43" y="50" width="34" height="150"/>',
+      bottom: '<rect class="hit" x="60" y="185" width="136" height="30"/><rect class="hit" x="224" y="185" width="136" height="30"/>',
+      bat: '<rect class="hit" x="184" y="168" width="52" height="62"/>'
+    };
+    var LABEL = { top: 'Leitung oben', lamp: 'Lampe', right: 'Leitung rechts', sw: 'Schalter', left: 'Leitung links', bottom: 'Leitung unten', bat: 'Batterie' };
+    var out = '';
+    ['top', 'right', 'left', 'bottom', 'lamp', 'sw', 'bat'].forEach(function (k) {
+      if (!parts[k]) return;
+      if (o.hot) out += '<g class="hot" role="button" tabindex="0" data-k="' + k + '" aria-label="' + LABEL[k] + '">' + parts[k] + HIT[k] + '</g>';
+      else out += parts[k];
+    });
+    if (o.marks) out += o.marks;
+    return '<svg class="scene" viewBox="0 0 420 250" role="img" aria-label="Schaltplan" style="max-width:560px;margin:0 auto">' + out + '</svg>';
+  }
+
+  // Geräte-Symbole Küche
+  var DEV = {
+    fridge: '<rect x="18" y="6" width="36" height="58" rx="4"/><path d="M18 26h36M24 14v6M24 32v10"/>',
+    radio: '<rect x="8" y="24" width="56" height="34" rx="6"/><circle cx="26" cy="41" r="9"/><path d="M44 34h12M44 42h12M44 50h12M20 24l26-16"/>',
+    lamp: '<path d="M36 4v14"/><path d="M20 34l6-16h20l6 16z"/><circle cx="36" cy="42" r="7"/><path d="M36 54v6M22 50l-4 4M50 50l4 4"/>',
+    tv: '<rect x="6" y="10" width="60" height="40" rx="4"/><path d="M26 62h20M36 50v12"/>',
+    charger: '<rect x="8" y="22" width="18" height="24" rx="3"/><path d="M12 22v-8M22 22v-8M17 46c0 12 10 14 22 12"/><rect x="40" y="16" width="22" height="42" rx="4"/><path d="M48 52h6"/><path d="M45 24h12v20H45z" fill="currentColor" opacity=".25"/>',
+    toaster: '<rect x="8" y="24" width="56" height="34" rx="10"/><path d="M24 24v-6h8v6M40 24v-6h8v6M58 38h6"/>'
+  };
+  function devIcon(k) { return '<svg aria-hidden="true" width="72" height="66" viewBox="0 0 72 66" fill="none" stroke="' + INK + '" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">' + DEV[k] + '</svg>'; }
+
+  // Gegenstände Werkstatt
+  var ITEM = {
+    key: '<circle cx="18" cy="32" r="11" fill="#D9D9D9"/><circle cx="18" cy="32" r="4" fill="#fff"/><path d="M29 32h30M50 32v8M57 32v6" />',
+    clip: '<path d="M24 52V18a8 8 0 0 1 16 0v30a5 5 0 0 1-10 0V22" fill="none"/>',
+    foil: '<path d="M10 16l8 4 8-5 9 5 9-4 8 5 8-3v34l-8 3-8-4-9 4-9-4-8 4-8-3z" fill="#E6E6E6"/><path d="M18 30l10 6M36 24l8 10M28 46l12-6" stroke-width="1.5"/>',
+    coin: '<circle cx="34" cy="34" r="22" fill="#D9B44A"/><circle cx="34" cy="34" r="16"/><text x="34" y="41" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="18" font-weight="600" fill="#1A1A1A" stroke="none">1</text>',
+    spoon: '<ellipse cx="20" cy="22" rx="12" ry="15" fill="#C89B6D" transform="rotate(-35 20 22)"/><path d="M28 32L58 60" stroke-width="7" stroke="#C89B6D"/><path d="M28 32L58 60" stroke-width="1.5"/>',
+    eraser: '<g transform="rotate(-20 34 34)"><rect x="10" y="24" width="48" height="22" rx="3" fill="#fff"/><rect x="34" y="24" width="24" height="22" rx="3" fill="#7FA7D6"/></g>',
+    wool: '<circle cx="30" cy="34" r="20" fill="#E58B8B"/><path d="M14 26c10 4 22 4 32-2M12 38c12 4 24 4 36-2M22 16c-2 12 0 26 8 36M38 16c4 12 4 24-2 36"/><path d="M48 44c8 4 12 10 14 16"/>',
+    ruler: '<g transform="rotate(-25 34 34)"><rect x="2" y="26" width="64" height="16" rx="2" fill="#BFE3F2"/><path d="M10 26v6M18 26v4M26 26v6M34 26v4M42 26v6M50 26v4M58 26v6" stroke-width="1.5"/></g>'
+  };
+  function itemIcon(k) { return '<svg aria-hidden="true" width="68" height="68" viewBox="0 0 68 68" fill="none" stroke="' + INK + '" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">' + ITEM[k] + '</svg>'; }
+
+  // ---------- Räume ----------
+  var ROOMS = [
+    {
+      name: 'Flur', title: 'Die dunkle Lampe', level: 1, letter: 'E',
+      story: 'Im Flur ist es dunkel. Die Stehlampe bleibt aus, und die Tür zur Küche ist zu.',
+      task: 'Finde heraus, warum die Lampe nicht leuchtet. Tippe auf die richtige Stelle im Bild.',
+      hint: 'Schau dir das Ende vom Kabel ganz genau an.',
+      merke: 'Ein Gerät bekommt nur Strom, wenn der Stecker in der Steckdose steckt. Fasse einen Stecker nur mit trockenen Händen und am Griff an.',
+      mount: mountFlur
+    },
+    {
+      name: 'Küche', title: 'Strom-Detektiv', level: 1, letter: 'T',
+      story: 'In der Küche brummt und dudelt es. Die Tür geht erst auf, wenn hier kein Strom mehr verschwendet wird.',
+      task: 'Schalte alle Geräte aus, die gerade niemand braucht. Aber Achtung: Ein Gerät muss an bleiben!',
+      hint: 'Frag dich bei jedem Gerät: Braucht das gerade jemand? Ohne Kühlschrank wird das Essen schlecht.',
+      merke: 'Schalte Geräte aus, die niemand braucht. Das spart Strom.',
+      mount: mountKueche
+    },
+    {
+      name: 'Kinderzimmer', title: 'Die Taschenlampe', level: 2, letter: 'L',
+      story: 'Im Kinderzimmer ist es stockdunkel. Auf dem Boden liegt eine Taschenlampe. Die Batterien darin liegen durcheinander.',
+      task: 'Tippe auf eine Batterie, um sie umzudrehen. Dann schalte die Taschenlampe ein.',
+      hint: 'Plus an Minus! Der Pluspol (+) muss immer zum Lämpchen zeigen.',
+      merke: 'Batterien haben einen Pluspol und einen Minuspol. In der Taschenlampe liegt immer Plus an Minus.',
+      mount: mountKinder
+    },
+    {
+      name: 'Wohnzimmer', title: 'Vier Stromkreise', level: 2, letter: 'R',
+      story: 'Über der Wohnzimmertür hängt ein Lämpchen. Auf dem Tisch liegen vier Baupläne. Nur einer ist richtig gebaut.',
+      task: 'Welcher Stromkreis bringt das Lämpchen zum Leuchten? Tippe ihn an.',
+      hint: 'Folge mit dem Finger dem Weg: vom Pluspol durch das Lämpchen zurück zum Minuspol. Gibt es irgendwo eine Lücke?',
+      merke: 'Das Lämpchen leuchtet nur in einem geschlossenen Stromkreis: vom Pluspol durch das Lämpchen zum Minuspol.',
+      mount: mountWohn
+    },
+    {
+      name: 'Werkstatt', title: 'Leiter gesucht', level: 3, letter: 'I',
+      story: 'Im Stromkreis der Werkstatt-Tür ist eine Lücke. Auf der Werkbank liegen acht Dinge. Nur manche davon können die Lücke schließen.',
+      task: 'Sortiere alle acht Dinge: Leitet es Strom oder nicht? Tippe danach auf „Prüfen“.',
+      hint: 'Strom fließt gut durch Metall. Holz, Gummi, Wolle und Plastik halten ihn auf.',
+      merke: 'Metalle sind Leiter: Strom fließt durch sie hindurch. Holz, Gummi, Wolle und Plastik sind Nichtleiter.',
+      mount: mountWerk
+    },
+    {
+      name: 'Keller', title: 'Drei Schaltpläne', level: 3, letter: 'E',
+      story: 'An der Kellertür hängen drei Schaltpläne. In jedem Plan steckt ein Fehler. Erst wenn alle drei Lampen leuchten, öffnet sich die Tür.',
+      task: 'Finde in jedem Plan den Fehler.',
+      hint: 'Prüfe nacheinander: Ist der Schalter zu? Ist die Leitung überall ganz? Ist eine Batterie da?',
+      merke: 'Wenn der Schalter offen ist, die Leitung eine Lücke hat oder die Batterie fehlt, fließt kein Strom.',
+      mount: mountKeller
+    }
+  ];
+  var FINAL = {
+    story: 'Du stehst vor der Haustür. Sie hat ein Buchstaben-Schloss. Mit deinen sechs Buchstaben kannst du es öffnen.',
+    task: 'Ein Stoff, durch den Strom fließen kann, heißt … Lege das Wort mit deinen Buchstaben.',
+    hint: 'Das Wort beginnt mit L. Du hast es in der Werkstatt gebraucht.'
+  };
+
+  // ---------- Bildschirme ----------
+  function show(html) { stopSpeak(); app.innerHTML = html; window.scrollTo(0, 0); var h = app.querySelector('h2'); if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); } }
+
+  function viewStart() {
+    var cont = started() && !state.escaped;
+    show('<section class="intro">' +
+      '<svg aria-hidden="true" width="220" height="170" viewBox="0 0 220 170" fill="none" stroke="' + INK + '" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">' +
+        '<path d="M20 80L110 14l90 66"/><path d="M38 68v92h144V68"/><path d="M92 160v-48h36v48"/><circle cx="121" cy="138" r="2.5" fill="' + INK + '"/>' +
+        '<rect x="54" y="92" width="26" height="26"/><rect x="140" y="92" width="26" height="26"/>' +
+        '<path d="M110 40v10"/><circle cx="110" cy="60" r="9" fill="' + GLOW + '"/>' +
+        '<path d="M150 32l-8 12h8l-8 12" stroke="' + INK + '"/></svg>' +
+      '<h2>Das Strom-Haus</h2>' +
+      '<p>Du bist im alten Strom-Haus. Plötzlich fällt die Tür hinter dir zu! Jede Tür im Haus hat ein Strom-Rätsel. Löse es, dann geht die nächste Tür auf und du findest einen Buchstaben.</p>' +
+      '<p>Mit allen sechs Buchstaben öffnest du am Ende die Haustür. Die Rätsel werden von Raum zu Raum schwerer.</p>' +
+      '<div class="row" style="justify-content:center">' +
+        (cont ? '<button class="btn main" data-go="map">Weiterspielen</button><button class="btn" data-go="reset">Neu anfangen</button>'
+              : '<button class="btn main" data-go="map">Los geht’s</button>') +
+        '<button class="btn" data-go="speakIntro">' + ICON.speak + 'Vorlesen</button>' +
+      '</div></section>');
+    bindGo();
+  }
+
+  function nextIndex() { for (var i = 0; i < 6; i++) if (!state.solved[i]) return i; return 6; }
+
+  function viewMap() {
+    var nx = nextIndex(), cells = '';
+    ROOMS.forEach(function (r, i) {
+      var done = state.solved[i], open = i <= nx, now = i === nx;
+      cells += '<button class="room' + (open ? '' : ' locked') + (now ? ' now' : '') + '" ' + (open ? 'data-room="' + i + '"' : 'disabled') +
+        ' aria-label="Raum ' + (i + 1) + ': ' + r.name + (done ? ', gelöst' : open ? ', offen' : ', verschlossen') + '">' +
+        '<span class="nr">Raum ' + (i + 1) + '</span><span class="nm">' + r.name + '</span>' +
+        '<span class="st">' + bolts(r.level) + (done ? '<span class="got">' + r.letter + '</span>' : open ? '<span>' + (now ? 'Hier weiter' : '') + '</span>' : ICON.lock) + '</span></button>';
+    });
+    var exitOpen = nx === 6;
+    show('<h2 class="center">Der Hausplan</h2>' +
+      '<p class="center muted">' + (exitOpen ? 'Alle Räume gelöst! Jetzt zur Haustür.' : 'Tippe auf den gelb umrandeten Raum.') + '</p>' +
+      '<div class="plan">' +
+        '<svg class="roof" viewBox="0 0 640 90" aria-hidden="true"><path d="M1.5 90 L320 6 L638.5 90" fill="#fff" stroke="' + INK + '" stroke-width="3" stroke-linejoin="round"/><path d="M470 46V20h28v33" fill="#fff" stroke="' + INK + '" stroke-width="3"/></svg>' +
+        '<div class="house">' + cells + '</div>' +
+        '<div class="exitrow"><button class="exit' + (exitOpen ? ' now' : '') + '" ' + (exitOpen ? 'data-go="final"' : 'disabled') + '>' + ICON.door + 'Haustür ' + (exitOpen ? '' : ICON.lock) + '</button></div>' +
+        '<div class="legend"><span>' + bolts(1) + ' leicht</span><span>' + bolts(2) + ' mittel</span><span>' + bolts(3) + ' schwer</span></div>' +
+      '</div>' +
+      '<p class="center" style="margin-top:18px"><button class="btn small" data-go="start">Zum Anfang</button></p>');
+    app.querySelectorAll('[data-room]').forEach(function (b) { b.addEventListener('click', function () { viewRoom(+b.getAttribute('data-room')); }); });
+    bindGo();
+  }
+
+  function roomFrame(kicker, title, levelHtml, story, task) {
+    return '<div class="rhead"><div><div class="kicker">' + kicker + '</div><h2>' + title + '</h2></div>' + levelHtml + '</div>' +
+      '<p class="story">' + story + '</p>' +
+      '<p class="task">' + task + '</p>' +
+      '<div class="tools"><button class="btn small" data-act="speak">' + ICON.speak + 'Vorlesen</button>' +
+      '<button class="btn small" data-act="hint">' + ICON.hint + 'Tipp</button>' +
+      '<button class="btn small" data-go="map">' + ICON.plan + 'Hausplan</button></div>' +
+      '<div class="hintbox" id="hint" hidden></div>' +
+      '<div class="stage" id="stage"></div>' +
+      '<div class="fb" id="fb" role="status" aria-live="polite"></div>' +
+      '<div id="winbox"></div>';
+  }
+
+  function viewRoom(i) {
+    var r = ROOMS[i];
+    show(roomFrame('Raum ' + (i + 1) + ' von 6 · ' + r.name, r.title,
+      '<span class="level">Stufe ' + bolts(r.level) + '</span>', r.story, r.task));
+    bindGo();
+    var hintUsed = false;
+    app.querySelector('[data-act="speak"]').addEventListener('click', function () { speak(r.story + ' ' + r.task); });
+    app.querySelector('[data-act="hint"]').addEventListener('click', function () {
+      var h = document.getElementById('hint'); h.hidden = false; h.innerHTML = '<b>Tipp:</b> ' + r.hint;
+      if (!hintUsed && !state.solved[i]) { hintUsed = true; state.hints++; save(); }
+    });
+    var fb = document.getElementById('fb');
+    var api = {
+      say: function (msg, type) { fb.className = 'fb ' + (type || 'info'); fb.innerHTML = msg; },
+      clear: function () { fb.className = 'fb'; fb.innerHTML = ''; },
+      win: function (msg) {
+        var first = !state.solved[i];
+        state.solved[i] = true; save(); renderCode();
+        api.say(msg || 'Geschafft!', 'ok');
+        var last = i === 5;
+        document.getElementById('winbox').innerHTML = '<div class="win">' +
+          '<div class="bigletter" aria-hidden="true">' + r.letter + '</div>' +
+          '<div><div style="font-family:Fredoka,sans-serif;font-weight:600;font-size:26px">Die Tür ist offen!</div>' +
+          '<p style="margin:0">Du hast den Buchstaben <b>' + r.letter + '</b> gefunden.' + (first ? '' : ' (Den hattest du schon.)') + '</p>' +
+          '<div class="merke"><b>Merke:</b> ' + r.merke + '</div>' +
+          '<div class="row" style="margin-top:12px"><button class="btn main" data-go="' + (last ? 'final' : 'map') + '">' + (last ? 'Zur Haustür' : 'Zum Hausplan') + '</button></div></div></div>';
+        bindGo();
+        var wb = document.getElementById('winbox');
+        if (wb.scrollIntoView) wb.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    };
+    r.mount(document.getElementById('stage'), api);
+  }
+
+  function bindGo() {
+    app.querySelectorAll('[data-go]').forEach(function (b) {
+      if (b._bound) return; b._bound = true;
+      b.addEventListener('click', function () {
+        var g = b.getAttribute('data-go');
+        if (g === 'map') viewMap();
+        else if (g === 'start') viewStart();
+        else if (g === 'final') viewFinal();
+        else if (g === 'reset') { state = fresh(); save(); renderCode(); viewMap(); }
+        else if (g === 'speakIntro') speak('Das Strom-Haus. Du bist im alten Strom-Haus. Plötzlich fällt die Tür hinter dir zu! Jede Tür im Haus hat ein Strom-Rätsel. Löse es, dann geht die nächste Tür auf und du findest einen Buchstaben. Mit allen sechs Buchstaben öffnest du am Ende die Haustür.');
+      });
+    });
+  }
+
+  // Klick + Tastatur für SVG-Hotspots
+  function onHot(root, fn) {
+    root.querySelectorAll('.hot').forEach(function (g) {
+      g.addEventListener('click', function () { fn(g.getAttribute('data-k'), g); });
+      g.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fn(g.getAttribute('data-k'), g); } });
+    });
+  }
+
+  // ---------- Raum 1: Flur ----------
+  function mountFlur(st, api) {
+    var done = false;
+    function draw(lit) {
+      var plugFloor = '<g class="hot" role="button" tabindex="0" data-k="stecker" aria-label="Stecker">' +
+          '<rect class="hl" x="452" y="279" width="36" height="24" rx="6" fill="#fff" stroke="' + INK + '" stroke-width="3"/>' +
+          '<path d="M488 285h12M488 297h12" stroke="' + INK + '" stroke-width="3" stroke-linecap="round"/>' +
+          '<rect class="hit" x="440" y="266" width="74" height="48"/></g>';
+      var plugIn = '<circle cx="548" cy="228" r="20" fill="#E8E8E8" stroke="' + INK + '" stroke-width="3"/><circle cx="548" cy="228" r="6" fill="' + INK + '"/>';
+      var cable = lit ? 'M160 296 C 260 314, 380 290, 470 298 S 548 304, 548 250' : 'M160 296 C 220 312, 300 284, 360 296 S 430 300, 452 291';
+      return '<svg class="scene" viewBox="0 0 640 340" role="img" aria-label="Flur mit Stehlampe, Kabel, Stecker, Steckdose und Bild">' +
+        (lit ? '<circle cx="160" cy="110" r="170" fill="' + GLOW + '"/>' : '<rect x="0" y="0" width="640" height="300" fill="#F2F1EC"/>') +
+        '<line x1="0" y1="300" x2="640" y2="300" stroke="' + INK + '" stroke-width="3"/>' +
+        // Bild
+        '<g class="hot" role="button" tabindex="0" data-k="bild" aria-label="Bild an der Wand">' +
+          '<rect class="hl" x="300" y="64" width="116" height="84" fill="#fff" stroke="' + INK + '" stroke-width="3"/>' +
+          '<path d="M310 138l30-36 22 24 14-14 30 26z" fill="none" stroke="' + INK + '" stroke-width="2.5" stroke-linejoin="round"/><circle cx="392" cy="86" r="7" fill="none" stroke="' + INK + '" stroke-width="2.5"/></g>' +
+        // Lampe
+        '<g class="hot" role="button" tabindex="0" data-k="lampe" aria-label="Stehlampe">' +
+          '<path class="hl" d="M118 62 L202 62 L218 128 L102 128 Z" fill="' + (lit ? YEL : '#fff') + '" stroke="' + INK + '" stroke-width="3" stroke-linejoin="round"/>' +
+          '<line x1="160" y1="128" x2="160" y2="292" stroke="' + INK + '" stroke-width="4"/>' +
+          '<ellipse cx="160" cy="294" rx="34" ry="6" fill="#fff" stroke="' + INK + '" stroke-width="3"/>' +
+          '<rect class="hit" x="96" y="56" width="128" height="246"/></g>' +
+        // Kabel
+        '<g class="hot" role="button" tabindex="0" data-k="kabel" aria-label="Kabel">' +
+          '<path class="hl" d="' + cable + '" fill="none" stroke="' + INK + '" stroke-width="4" stroke-linecap="round"/>' +
+          '<path class="hit" d="' + cable + '" stroke-width="26" fill="none"/></g>' +
+        // Steckdose
+        '<g class="hot" role="button" tabindex="0" data-k="dose" aria-label="Steckdose">' +
+          '<rect class="hl" x="520" y="200" width="56" height="56" rx="10" fill="#fff" stroke="' + INK + '" stroke-width="3"/>' +
+          '<circle cx="548" cy="228" r="18" fill="none" stroke="' + INK + '" stroke-width="2.5"/>' +
+          '<circle cx="540" cy="228" r="3" fill="' + INK + '"/><circle cx="556" cy="228" r="3" fill="' + INK + '"/>' +
+          (lit ? plugIn : '') + '<rect class="hit" x="512" y="192" width="72" height="72"/></g>' +
+        (lit ? '' : plugFloor) +
+        (lit ? '<text x="250" y="226" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="72" font-weight="600" fill="' + INK + '">E</text>' : '') +
+        '</svg>';
+    }
+    function render(lit) {
+      st.innerHTML = draw(lit);
+      if (lit) return;
+      onHot(st, function (k) {
+        if (done) return;
+        var msg = {
+          lampe: 'Die Glühbirne ist heil. Daran liegt es nicht.',
+          kabel: 'Das Kabel ist heil. Aber wohin führt es?',
+          dose: 'Die Steckdose ist in Ordnung. Aber steckt da etwas drin?',
+          bild: 'Ein hübsches Bild. Mit Strom hat es nichts zu tun.'
+        }[k];
+        if (k === 'stecker') {
+          done = true; render(true);
+          api.win('Richtig! Der Stecker lag auf dem Boden. Jetzt steckt er in der Steckdose, und die Lampe leuchtet. Im Licht erscheint an der Wand ein Buchstabe.');
+        } else api.say(msg, 'no');
+      });
+    }
+    render(false);
+  }
+
+  // ---------- Raum 2: Küche ----------
+  function mountKueche(st, api) {
+    var D = [
+      { k: 'fridge', art: 'Der', nm: 'Kühlschrank', cap: 'voll mit Essen', on: true, keep: true },
+      { k: 'radio', art: 'Das', nm: 'Radio', cap: 'niemand hört zu', on: true },
+      { k: 'lamp', art: 'Die', nm: 'Deckenlampe', cap: 'draußen scheint hell die Sonne', on: true },
+      { k: 'toaster', art: 'Der', nm: 'Toaster', cap: 'Toast ist fertig', on: false },
+      { k: 'tv', art: 'Der', nm: 'Fernseher', cap: 'niemand schaut zu', on: true },
+      { k: 'charger', art: 'Das', nm: 'Ladegerät', cap: 'das Tablet ist schon voll', on: true }
+    ];
+    var finished = false;
+    function waste() { return D.filter(function (d) { return d.on; }).length; }
+    function render() {
+      var n = waste(), bar = '';
+      for (var i = 0; i < 5; i++) bar += '<i class="' + (i < n ? 'on' : '') + '"></i>';
+      var h = '<div class="meter"><b>Stromzähler:</b><div class="bar" aria-hidden="true">' + bar + '</div><span>' + (n <= 1 ? 'Super sparsam!' : n + ' Geräte sind an') + '</span></div><div class="grid3">';
+      D.forEach(function (d, i) {
+        h += '<button class="dev' + (d.on ? '' : ' isoff') + '" data-i="' + i + '" aria-label="' + d.nm + ', ' + d.cap + ', ' + (d.on ? 'an' : 'aus') + '">' +
+          devIcon(d.k) + '<span class="nm">' + d.nm + '</span><span class="cap">' + d.cap + '</span>' +
+          '<span class="pill ' + (d.on ? 'an' : 'aus') + '">' + (d.on ? 'an' : 'aus') + '</span></button>';
+      });
+      st.innerHTML = h + '</div>';
+      st.querySelectorAll('.dev').forEach(function (b) {
+        b.addEventListener('click', function () {
+          if (finished) return;
+          var d = D[+b.getAttribute('data-i')];
+          if (d.keep) { api.say('<b>Halt!</b> Der Kühlschrank muss an bleiben. Sonst wird das Essen schlecht.', 'no'); return; }
+          if (!d.on) { api.say(d.art + ' ' + d.nm + ' ist schon aus.', 'info'); return; }
+          d.on = false; render();
+          var same = st.querySelector('[data-i="' + D.indexOf(d) + '"]'); if (same) same.focus();
+          if (waste() === 1) { finished = true; api.win('Super! Nur noch der Kühlschrank braucht Strom. Kein Strom wird mehr verschwendet.'); }
+          else api.say(d.art + ' ' + d.nm + ' ist aus. Gut gespart! Findest du noch mehr?', 'ok');
+        });
+      });
+    }
+    render();
+  }
+
+  // ---------- Raum 3: Kinderzimmer ----------
+  function mountKinder(st, api) {
+    var dir = [-1, 1, -1]; // 1 = Plus zeigt zum Lämpchen (rechts)
+    var lit = false;
+    function battery(i) {
+      var x = 70 + i * 136, y = 92;
+      var flip = dir[i] < 0 ? ' transform="translate(' + (2 * x + 130) + ',0) scale(-1,1)"' : '';
+      return '<g class="hot" role="button" tabindex="0" data-k="' + i + '" aria-label="Batterie ' + (i + 1) + ', Pluspol zeigt nach ' + (dir[i] > 0 ? 'rechts zum Lämpchen' : 'links') + '. Tippen zum Umdrehen.">' +
+        '<g' + flip + '>' +
+        '<rect class="hit" x="' + (x - 5) + '" y="' + (y - 6) + '" width="140" height="68"/>' +
+        '<rect class="hl" x="' + (x + 5) + '" y="' + y + '" width="120" height="56" rx="8" fill="#fff" stroke="' + INK + '" stroke-width="3"/>' +
+        '<rect x="' + (x + 85) + '" y="' + (y + 1.5) + '" width="38.5" height="53" rx="6" fill="' + YEL + '"/>' +
+        '<rect class="hl" x="' + (x + 5) + '" y="' + y + '" width="120" height="56" rx="8" fill="none" stroke="' + INK + '" stroke-width="3"/>' +
+        '<rect x="' + (x + 125) + '" y="' + (y + 18) + '" width="10" height="20" rx="2" fill="#B8B8B8" stroke="' + INK + '" stroke-width="2.5"/>' +
+        '<text x="' + (x + 104) + '" y="' + (y + 38) + '" text-anchor="middle" font-family="Andika, sans-serif" font-size="26" font-weight="700" fill="' + INK + '">+</text>' +
+        '<text x="' + (x + 26) + '" y="' + (y + 38) + '" text-anchor="middle" font-family="Andika, sans-serif" font-size="28" font-weight="700" fill="' + INK + '">–</text>' +
+        '</g></g>';
+    }
+    function render() {
+      var s = '<svg class="scene" viewBox="0 0 700 250" role="img" aria-label="Geöffnete Taschenlampe mit drei Batterien">';
+      if (lit) s += '<path d="M572 58 L700 0 L700 250 L572 192 Z" fill="' + GLOW + '"/><text x="650" y="148" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="64" font-weight="600" fill="' + INK + '">L</text>';
+      s += '<rect x="30" y="70" width="482" height="110" rx="22" fill="#fff" stroke="' + INK + '" stroke-width="3"/>' +
+        '<path d="M44 102 l10 8 -10 8 10 8 -10 8 10 8 -10 8" fill="none" stroke="' + INK + '" stroke-width="2.5" stroke-linejoin="round"/>' +
+        '<path d="M512 82 L572 52 L572 198 L512 168 Z" fill="#fff" stroke="' + INK + '" stroke-width="3" stroke-linejoin="round"/>' +
+        '<circle cx="538" cy="125" r="15" fill="' + (lit ? YEL : '#fff') + '" stroke="' + INK + '" stroke-width="3"/>' +
+        '<text x="536" y="236" text-anchor="middle" font-family="Andika, sans-serif" font-size="16" fill="' + INK + '">Lämpchen</text>' +
+        '<text x="40" y="200" font-family="Andika, sans-serif" font-size="16" fill="' + INK + '">Feder</text>' +
+        '<g class="hot" role="button" tabindex="0" data-k="sw" aria-label="Schalter der Taschenlampe: einschalten">' +
+          '<rect class="hl" x="250" y="40" width="64" height="30" rx="8" fill="' + (lit ? YEL : '#fff') + '" stroke="' + INK + '" stroke-width="3"/>' +
+          '<rect x="' + (lit ? 284 : 256) + '" y="46" width="24" height="18" rx="4" fill="' + INK + '"/>' +
+          '<text x="282" y="28" text-anchor="middle" font-family="Andika, sans-serif" font-size="16" fill="' + INK + '">Schalter</text>' +
+          '<rect class="hit" x="240" y="10" width="84" height="64"/></g>';
+      for (var i = 0; i < 3; i++) s += battery(i);
+      s += '</svg><div class="row" style="justify-content:center;margin-top:10px"><button class="btn main" data-k="on">Einschalten</button></div>';
+      st.innerHTML = s;
+      if (lit) { st.querySelector('[data-k="on"]').disabled = true; return; }
+      onHot(st, function (k) { if (k === 'sw') tryOn(); else flip(+k); });
+      st.querySelector('[data-k="on"]').addEventListener('click', tryOn);
+    }
+    function flip(i) {
+      dir[i] = -dir[i]; render(); api.clear();
+      var g = st.querySelector('.hot[data-k="' + i + '"]'); if (g) g.focus();
+    }
+    function tryOn() {
+      if (dir.every(function (d) { return d > 0; })) {
+        lit = true; render();
+        api.win('Hell! Alle Batterien liegen Plus an Minus, und der Pluspol zeigt zum Lämpchen. Im Lichtkegel siehst du einen Buchstaben.');
+      } else if (dir.every(function (d) { return d < 0; })) {
+        api.say('Fast! Jetzt liegt überall Plus an Minus. Aber der Pluspol zeigt zur Feder. Er muss zum Lämpchen zeigen.', 'no');
+      } else {
+        api.say('Die Taschenlampe bleibt dunkel. Irgendwo stoßen zwei gleiche Pole aneinander. Schau dir Plus und Minus genau an.', 'no');
+      }
+    }
+    render();
+  }
+
+  // ---------- Raum 4: Wohnzimmer ----------
+  function mountWohn(st, api) {
+    var opts = [
+      { kind: 'minus2', why: 'Beide Kabel stecken am Minuspol. Ein Kabel muss zum Pluspol.' },
+      { kind: 'ok', why: '' },
+      { kind: 'loose', why: 'Ein Kabel berührt das Lämpchen nicht. Der Stromkreis hat eine Lücke.' },
+      { kind: 'open', why: 'Der Schalter ist offen. So kann der Strom nicht fließen.' }
+    ];
+    var order = [2, 0, 3, 1], tags = ['A', 'B', 'C', 'D'], done = false;
+    var h = '<div class="grid2">';
+    order.forEach(function (oi, p) {
+      h += '<button class="opt" data-o="' + oi + '" aria-label="Stromkreis ' + tags[p] + '"><span class="tag">' + tags[p] + '</span><span class="pic">' + pictureCircuit(opts[oi].kind, false) + '</span></button>';
+    });
+    st.innerHTML = h + '</div>';
+    st.querySelectorAll('.opt').forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (done || b.classList.contains('wrong')) return;
+        var o = opts[+b.getAttribute('data-o')];
+        if (o.kind === 'ok') {
+          done = true; b.classList.add('right');
+          b.querySelector('.pic').innerHTML = pictureCircuit('ok', true);
+          st.querySelectorAll('.opt').forEach(function (x) { if (x !== b) x.disabled = true; });
+          api.win('Richtig! Hier ist der Stromkreis geschlossen: vom Pluspol durch das Lämpchen zum Minuspol.');
+        } else {
+          b.classList.add('wrong'); b.setAttribute('aria-disabled', 'true');
+          api.say('<b>Stromkreis ' + b.querySelector('.tag').textContent + ' leuchtet nicht.</b> ' + o.why, 'no');
+        }
+      });
+    });
+  }
+
+  // ---------- Raum 5: Werkstatt ----------
+  function mountWerk(st, api) {
+    var I = [
+      { k: 'key', nm: 'Schlüssel', yes: true }, { k: 'spoon', nm: 'Holzlöffel', yes: false },
+      { k: 'clip', nm: 'Büroklammer', yes: true }, { k: 'eraser', nm: 'Radiergummi', yes: false },
+      { k: 'wool', nm: 'Wollfaden', yes: false }, { k: 'foil', nm: 'Alufolie', yes: true },
+      { k: 'ruler', nm: 'Plastiklineal', yes: false }, { k: 'coin', nm: 'Münze', yes: true }
+    ];
+    var pick = I.map(function () { return null; }), done = false;
+    function gapCircuit(lit) {
+      return '<svg class="scene" viewBox="0 0 520 150" role="img" aria-label="Stromkreis der Werkstatt-Tür mit einer Lücke" style="max-width:520px;margin:0 auto 12px">' +
+        flatBattery(20, 30).replace('translate(20,30)', 'translate(20,30) scale(0.8)') +
+        wire('M43 40 V8 H330 V82 H357') + wire('M91 30 V20 H130 V130 H210') +
+        (lit ? wire('M210 130 L300 130') + '<rect x="226" y="121" width="56" height="18" rx="4" fill="#D9D9D9" stroke="' + INK + '" stroke-width="2.5"/>'
+             : '<text x="255" y="122" text-anchor="middle" font-family="Andika, sans-serif" font-size="16" fill="' + NO + '">Lücke</text><path d="M232 130h46" stroke="' + NO + '" stroke-width="2.5" stroke-dasharray="5 5"/>') +
+        wire('M300 130 H369 V94') +
+        bulb(336, 10, lit).replace('translate(336,10)', 'translate(342,14) scale(0.9)') +
+        '<path d="M440 20h60v120h-60z" fill="#fff" stroke="' + INK + '" stroke-width="3"/><circle cx="452" cy="82" r="3" fill="' + INK + '"/>' +
+        '<text x="470" y="72" text-anchor="middle" font-family="Andika, sans-serif" font-size="15" fill="' + INK + '">Tür</text></svg>';
+    }
+    function render(checked) {
+      var h = gapCircuit(done) + '<div class="grid4">';
+      I.forEach(function (it, i) {
+        var cls = '';
+        if (checked && pick[i] !== null) cls = pick[i] === it.yes ? ' good' : ' bad';
+        h += '<div class="item' + cls + '">' + itemIcon(it.k) + '<span class="nm">' + it.nm + '</span>' +
+          '<div class="choice" role="group" aria-label="' + it.nm + '">' +
+          '<button class="yes" data-i="' + i + '" data-v="1" aria-pressed="' + (pick[i] === true) + '">leitet Strom</button>' +
+          '<button data-i="' + i + '" data-v="0" aria-pressed="' + (pick[i] === false) + '">leitet nicht</button></div></div>';
+      });
+      h += '</div><div class="row" style="justify-content:center;margin-top:14px"><button class="btn main" id="check"' + (pick.indexOf(null) >= 0 || done ? ' disabled' : '') + '>Prüfen</button></div>';
+      st.innerHTML = h;
+      st.querySelectorAll('.choice button').forEach(function (b) {
+        b.addEventListener('click', function () {
+          if (done) return;
+          var i = +b.getAttribute('data-i');
+          pick[i] = b.getAttribute('data-v') === '1';
+          render(false);
+          var again = st.querySelector('.choice button[data-i="' + i + '"][data-v="' + b.getAttribute('data-v') + '"]'); if (again) again.focus();
+          var left = pick.filter(function (p) { return p === null; }).length;
+          api.say(left ? 'Noch ' + left + ' Dinge sortieren.' : 'Alles sortiert. Tippe auf „Prüfen“.', 'info');
+        });
+      });
+      var c = document.getElementById('check');
+      if (c) c.addEventListener('click', check);
+    }
+    function check() {
+      var wrong = I.filter(function (it, i) { return pick[i] !== it.yes; }).length;
+      if (wrong === 0) {
+        done = true; render(true);
+        api.win('Alles richtig! Mit der Büroklammer schließt du die Lücke. Strom fließt, und die Werkstatt-Tür geht auf.');
+      } else {
+        render(true);
+        api.say('<b>' + (wrong === 1 ? 'Ein Ding ist noch falsch sortiert.</b> Es ist' : wrong + ' Dinge sind noch falsch sortiert.</b> Sie sind') + ' rot umrandet. Überlege: Ist es aus Metall?', 'no');
+      }
+    }
+    render(false);
+  }
+
+  // ---------- Raum 6: Keller ----------
+  function mountKeller(st, api) {
+    var step = 0, solvedStep = false;
+    var PLANS = [
+      { q: 'Plan 1: Die Lampe leuchtet nicht. Tippe auf die Stelle mit dem Fehler.', fault: 'sw', opts: { switchOpen: true },
+        fixed: { switchOpen: false }, okMsg: 'Richtig! Der Schalter war offen. Jetzt ist er zu, und die Lampe leuchtet.',
+        wrongMsg: { sw: '', bat: 'Die Batterie ist da. Sie ist in Ordnung.', lamp: 'Die Lampe ist in Ordnung.', top: 'Diese Leitung ist ganz.', left: 'Diese Leitung ist ganz.', right: 'Diese Leitung ist ganz.', bottom: 'Diese Leitung ist ganz.' } },
+      { q: 'Plan 2: Wieder bleibt die Lampe dunkel. Wo ist hier der Fehler?', fault: 'left', opts: { gap: true },
+        fixed: {}, okMsg: 'Richtig! Die Leitung links hatte eine Lücke. Jetzt ist sie geschlossen.',
+        wrongMsg: { sw: 'Der Schalter ist geschlossen. Das ist richtig so.', bat: 'Die Batterie ist in Ordnung.', lamp: 'Die Lampe ist in Ordnung.', top: 'Diese Leitung ist ganz.', right: 'Diese Leitung ist ganz.', bottom: 'Diese Leitung ist ganz.' } },
+      { q: 'Plan 3: Schalter zu, Leitungen ganz – und trotzdem dunkel. Welches Bauteil fehlt?', choose: true }
+    ];
+    function stepsHtml() {
+      var h = '<div class="steps">';
+      for (var i = 0; i < 3; i++) h += '<span class="' + (i < step || (i === step && solvedStep) ? 'done' : i === step ? 'cur' : '') + '">Plan ' + (i + 1) + '</span>';
+      return h + '</div>';
+    }
+    function render() {
+      var P = PLANS[step];
+      if (P.choose) {
+        var lit = solvedStep;
+        var h = stepsHtml() + '<p style="font-weight:700">' + P.q + '</p>' + schematic({ noBattery: !lit, lit: lit });
+        if (!lit) {
+          var sw = 'stroke="' + INK + '" stroke-width="3" fill="none" stroke-linecap="round"';
+          var parts = [
+            { k: 'bat', nm: 'Batterie', svg: '<path d="M6 30h34M40 12v36" ' + sw + '/><path d="M54 20v20" stroke="' + INK + '" stroke-width="7"/><path d="M54 30h40" ' + sw + '/>' },
+            { k: 'lamp', nm: 'Lampe', svg: '<path d="M6 30h24M70 30h24" ' + sw + '/><circle cx="50" cy="30" r="20" ' + sw + '/><path d="M36 16l28 28M64 16L36 44" ' + sw + '/>' },
+            { k: 'sw', nm: 'Schalter', svg: '<path d="M6 30h26M70 30h24M32 30l36 -18" ' + sw + '/><circle cx="32" cy="30" r="3" fill="' + INK + '"/><circle cx="70" cy="30" r="3" fill="' + INK + '"/>' }
+          ];
+          h += '<div class="row" style="justify-content:center;margin-top:12px">';
+          parts.forEach(function (p) { h += '<button class="partbtn" data-p="' + p.k + '"><svg aria-hidden="true" width="100" height="60" viewBox="0 0 100 60">' + p.svg + '</svg>' + p.nm + '</button>'; });
+          h += '</div>';
+        }
+        st.innerHTML = h;
+        st.querySelectorAll('.partbtn').forEach(function (b) {
+          b.addEventListener('click', function () {
+            var k = b.getAttribute('data-p');
+            if (k === 'bat') {
+              solvedStep = true; render();
+              api.win('Richtig! Die Batterie hat gefehlt. Ohne Batterie gibt es keinen Strom. Alle drei Lampen leuchten – die Kellertür geht auf.');
+            } else {
+              b.classList.add('wrong'); b.disabled = true;
+              api.say(k === 'lamp' ? 'Eine Lampe ist schon im Plan.' : 'Ein Schalter ist schon im Plan, und er ist zu.', 'no');
+            }
+          });
+        });
+        return;
+      }
+      var o = {}; var src = solvedStep ? P.fixed : P.opts;
+      for (var key in src) o[key] = src[key];
+      o.lit = solvedStep; o.hot = !solvedStep;
+      st.innerHTML = stepsHtml() + '<p style="font-weight:700">' + P.q + '</p>' + schematic(o) +
+        (solvedStep ? '<div class="row" style="justify-content:center;margin-top:12px"><button class="btn main" id="nextPlan">Weiter zu Plan ' + (step + 2) + '</button></div>' : '');
+      if (solvedStep) {
+        document.getElementById('nextPlan').addEventListener('click', function () { step++; solvedStep = false; api.clear(); render(); });
+        return;
+      }
+      onHot(st, function (k) {
+        if (k === P.fault) { solvedStep = true; render(); api.say(P.okMsg, 'ok'); var n = document.getElementById('nextPlan'); if (n) n.focus(); }
+        else api.say(P.wrongMsg[k] || 'Das ist in Ordnung. Suche weiter.', 'no');
+      });
+    }
+    render();
+  }
+
+  // ---------- Haustür ----------
+  function viewFinal() {
+    if (nextIndex() < 6) { viewMap(); return; }
+    show(roomFrame('Ausgang · Haustür', 'Das Buchstaben-Schloss', '<span class="level">Finale</span>', FINAL.story, FINAL.task));
+    bindGo();
+    var hintUsed = false;
+    app.querySelector('[data-act="speak"]').addEventListener('click', function () { speak(FINAL.story + ' ' + FINAL.task); });
+    app.querySelector('[data-act="hint"]').addEventListener('click', function () {
+      var h = document.getElementById('hint'); h.hidden = false; h.innerHTML = '<b>Tipp:</b> ' + FINAL.hint;
+      if (!hintUsed) { hintUsed = true; state.hints++; save(); }
+    });
+    var letters = ROOMS.map(function (r) { return r.letter; }); // E T L R I E
+    var used = [], won = false;
+    var st = document.getElementById('stage'), fb = document.getElementById('fb');
+    function render() {
+      var word = used.map(function (i) { return letters[i]; }).join('');
+      var full = used.length === 6, right = word === 'LEITER';
+      var s = '<div class="slots' + (full ? (right ? ' good' : ' bad') : '') + '" aria-label="Dein Wort: ' + (word || 'noch leer') + '">';
+      for (var i = 0; i < 6; i++) s += '<div>' + (word[i] || '') + '</div>';
+      s += '</div><div class="tiles">';
+      letters.forEach(function (l, i) { s += '<button class="tile" data-t="' + i + '"' + (used.indexOf(i) >= 0 || won ? ' disabled' : '') + ' aria-label="Buchstabe ' + l + '">' + l + '</button>'; });
+      s += '</div><div class="row" style="justify-content:center;margin-top:14px"><button class="btn small" id="undo"' + (used.length && !won ? '' : ' disabled') + '>Letzten Buchstaben löschen</button></div>';
+      st.innerHTML = s;
+      st.querySelectorAll('.tile').forEach(function (b) {
+        b.addEventListener('click', function () {
+          used.push(+b.getAttribute('data-t')); render();
+          var w = used.map(function (i) { return letters[i]; }).join('');
+          if (used.length === 6) {
+            if (w === 'LEITER') {
+              won = true; render();
+              fb.className = 'fb ok'; fb.innerHTML = '<b>LEITER – richtig!</b> Das Schloss klickt. Die Haustür geht auf …';
+              setTimeout(function () { state.escaped = true; save(); viewEnd(); }, 1600);
+            } else { fb.className = 'fb no'; fb.innerHTML = 'Das Schloss bleibt zu. Lösche Buchstaben und versuche es noch einmal. Lies die Frage genau.'; }
+          } else { fb.className = 'fb'; fb.innerHTML = ''; var nt = st.querySelector('.tile:not(:disabled)'); if (nt) nt.focus(); }
+        });
+      });
+      document.getElementById('undo').addEventListener('click', function () { used.pop(); fb.className = 'fb'; fb.innerHTML = ''; render(); });
+    }
+    render();
+  }
+
+  function viewEnd() {
+    var hints = state.hints;
+    show('<section class="intro">' +
+      '<svg aria-hidden="true" width="200" height="150" viewBox="0 0 200 150" fill="none" stroke="' + INK + '" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">' +
+        '<path d="M10 70L90 10l80 60"/><path d="M26 60v84h128V60"/><path d="M74 144V98h32v46" fill="' + GLOW + '"/><path d="M106 98l22 10v44l-22-8"/>' +
+        '<path d="M150 50l6-6M160 64h10M146 34l2-8"/></svg>' +
+      '<h2>Du bist entkommen!</h2>' +
+      '<p>Du hast alle sechs Strom-Rätsel gelöst und die Haustür geöffnet.</p>' +
+      '<div class="cert"><div style="font-family:Fredoka,sans-serif;font-weight:600;font-size:28px">Urkunde</div>' +
+        '<p style="margin:6px 0 14px">Diese Urkunde bekommt</p>' +
+        '<input id="nm" aria-label="Dein Name" placeholder="Dein Name" maxlength="30" value="' + esc(state.name || '') + '">' +
+        '<p style="margin:16px 0 6px">für das Entkommen aus dem Strom-Haus.</p>' +
+        '<div style="font-family:Fredoka,sans-serif;font-weight:600;font-size:30px;margin:6px 0">Strom-Profi</div>' +
+        '<div style="display:flex;justify-content:center;gap:6px;margin:8px 0">' + bolts(3) + '</div>' +
+        '<p class="muted" style="margin:0">' + (hints === 0 ? 'Ganz ohne Tipp geschafft!' : 'Benutzte Tipps: ' + hints) + '</p></div>' +
+      '<div class="row" style="justify-content:center"><button class="btn" data-go="map">Zum Hausplan</button><button class="btn main" data-go="reset">Noch einmal spielen</button></div>' +
+      '</section>');
+    bindGo();
+    var nm = document.getElementById('nm');
+    nm.addEventListener('input', function () { state.name = nm.value; save(); });
+  }
+
+  renderCode();
+  if (state.escaped) viewEnd(); else viewStart();
+})();
+</script>
+</body>
+</html>
