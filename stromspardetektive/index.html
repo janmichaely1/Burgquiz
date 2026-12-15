@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Die Stromspardetektive – Lesebuch</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Fredoka:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #1A1A1A; --blue: #1D4E89; --yel: #FFC93C; --glow: #FFE79A; --paper: #FAFAF7;
+    --page: #FFFDF5; --line: #D9D6CC; --mute: #5F5F5F;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body { font-family: Andika, "Comic Sans MS", system-ui, sans-serif; background: var(--paper); color: var(--ink);
+         font-size: 21px; line-height: 1.55; display: flex; flex-direction: column; min-height: 100dvh; }
+  header { background: #fff; border-bottom: 2px solid var(--ink); padding: 10px 16px; display: flex; align-items: center;
+           justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .brand { font-family: Fredoka, sans-serif; font-weight: 600; font-size: 22px; display: flex; align-items: center; gap: 8px; color: var(--blue); }
+  .brand svg { width: 30px; height: 30px; }
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; }
+  .chip { font: inherit; font-size: 16px; font-weight: 700; border: 2px solid var(--ink); background: #fff; border-radius: 999px;
+          min-height: 40px; padding: 4px 14px; cursor: pointer; color: var(--ink); }
+  .chip[aria-current="true"] { background: var(--yel); }
+  button:focus-visible { outline: 4px solid var(--blue); outline-offset: 3px; }
+
+  main { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 14px 10px 12px; gap: 12px; }
+  .book { position: relative; width: min(94vw, 640px); height: min(calc(100dvh - 165px), 860px); min-height: 460px;
+          background: var(--blue); border-radius: 10px 18px 18px 10px; padding: 10px 14px 10px 20px;
+          box-shadow: 0 10px 24px rgba(0,0,0,.18); perspective: 2200px; touch-action: pan-y; }
+  .book::before { content: ""; position: absolute; left: 8px; top: 10px; bottom: 10px; width: 4px; border-radius: 2px; background: rgba(255,255,255,.25); }
+  .stack { position: relative; width: 100%; height: 100%; }
+  .stack::after { content: ""; position: absolute; top: 4px; bottom: 4px; right: -6px; width: 6px; border-radius: 0 4px 4px 0;
+                  background: repeating-linear-gradient(90deg, #EAE5D6 0 1px, #FFFDF5 1px 2px); }
+  .page { position: absolute; inset: 0; background: var(--page); border-radius: 3px 10px 10px 3px; overflow: hidden;
+          box-shadow: inset 18px 0 18px -16px rgba(0,0,0,.35); }
+  .page .inner { height: 100%; overflow-y: auto; padding: 26px 30px 44px 34px; }
+  .folio { position: absolute; bottom: 10px; left: 0; right: 0; text-align: center; font-size: 15px; color: var(--mute); }
+  .measure { visibility: hidden; pointer-events: none; z-index: -1; }
+  .unit { display: flow-root; }
+  .flip { transform-origin: left center; backface-visibility: hidden; will-change: transform; z-index: 2; display: none; }
+  .flip .shade { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, rgba(0,0,0,0), rgba(0,0,0,.18)); opacity: 0; }
+
+  .kap { font-family: Fredoka, sans-serif; font-weight: 600; font-size: 16px; letter-spacing: .06em; text-transform: uppercase; color: var(--mute); }
+  h2 { font-family: Fredoka, sans-serif; font-weight: 600; font-size: 30px; line-height: 1.15; color: var(--blue); margin: 2px 0 14px; }
+  h3 { font-family: Fredoka, sans-serif; font-weight: 600; font-size: 24px; color: var(--blue); margin: 0 0 10px; }
+  p { margin: 0 0 14px; }
+  ul { margin: 0 0 14px; padding-left: 26px; }
+  li { margin-bottom: 4px; }
+  li::marker { color: var(--blue); }
+  .ico { float: right; width: 84px; height: 84px; margin: 0 0 8px 14px; }
+  .ico svg, .cover-art { width: 100%; height: 100%; display: block; }
+
+  .cover { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 6px; }
+  .cover-art { width: 180px; height: 180px; margin-bottom: 10px; }
+  .cover h1 { font-family: Fredoka, sans-serif; font-weight: 600; font-size: 44px; line-height: 1.1; color: var(--blue); margin: 0; }
+  .cover-kicker { font-size: 18px; color: var(--mute); margin: 0; }
+  .cover-names { font-size: 20px; margin: 4px 0 18px; }
+  .cover-hint { font-size: 17px; color: var(--mute); max-width: 26ch; }
+
+  .ende { min-height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 18px; }
+  .ico.big { float: none; width: 130px; height: 130px; margin: 0; }
+  .merke { background: #FFF6D6; border: 2px solid var(--yel); border-radius: 14px; padding: 14px 18px; font-size: 22px; max-width: 30ch; }
+  .fin { font-family: Fredoka, sans-serif; font-weight: 600; font-size: 34px; color: var(--blue); margin: 0; }
+
+  .nav { display: flex; align-items: center; gap: 14px; }
+  .btn { font: inherit; font-weight: 700; color: var(--ink); border: 2px solid var(--ink); background: #fff; border-radius: 14px;
+         min-height: 54px; min-width: 54px; padding: 6px 18px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; }
+  .btn:hover { background: #F1EFE8; }
+  .btn.primary { background: var(--yel); }
+  .btn.primary:hover { background: #F5BA1E; }
+  .btn:disabled { opacity: .35; cursor: default; }
+  .btn svg { width: 22px; height: 22px; }
+  .count { font-size: 17px; color: var(--mute); min-width: 8.5em; text-align: center; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  @media (max-width: 520px) {
+    body { font-size: 19px; }
+    .page .inner { padding: 20px 20px 40px 24px; }
+    .ico { width: 64px; height: 64px; }
+    h2 { font-size: 26px; }
+    .cover h1 { font-size: 36px; }
+    .btn .lbl { display: none; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21a2 2 0 0 1 2-2h13v2"/><path d="M12 6l-3 5h4l-2 5"/></svg>Die Stromspardetektive</div>
+  <nav class="chips" aria-label="Kapitel"></nav>
+</header>
+<main>
+  <div class="book" id="book">
+    <div class="stack">
+      <section class="page" id="under" aria-live="polite"></section>
+      <section class="page flip" id="flip" aria-hidden="true"></section>
+      <section class="page measure" aria-hidden="true"><div class="inner" id="measure"></div></section>
+    </div>
+  </div>
+  <div class="nav">
+    <button type="button" class="btn" id="prev" aria-label="Zurückblättern"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span class="lbl">Zurück</span></button>
+    <span class="count" id="count"></span>
+    <button type="button" class="btn primary" id="next" aria-label="Weiterblättern"><span class="lbl">Weiter</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+  </div>
+</main>
+<script>
+const UNITS = [{"ch": 1, "start": true, "keep": false, "html": "<div class=\"unit\"><div class=\"kap\">Kapitel 1</div><h2>Eine geheimnisvolle Spur</h2><div class=\"ico\"><svg viewBox=\"0 0 80 80\" role=\"img\" aria-label=\"Haus in der Sonne\"><g stroke=\"#1A1A1A\" stroke-width=\"3\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><circle cx=\"62\" cy=\"16\" r=\"8\" fill=\"#FFC93C\"/><path d=\"M62 2v3M62 27v3M48 16h3M73 16h3M52 6l2 2M70 24l2 2M72 6l-2 2\"/><rect x=\"44\" y=\"24\" width=\"7\" height=\"12\" fill=\"#B8B8B8\"/><rect x=\"14\" y=\"40\" width=\"40\" height=\"32\" fill=\"#FFFFFF\"/><path d=\"M8 42L34 18L60 42Z\" fill=\"#1D4E89\"/><rect x=\"29\" y=\"54\" width=\"10\" height=\"18\" fill=\"#FFC93C\"/><rect x=\"18\" y=\"47\" width=\"8\" height=\"8\" fill=\"#DDEBFA\"/></g></svg></div><p>Es war einmal ein ganz gewöhnlicher Dienstagmorgen in der kleinen Stadt Sonnenhausen. Die Sonne kitzelte die Dächer, die Vögel zwitscherten fröhlich und aus den Schornsteinen duftete es nach frisch gebackenen Brötchen. Eigentlich schien alles wie immer zu sein. Doch plötzlich sollte sich das ändern …</p></div>"}, {"ch": 1, "start": false, "keep": false, "html": "<div class=\"unit\"><div class=\"ico\"><svg viewBox=\"0 0 80 80\" role=\"img\" aria-label=\"Lampe ohne Strom\"><g stroke=\"#1A1A1A\" stroke-width=\"3\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M40 10a18 18 0 0 0-11 32c3 3 4 6 4 9h14c0-3 1-6 4-9a18 18 0 0 0-11-32z\" fill=\"#D9D9D9\"/><rect x=\"32\" y=\"51\" width=\"16\" height=\"12\" rx=\"2\" fill=\"#9A9A9A\"/><path d=\"M32 57h16\"/><path d=\"M36 63h8v5h-8z\" fill=\"#5F5F5F\"/><path d=\"M35 34l5 6 5-6\" fill=\"none\"/><path d=\"M10 10l60 60\" stroke=\"#A63A0B\" stroke-width=\"5\"/></g></svg></div><p>Es war kein Strom mehr da! Die Lampen blieben dunkel, der Fernseher ließ sich nicht einschalten und sogar der Toaster streikte. Im ganzen Haus herrschte ein großes Durcheinander. „Was ist denn hier passiert?“, rief Herr Müller erschrocken. „Gestern hat doch noch alles funktioniert!“</p></div>"}, {"ch": 1, "start": false, "keep": false, "html": "<div class=\"unit\"><p>Zum Glück wohnten in Sonnenhausen drei Kinder, die jedem Geheimnis auf die Spur kamen: Jonna, Mats und Fiete. Sie waren mutig, neugierig und liebten spannende Rätsel. Gemeinsam hatten sie schon so manchen kniffligen Fall gelöst. Deshalb nannten sie sich die Stromspardetektive.</p></div>"}, {"ch": 1, "start": false, "keep": false, "html": "<div class=\"unit\"><div class=\"ico\"><svg viewBox=\"0 0 80 80\" role=\"img\" aria-label=\"Geheimnisvoller Zettel\"><g stroke=\"#1A1A1A\" stroke-width=\"3\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M18 10h36l10 10v52H18z\" fill=\"#FFF6D6\" transform=\"rotate(-6 40 40)\"/><path d=\"M26 28c5-3 9 3 14 0s9 3 14 0M26 40c5-3 9 3 14 0s9 3 14 0M26 52c5-3 9 3 14 0\" fill=\"none\" stroke-width=\"2.5\" transform=\"rotate(-6 40 40)\"/><circle cx=\"38\" cy=\"10\" r=\"4\" fill=\"#E0453A\"/></g></svg></div><p>Als Jonna plötzlich einen geheimnisvollen Zettel vor der Haustür entdeckte, war ihre Neugier sofort geweckt. Darauf stand in krakeliger Schrift:</p></div>"}, {"ch": 1, "start": false, "keep": false, "html": "<div class=\"unit\"><p>„Hihihi! Ihr werdet mich niemals finden! Ich nasche heimlich euren Strom und werde dabei immer stärker!“</p></div>"}, {"ch": 1, "start": false, "keep": false, "html": "<div class=\"unit\"><p>„Das klingt nach einem neuen Fall!“, rief Mats aufgeregt.</p></div>"}, {"ch": 1, "start": false, "keep": false, "html": "<div class=\"unit\"><p>„Dann schnappt euch eure Lupen!“, sagte Fiete. „Wir haben einen Stromfresser zu finden!“</p></div>"}, {"ch": 1, "start": false, "keep": false, "html": "<div class=\"unit\"><div class=\"ico\"><svg viewBox=\"0 0 80 80\" role=\"img\" aria-label=\"Fernseher mit rotem Lämpchen\"><g stroke=\"#1A1A1A\" stroke-width=\"3\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M30 8l10 8 10-8\" fill=\"none\"/><rect x=\"8\" y=\"16\" width=\"64\" height=\"42\" rx=\"5\" fill=\"#2B3A55\"/><path d=\"M16 24h30\" stroke=\"#5B6E91\"/><path d=\"M28 58l-6 12M52 58l6 12\"/><circle cx=\"63\" cy=\"50\" r=\"4\" fill=\"#E0453A\" stroke=\"#E0453A\"/></g></svg></div><p>Was die drei Detektive noch nicht ahnten: Ihr Gegner war kein gewöhnlicher Stromdieb. Er war frech, gemein und hatte einen ziemlich großen Appetit auf Energie …</p></div>"}, {"ch": 1, "start": false, "keep": false, "html": "<div class=\"unit\"><p>Zuerst untersuchten die drei das Wohnzimmer. Überall lagen Kabel herum. Auf dem Fernsehtisch blinkte ein kleines rotes Licht.</p></div>"}, {"ch": 1, "start": false, "keep": false, "html": "<div class=\"unit\"><p>„Moment mal!“, flüsterte Jonna. „Warum leuchtet das Lämpchen, obwohl der Fernseher ausgeschaltet ist?“</p></div>"}, {"ch": 1, "start": false, "keep": false, "html": "<div class=\"unit\"><div class=\"ico\"><svg viewBox=\"0 0 80 80\" role=\"img\" aria-label=\"Lupe\"><g stroke=\"#1A1A1A\" stroke-width=\"3\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M48 48l20 20\" stroke=\"#7A4E2D\" stroke-width=\"9\"/><circle cx=\"34\" cy=\"34\" r=\"20\" fill=\"#DDEBFA\"/><path d=\"M24 26a12 12 0 0 1 10-6\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"4\"/><circle cx=\"34\" cy=\"34\" r=\"20\" fill=\"none\"/></g></svg></div><p>Plötzlich hörten sie ein lautes Kichern.</p></div>"}, {"ch": 1, "start": false, "keep": false, "html": "<div class=\"unit\"><p>„Hihihihi! Ihr seid mir ja drei schlaue Köpfchen! Aber mich findet ihr niemals!“</p></div>"}, {"ch": 1, "start": false, "keep": false, "html": "<div class=\"unit\"><p>Die Kinder schauten sich erschrocken an. Mats hob vorsichtig das Sofakissen hoch. Fiete spähte hinter den Fernseher. Und Jonna kroch sogar unter den Tisch.</p></div>"}, {"ch": 1, "start": false, "keep": false, "html": "<div class=\"unit\"><p>Da rumpelte es plötzlich hinter dem Fernseher.</p></div>"}, {"ch": 1, "start": false, "keep": false, "html": "<div class=\"unit\"><div class=\"ico\"><svg viewBox=\"0 0 80 80\" role=\"img\" aria-label=\"Wattbert, der Stromfresser\"><g stroke=\"#1A1A1A\" stroke-width=\"3\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M28 20v-6M52 20v-6\"/><circle cx=\"28\" cy=\"10\" r=\"6\" fill=\"#FFC93C\"/><circle cx=\"52\" cy=\"10\" r=\"6\" fill=\"#FFC93C\"/><path d=\"M14 62c-2-24 10-42 26-42s28 18 26 42z\" fill=\"#8E7CC3\"/><path d=\"M22 24l4 6 4-7 5 6 5-7 5 6 4-6 5 7\" fill=\"none\"/><circle cx=\"32\" cy=\"40\" r=\"5\" fill=\"#FFFFFF\"/><circle cx=\"48\" cy=\"40\" r=\"5\" fill=\"#FFFFFF\"/><circle cx=\"33\" cy=\"41\" r=\"1.5\" fill=\"#1A1A1A\"/><circle cx=\"47\" cy=\"41\" r=\"1.5\" fill=\"#1A1A1A\"/><path d=\"M30 50c6 6 14 6 20 0\" fill=\"none\"/><rect x=\"16\" y=\"62\" width=\"18\" height=\"10\" rx=\"3\" fill=\"#FFFFFF\"/><rect x=\"46\" y=\"62\" width=\"18\" height=\"10\" rx=\"3\" fill=\"#FFFFFF\"/><path d=\"M20 72v5M30 72v5M50 72v5M60 72v5\"/></g></svg></div><p>„Autsch! Wer stört mich bei meinem Frühstück?“, grummelte eine krächzende Stimme.</p></div>"}, {"ch": 1, "start": false, "keep": false, "html": "<div class=\"unit\"><p>Mit einem gewaltigen Satz sprang ein seltsames Wesen hervor. Es hatte einen dicken, runden Bauch, zerzauste Haare und einen Umhang aus schwarzen Kabeln. Auf seinem Kopf saßen zwei kleine Glühbirnen, die wild blinkten. Seine Füße steckten in viel zu großen Steckern.</p></div>"}, {"ch": 1, "start": false, "keep": false, "html": "<div class=\"unit\"><div class=\"ico\"><svg viewBox=\"0 0 80 80\" role=\"img\" aria-label=\"Krone\"><g stroke=\"#1A1A1A\" stroke-width=\"3\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M12 58L8 24l18 14 14-24 14 24 18-14-4 34z\" fill=\"#FFC93C\"/><rect x=\"12\" y=\"58\" width=\"56\" height=\"10\" rx=\"2\" fill=\"#E0A800\"/><circle cx=\"40\" cy=\"44\" r=\"4\" fill=\"#E0453A\"/><circle cx=\"24\" cy=\"48\" r=\"3\" fill=\"#1D4E89\"/><circle cx=\"56\" cy=\"48\" r=\"3\" fill=\"#1D4E89\"/></g></svg></div><p>„Ha! Da habt ihr mich gefunden!“, rief es und stemmte die Hände in die Hüften. „Ich bin Wattbert, der König der Stromverschwender!“</p></div>"}, {"ch": 1, "start": false, "keep": false, "html": "<div class=\"unit\"><p>„Du bist also der Stromdieb?“, fragte Fiete mutig.</p></div>"}, {"ch": 1, "start": false, "keep": false, "html": "<div class=\"unit\"><p>„Stromdieb? Pah! Ich bin ein Stromfresser! Und ich liebe es, wenn Geräte unnötig laufen. Je mehr Strom ich verbrauche, desto größer und stärker werde ich!“</p></div>"}, {"ch": 1, "start": false, "keep": false, "html": "<div class=\"unit\"><div class=\"ico\"><svg viewBox=\"0 0 80 80\" role=\"img\" aria-label=\"Stecker\"><g stroke=\"#1A1A1A\" stroke-width=\"3\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M33 26V10M47 26V10\" stroke-width=\"5\"/><rect x=\"22\" y=\"24\" width=\"36\" height=\"28\" rx=\"7\" fill=\"#FFFFFF\"/><path d=\"M40 52v8c0 10-18 6-18 16\" fill=\"none\"/></g></svg></div><p>Wattbert lachte so laut, dass seine Glühbirnen auf dem Kopf wackelten.</p></div>"}, {"ch": 1, "start": false, "keep": false, "html": "<div class=\"unit\"><p>„Ich lasse den Fernseher laufen, obwohl niemand zuschaut. Ich halte Computer im Stand-by-Modus und lasse überall das Licht brennen. Nachts schleiche ich durch die Häuser und suche nach neuen Stromquellen!“</p></div>"}, {"ch": 1, "start": false, "keep": false, "html": "<div class=\"unit\"><p>„Das ist ja gemein!“, rief Mats.</p></div>"}, {"ch": 1, "start": false, "keep": false, "html": "<div class=\"unit\"><p>„Und ziemlich verschwenderisch!“, ergänzte Jonna.</p></div>"}, {"ch": 2, "start": true, "keep": false, "html": "<div class=\"unit\"><div class=\"kap\">Kapitel 2</div><h2>Wattberts gemeine Tricks</h2><div class=\"ico\"><svg viewBox=\"0 0 80 80\" role=\"img\" aria-label=\"Fragezeichen\"><g stroke=\"#1A1A1A\" stroke-width=\"3\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M10 14h60v40H34l-14 12v-12H10z\" fill=\"#FFFFFF\"/><path d=\"M32 28a8 8 0 1 1 11 7c-2 1-3 3-3 5v2\" fill=\"none\" stroke=\"#1D4E89\" stroke-width=\"5\"/><circle cx=\"40\" cy=\"48\" r=\"1.5\" fill=\"#1D4E89\" stroke=\"#1D4E89\" stroke-width=\"4\"/></g></svg></div><p>„Ihr habt doch keine Ahnung!“, spottete Wattbert. „Wisst ihr überhaupt, wo überall Strom verbraucht wird?“</p></div>"}, {"ch": 2, "start": false, "keep": false, "html": "<div class=\"unit\"><p>Die drei Detektive sahen sich an. Sie wussten, dass sie einen guten Plan brauchten.</p></div>"}, {"ch": 2, "start": false, "keep": false, "html": "<div class=\"unit\"><p>„Wir müssen seine Tricks durchschauen“, flüsterte Jonna. „Dann können wir ihn besiegen!“</p></div>"}, {"ch": 2, "start": false, "keep": false, "html": "<div class=\"unit\"><p>Also teilten sie sich auf.</p></div>"}, {"ch": 2, "start": false, "keep": false, "html": "<div class=\"unit\"><div class=\"ico\"><svg viewBox=\"0 0 80 80\" role=\"img\" aria-label=\"Spielkonsole im Stand-by\"><g stroke=\"#1A1A1A\" stroke-width=\"3\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M14 30h52c6 0 10 14 10 24 0 8-8 10-14 2l-6-8H24l-6 8c-6 8-14 6-14-2 0-10 4-24 10-24z\" fill=\"#1D4E89\"/><path d=\"M22 38v10M17 43h10\" stroke=\"#FFFFFF\"/><circle cx=\"54\" cy=\"40\" r=\"3\" fill=\"#FFC93C\"/><circle cx=\"61\" cy=\"46\" r=\"3\" fill=\"#E0453A\"/><circle cx=\"66\" cy=\"22\" r=\"4\" fill=\"#E0453A\" stroke=\"#E0453A\"/></g></svg></div><p>Mats untersuchte den Fernseher und die Spielkonsole. Dabei entdeckte er, dass beide Geräte noch im Stand-by-Modus waren.</p></div>"}, {"ch": 2, "start": false, "keep": false, "html": "<div class=\"unit\"><p>„Aha!“, rief er. „Auch wenn Geräte scheinbar ausgeschaltet sind, können sie noch Strom verbrauchen. Das kleine Lämpchen verrät dich, Wattbert!“</p></div>"}, {"ch": 2, "start": false, "keep": false, "html": "<div class=\"unit\"><p>Wattbert hielt sich erschrocken den Bauch. „Nicht doch! Mein gemütliches Stand-by-Versteck!“</p></div>"}, {"ch": 2, "start": false, "keep": false, "html": "<div class=\"unit\"><div class=\"ico\"><svg viewBox=\"0 0 80 80\" role=\"img\" aria-label=\"Ladegerät in der Steckdose\"><g stroke=\"#1A1A1A\" stroke-width=\"3\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><rect x=\"10\" y=\"14\" width=\"34\" height=\"46\" rx=\"8\" fill=\"#FFFFFF\"/><circle cx=\"21\" cy=\"37\" r=\"3\" fill=\"#1A1A1A\"/><circle cx=\"33\" cy=\"37\" r=\"3\" fill=\"#1A1A1A\"/><rect x=\"40\" y=\"26\" width=\"18\" height=\"22\" rx=\"4\" fill=\"#E6E6E6\"/><path d=\"M58 37h6c6 0 6 12 0 14-6 2-6 14 4 14\" fill=\"none\"/><rect x=\"64\" y=\"62\" width=\"10\" height=\"7\" rx=\"1.5\" fill=\"#B8B8B8\"/></g></svg></div><p>Fiete entdeckte währenddessen ein Ladegerät in der Steckdose. Das Handy war längst nicht mehr angeschlossen.</p></div>"}, {"ch": 2, "start": false, "keep": false, "html": "<div class=\"unit\"><p>„Das brauche ich doch gar nicht mehr!“, stellte er fest und zog den Stecker heraus.</p></div>"}, {"ch": 2, "start": false, "keep": false, "html": "<div class=\"unit\"><p>„Nein! Mein Ladekabel-Buffet!“, jammerte Wattbert.</p></div>"}, {"ch": 2, "start": false, "keep": false, "html": "<div class=\"unit\"><div class=\"ico\"><svg viewBox=\"0 0 80 80\" role=\"img\" aria-label=\"Wasserkocher\"><g stroke=\"#1A1A1A\" stroke-width=\"3\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M30 8c-4 5 4 7 0 12M42 6c-4 5 4 7 0 12\" fill=\"none\" stroke=\"#8A8A8A\"/><path d=\"M20 26h36l4 40H16z\" fill=\"#FFFFFF\"/><path d=\"M20 26l-10-6v10l6 8\" fill=\"#FFFFFF\"/><path d=\"M58 32c10 0 12 22 2 26\" fill=\"none\" stroke-width=\"5\"/><rect x=\"12\" y=\"66\" width=\"52\" height=\"7\" rx=\"3\" fill=\"#1D4E89\"/><path d=\"M22 44h32\" stroke=\"#59A5E8\" stroke-width=\"2.5\"/></g></svg></div><p>Jonna hatte inzwischen die Küche untersucht. Dort stand der Wasserkocher. „Wenn wir nur eine Tasse Tee machen möchten, müssen wir nicht gleich einen ganzen Wasserkocher voll erhitzen!“, erklärte sie.</p></div>"}, {"ch": 2, "start": false, "keep": false, "html": "<div class=\"unit\"><p>Mit jedem entdeckten Stromfresser wurde Wattbert ein kleines Stück kleiner.</p></div>"}, {"ch": 2, "start": false, "keep": false, "html": "<div class=\"unit\"><p>„Hört sofort auf!“, kreischte er. „Ihr macht mich noch winzig!“</p></div>"}, {"ch": 3, "start": true, "keep": false, "html": "<div class=\"unit\"><div class=\"kap\">Kapitel 3</div><h2>Der große Stromsparplan</h2><div class=\"ico\"><svg viewBox=\"0 0 80 80\" role=\"img\" aria-label=\"Plakat mit Stromspar-Regeln\"><g stroke=\"#1A1A1A\" stroke-width=\"3\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><rect x=\"12\" y=\"10\" width=\"56\" height=\"62\" rx=\"3\" fill=\"#FFFFFF\"/><circle cx=\"40\" cy=\"10\" r=\"4\" fill=\"#E0453A\"/><rect x=\"20\" y=\"22\" width=\"9\" height=\"9\" rx=\"2\" fill=\"#FFC93C\"/><path d=\"M22 26l2 3 4-5\" stroke-width=\"2\"/><path d=\"M34 27h26\"/><rect x=\"20\" y=\"38\" width=\"9\" height=\"9\" rx=\"2\" fill=\"#FFC93C\"/><path d=\"M22 42l2 3 4-5\" stroke-width=\"2\"/><path d=\"M34 43h22\"/><rect x=\"20\" y=\"54\" width=\"9\" height=\"9\" rx=\"2\" fill=\"#FFC93C\"/><path d=\"M22 58l2 3 4-5\" stroke-width=\"2\"/><path d=\"M34 59h26\"/></g></svg></div><p>Doch die Stromspardetektive waren noch lange nicht fertig.</p></div>"}, {"ch": 3, "start": false, "keep": false, "html": "<div class=\"unit\"><p>„Wir brauchen einen richtigen Stromsparplan!“, verkündete Jonna.</p></div>"}, {"ch": 3, "start": false, "keep": false, "html": "<div class=\"unit\"><p>Gemeinsam schrieben sie wichtige Regeln auf ein großes Plakat:</p><ul><li>Licht ausschalten, wenn niemand im Raum ist.</li><li>Fernseher und Computer richtig ausschalten.</li><li>Ladegeräte aus der Steckdose ziehen, wenn sie nicht gebraucht werden.</li><li>Waschmaschine und Geschirrspüler möglichst nur voll beladen einschalten.</li><li>Beim Kochen nur so viel Wasser erhitzen, wie wirklich benötigt wird.</li></ul></div>"}, {"ch": 3, "start": false, "keep": false, "html": "<div class=\"unit\"><div class=\"ico\"><svg viewBox=\"0 0 80 80\" role=\"img\" aria-label=\"Flackernde Glühbirne\"><g stroke=\"#1A1A1A\" stroke-width=\"3\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M40 12a17 17 0 0 0-10 30c3 3 4 5 4 8h12c0-3 1-5 4-8a17 17 0 0 0-10-30z\" fill=\"#FFF3C4\"/><rect x=\"33\" y=\"50\" width=\"14\" height=\"11\" rx=\"2\" fill=\"#B8B8B8\"/><path d=\"M36 61h8v5h-8z\" fill=\"#5F5F5F\"/><path d=\"M35 34l5 6 5-6\" fill=\"none\" stroke=\"#C9A227\"/><path d=\"M14 22l4 2M66 22l-4 2M12 40h4M64 40h4\" stroke=\"#C9A227\" stroke-dasharray=\"2 3\"/></g></svg></div><p>„Und wir achten darauf, dass Geräte nicht unnötig laufen!“, ergänzte Mats.</p></div>"}, {"ch": 3, "start": false, "keep": false, "html": "<div class=\"unit\"><p>Anschließend hängten sie das Plakat gut sichtbar in der Küche auf.</p></div>"}, {"ch": 3, "start": false, "keep": false, "html": "<div class=\"unit\"><p>Wattbert bekam es mit der Angst zu tun. Sein dicker Bauch schrumpfte, sein Kabelumhang rutschte herunter und seine Glühbirnen flackerten nur noch ganz schwach.</p></div>"}, {"ch": 3, "start": false, "keep": false, "html": "<div class=\"unit\"><div class=\"ico\"><svg viewBox=\"0 0 80 80\" role=\"img\" aria-label=\"Detektiv-Abzeichen\"><g stroke=\"#1A1A1A\" stroke-width=\"3\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><circle cx=\"40\" cy=\"40\" r=\"30\" fill=\"#1D4E89\"/><path d=\"M40 18l6 13 14 1-11 9 4 14-13-8-13 8 4-14-11-9 14-1z\" fill=\"#FFC93C\"/></g></svg></div><p>„Das darf doch nicht wahr sein!“, jammerte er. „Ihr macht mir mein ganzes Geschäft kaputt!“</p></div>"}, {"ch": 3, "start": false, "keep": false, "html": "<div class=\"unit\"><p>„Tja, Wattbert“, sagte Fiete grinsend. „Wer Strom verschwendet, muss damit rechnen, dass ihm die Stromspardetektive auf die Schliche kommen!“</p></div>"}, {"ch": 3, "start": false, "keep": true, "html": "<div class=\"unit\"><h3>Ein unerwartetes Ende</h3><div class=\"ico\"><svg viewBox=\"0 0 80 80\" role=\"img\" aria-label=\"Steckdose\"><g stroke=\"#1A1A1A\" stroke-width=\"3\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><rect x=\"12\" y=\"16\" width=\"48\" height=\"48\" rx=\"10\" fill=\"#FFFFFF\"/><circle cx=\"36\" cy=\"40\" r=\"15\" fill=\"#F1EFE8\"/><circle cx=\"30\" cy=\"40\" r=\"3\" fill=\"#1A1A1A\"/><circle cx=\"42\" cy=\"40\" r=\"3\" fill=\"#1A1A1A\"/><path d=\"M64 20c4-4 10-2 10 2M66 30c5 0 8 3 6 6M62 12c2-5 8-6 10-3\" fill=\"none\" stroke=\"#8A8A8A\" stroke-width=\"2.5\"/></g></svg></div><p>Plötzlich wurde es ganz still. Wattbert war inzwischen so klein wie eine Kartoffel. Er versuchte noch einmal, sich aufzublasen.</p></div>"}, {"ch": 3, "start": false, "keep": false, "html": "<div class=\"unit\"><p>„Ich werde wiederkommen! Irgendwann vergisst bestimmt jemand, das Licht auszuschalten!“, piepste er.</p></div>"}, {"ch": 3, "start": false, "keep": false, "html": "<div class=\"unit\"><p>„Dann sind wir zur Stelle!“, riefen die drei wie aus einem Mund.</p></div>"}, {"ch": 3, "start": false, "keep": false, "html": "<div class=\"unit\"><p>Mit einem letzten „Pfffft!“ verschwand Wattbert in einer dunklen Steckdose.</p></div>"}, {"ch": 3, "start": false, "keep": false, "html": "<div class=\"unit\"><div class=\"ico\"><svg viewBox=\"0 0 80 80\" role=\"img\" aria-label=\"Leuchtende Glühbirne\"><circle cx=\"40\" cy=\"30\" r=\"27\" fill=\"#FFE79A\"/><g stroke=\"#1A1A1A\" stroke-width=\"3\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M40 10a17 17 0 0 0-10 30c3 3 4 5 4 8h12c0-3 1-5 4-8a17 17 0 0 0-10-30z\" fill=\"#FFC93C\"/><rect x=\"33\" y=\"48\" width=\"14\" height=\"11\" rx=\"2\" fill=\"#B8B8B8\"/><path d=\"M36 59h8v5h-8z\" fill=\"#5F5F5F\"/><path d=\"M35 32l5 6 5-6\" fill=\"none\" stroke=\"#A63A0B\"/><path d=\"M10 14l6 4M70 14l-6 4M6 32h7M67 32h7\"/></g></svg></div><p>Kurz darauf funktionierten die Lampen und Geräte im Haus wieder. Die Familie war erleichtert. Herr Müller klatschte begeistert in die Hände.</p></div>"}, {"ch": 3, "start": false, "keep": false, "html": "<div class=\"unit\"><p>„Ihr habt es geschafft! Ihr seid wirklich tolle Detektive!“</p></div>"}, {"ch": 3, "start": false, "keep": false, "html": "<div class=\"unit\"><p>Jonna, Mats und Fiete grinsten stolz. Sie wussten jetzt, dass jeder etwas tun konnte, um Strom zu sparen. Und dass schon kleine Veränderungen eine große Wirkung haben konnten.</p></div>"}, {"ch": 3, "start": false, "keep": false, "html": "<div class=\"unit\"><div class=\"ico\"><svg viewBox=\"0 0 80 80\" role=\"img\" aria-label=\"Haus mit Fragezeichen\"><g stroke=\"#1A1A1A\" stroke-width=\"3\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><rect x=\"12\" y=\"40\" width=\"40\" height=\"32\" fill=\"#FFFFFF\"/><path d=\"M6 42L32 18L58 42Z\" fill=\"#1D4E89\"/><rect x=\"27\" y=\"54\" width=\"10\" height=\"18\" fill=\"#FFC93C\"/><path d=\"M60 14a7 7 0 1 1 9 6c-2 1-2 2-2 4\" fill=\"none\" stroke=\"#E0453A\" stroke-width=\"4\"/><circle cx=\"67\" cy=\"32\" r=\"1\" fill=\"#E0453A\" stroke=\"#E0453A\" stroke-width=\"4\"/></g></svg></div><p>Von diesem Tag an achteten alle in Sonnenhausen besser auf ihren Stromverbrauch.</p></div>"}, {"ch": 3, "start": false, "keep": false, "html": "<div class=\"unit\"><p>Doch die drei Stromspardetektive wussten: Wattbert war bestimmt noch irgendwo da draußen. Vielleicht versteckte er sich schon im nächsten Haus …</p></div>"}, {"ch": 3, "start": false, "keep": false, "html": "<div class=\"unit\"><p>Und so endete ein spannender Fall – aber das nächste Abenteuer ließ bestimmt nicht lange auf sich warten!</p></div>"}];
+const COVER = "<div class=\"cover\"><svg class=\"cover-art\" viewBox=\"0 0 160 160\" role=\"img\" aria-label=\"Lupe mit Blitz\"><g stroke=\"#1A1A1A\" stroke-width=\"3\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><circle cx=\"80\" cy=\"80\" r=\"74\" fill=\"#FFE79A\" stroke=\"none\"/><path d=\"M98 98l36 36\" stroke=\"#7A4E2D\" stroke-width=\"15\"/><circle cx=\"68\" cy=\"68\" r=\"38\" fill=\"#DDEBFA\" stroke-width=\"5\"/><path d=\"M74 40L56 72h14l-6 26 22-34H72z\" fill=\"#FFC93C\" stroke-width=\"3\"/></g></svg><p class=\"cover-kicker\">Eine Geschichte in 3 Kapiteln</p><h1>Die Stromspar&shy;detektive</h1><p class=\"cover-names\">mit Jonna, Mats und Fiete</p><p class=\"cover-hint\">Tippe auf <b>Weiter</b> oder wische nach links, um umzublättern.</p></div>";
+const END = "<div class=\"ende\"><div class=\"ico big\"><svg viewBox=\"0 0 80 80\" role=\"img\" aria-label=\"Stern\"><g stroke=\"#1A1A1A\" stroke-width=\"3\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M40 6l10 21 23 3-17 16 4 23-20-11-20 11 4-23L7 30l23-3z\" fill=\"#FFC93C\"/><circle cx=\"33\" cy=\"36\" r=\"2\" fill=\"#1A1A1A\"/><circle cx=\"47\" cy=\"36\" r=\"2\" fill=\"#1A1A1A\"/><path d=\"M33 45c4 4 10 4 14 0\" fill=\"none\"/></g></svg></div><div class=\"merke\"><b>Merke:</b> Strom sparen ist kinderleicht – wenn jeder mitmacht!</div><p class=\"fin\">Ende</p><button type=\"button\" class=\"btn again\" data-go=\"0\">Noch einmal von vorn lesen</button></div>";
+let PAGES = [];
+const CHAPTERS = ["Eine geheimnisvolle Spur", "Wattberts gemeine Tricks", "Der große Stromsparplan"];
+const under = document.getElementById('under'), flip = document.getElementById('flip');
+const prevB = document.getElementById('prev'), nextB = document.getElementById('next'), count = document.getElementById('count');
+const chips = document.querySelector('.chips');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let cur = 0, busy = false;
+
+function render(i) {
+  return '<div class="inner">' + PAGES[i].html + '</div>' + (i > 0 ? '<div class="folio">' + i + '</div>' : '') + '<div class="shade"></div>';
+}
+function firstOf(ch) { return PAGES.findIndex(p => p.ch === ch); }
+CHAPTERS.forEach((t, k) => {
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = 'chip'; b.textContent = 'Kapitel ' + (k + 1); b.title = t;
+  b.setAttribute('aria-label', 'Kapitel ' + (k + 1) + ': ' + t);
+  b.addEventListener('click', () => go(firstOf(k + 1)));
+  chips.appendChild(b);
+});
+function ui() {
+  prevB.disabled = cur === 0; nextB.disabled = cur === PAGES.length - 1;
+  count.textContent = cur === 0 ? 'Titelseite' : 'Seite ' + cur + ' von ' + (PAGES.length - 1);
+  [...chips.children].forEach((b, k) => b.setAttribute('aria-current', PAGES[cur].ch === k + 1 ? 'true' : 'false'));
+  under.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => go(+b.dataset.go)));
+}
+function show(i) { cur = i; under.innerHTML = render(i); under.querySelector('.inner').scrollTop = 0; ui(); }
+
+function go(to) {
+  if (busy || to === cur || to < 0 || to >= PAGES.length) return;
+  if (reduce) { show(to); return; }
+  busy = true;
+  const fwd = to > cur;
+  flip.innerHTML = render(fwd ? cur : to);
+  flip.style.display = 'block';
+  if (fwd) show(to);
+  const shade = flip.querySelector('.shade');
+  const frames = fwd ? [{ transform: 'rotateY(0deg)' }, { transform: 'rotateY(-180deg)' }]
+                     : [{ transform: 'rotateY(-180deg)' }, { transform: 'rotateY(0deg)' }];
+  const opts = { duration: 650, easing: 'cubic-bezier(.45,.05,.35,1)', fill: 'both' };
+  shade.animate(fwd ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 1 }, { opacity: 0 }], opts);
+  flip.animate(frames, opts).finished.then(() => {
+    if (!fwd) show(to);
+    flip.style.display = 'none'; flip.innerHTML = ''; flip.getAnimations().forEach(a => a.cancel());
+    busy = false;
+  });
+}
+prevB.addEventListener('click', () => go(cur - 1));
+nextB.addEventListener('click', () => go(cur + 1));
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight') go(cur + 1);
+  if (e.key === 'ArrowLeft') go(cur - 1);
+});
+// Wischen
+let sx = null, sy = null;
+const book = document.getElementById('book');
+book.addEventListener('pointerdown', e => { sx = e.clientX; sy = e.clientY; });
+book.addEventListener('pointerup', e => {
+  if (sx === null) return;
+  const dx = e.clientX - sx, dy = e.clientY - sy; sx = null;
+  if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) go(cur + (dx < 0 ? 1 : -1));
+});
+const measure = document.getElementById('measure');
+function paginate() {
+  const keep = PAGES.length ? PAGES[cur].first : -1;
+  PAGES = [{ ch: 0, first: -1, html: COVER }];
+  let buf = [], first = 0;
+  const flush = () => { if (buf.length) PAGES.push({ ch: UNITS[first].ch, first, html: buf.join('') }); buf = []; };
+  UNITS.forEach((u, k) => {
+    if (u.start || u.keep) flush();
+    if (!buf.length) first = k;
+    measure.innerHTML = buf.join('') + u.html;
+    if (buf.length && measure.scrollHeight > measure.clientHeight + 1) { flush(); first = k; }
+    buf.push(u.html);
+  });
+  flush();
+  PAGES.push({ ch: UNITS[UNITS.length - 1].ch, first: UNITS.length, html: END });
+  measure.innerHTML = '';
+  let to = 0;
+  if (keep >= 0) PAGES.forEach((p, i) => { if (p.first >= 0 && p.first <= keep) to = i; });
+  show(to);
+}
+let rt;
+addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if (!busy) paginate(); }, 200); });
+paginate();
+if (document.fonts) document.fonts.ready.then(() => { if (!busy) paginate(); });
+</script>
+</body>
+</html>
