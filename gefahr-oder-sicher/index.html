@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gefahr oder sicher? – Strom-Quiz</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Fredoka:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --blue: #1D4E89; --blue-dark: #123459; --yellow: #FFC93C; --tint: #FFF6D6;
+    --ink: #1A1A1A; --ok: #1B7A3E; --ok-bg: #E3F4E8; --warn: #A63A0B; --warn-bg: #FDE9DF;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    font-family: Andika, "Comic Sans MS", system-ui, sans-serif; color: var(--ink);
+    background: var(--tint); min-height: 100vh; font-size: 20px; line-height: 1.5;
+  }
+  header {
+    background: var(--blue); color: #fff; border-bottom: 8px solid var(--yellow);
+    padding: 12px 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  }
+  header h1 { margin: 0; font-family: Fredoka, sans-serif; font-weight: 600; font-size: 24px; }
+  .points {
+    background: var(--yellow); color: var(--ink); border-radius: 999px; padding: 4px 14px;
+    font-weight: 700; display: flex; align-items: center; gap: 6px; white-space: nowrap;
+  }
+  main { max-width: 720px; margin: 0 auto; padding: 24px 16px 48px; }
+  .card {
+    background: #fff; border-radius: 20px; padding: 24px; box-shadow: 0 2px 0 rgba(0,0,0,.08);
+    border: 3px solid #E8DDB5;
+  }
+  h2 { font-family: Fredoka, sans-serif; font-weight: 600; color: var(--blue); margin: 0 0 12px; font-size: 30px; line-height: 1.2; }
+  p { margin: 0 0 12px; }
+  .center { text-align: center; }
+  .stack { display: flex; flex-direction: column; gap: 16px; }
+  .row { display: flex; gap: 12px; flex-wrap: wrap; }
+  button {
+    font: inherit; font-weight: 700; border: none; border-radius: 16px; cursor: pointer;
+    min-height: 56px; padding: 10px 22px; display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  }
+  button:focus-visible { outline: 4px solid var(--yellow); outline-offset: 3px; }
+  .btn-main { background: var(--blue); color: #fff; }
+  .btn-main:hover { background: var(--blue-dark); }
+  .btn-light { background: #fff; color: var(--blue); border: 3px solid var(--blue); }
+  .btn-light:hover { background: #EEF3FA; }
+  .path {
+    flex: 1 1 240px; flex-direction: column; min-height: 180px; font-size: 26px; font-family: Fredoka, sans-serif; font-weight: 600;
+  }
+  .path small { font-family: Andika, sans-serif; font-weight: 400; font-size: 18px; }
+  .path-ueben { background: var(--yellow); color: var(--ink); }
+  .path-ueben:hover { background: #F5B800; }
+  .path-quiz { background: var(--blue); color: #fff; }
+  .path-quiz:hover { background: var(--blue-dark); }
+  .answer { flex: 1 1 200px; min-height: 84px; font-size: 24px; }
+  .a-gefahr { background: var(--warn); color: #fff; }
+  .a-gefahr:hover { background: #8A2F08; }
+  .a-sicher { background: var(--ok); color: #fff; }
+  .a-sicher:hover { background: #145E2F; }
+  .answer:disabled { opacity: .45; cursor: default; }
+  .answer.picked { opacity: 1; outline: 5px solid var(--ink); outline-offset: 3px; }
+  .icon-wrap { display: flex; justify-content: center; margin-bottom: 8px; }
+  .merke { background: var(--tint); border: 3px solid var(--yellow); border-radius: 14px; padding: 12px 16px; font-weight: 700; }
+  .progress { height: 14px; background: #E8DDB5; border-radius: 999px; overflow: hidden; }
+  .progress > div { height: 100%; background: var(--yellow); transition: width .3s; }
+  .meta { display: flex; justify-content: space-between; font-size: 17px; color: #444; margin-bottom: 8px; }
+  .feedback { border-radius: 14px; padding: 14px 16px; }
+  .fb-ok { background: var(--ok-bg); border: 3px solid var(--ok); }
+  .fb-no { background: var(--warn-bg); border: 3px solid var(--warn); }
+  .fb-title { font-family: Fredoka, sans-serif; font-size: 24px; font-weight: 600; margin-bottom: 4px; }
+  .situation { font-size: 26px; line-height: 1.4; font-weight: 700; text-align: center; margin: 8px 0 20px; }
+  .speak { background: transparent; color: var(--blue); border: 2px solid var(--blue); min-height: 44px; padding: 6px 14px; font-size: 17px; }
+  .stars { display: flex; justify-content: center; gap: 6px; margin: 8px 0 16px; }
+  .result-big { font-family: Fredoka, sans-serif; font-size: 56px; font-weight: 600; color: var(--blue); line-height: 1; }
+  .list { margin: 0; padding-left: 22px; }
+  .list li { margin-bottom: 8px; }
+  h2:focus { outline: none; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Gefahr oder sicher?</h1>
+  <div class="points" aria-live="polite">
+    <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="#1A1A1A"><path d="M12 2.5l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.3l-5.8 3.1 1.1-6.5L2.6 9.3l6.5-.9z"/></svg>
+    <span id="pointsText">0 Punkte</span>
+  </div>
+</header>
+
+<main id="app" aria-live="polite"></main>
+
+<script>
+(function () {
+  "use strict";
+
+  // ---------- Inhalte ----------
+  var ICONS = {
+    steckdose: '<svg aria-hidden="true" width="120" height="120" viewBox="0 0 120 120"><rect x="15" y="15" width="90" height="90" rx="18" fill="#fff" stroke="#1A1A1A" stroke-width="5"/><circle cx="60" cy="60" r="30" fill="#EEE" stroke="#1A1A1A" stroke-width="4"/><circle cx="48" cy="60" r="6" fill="#1A1A1A"/><circle cx="72" cy="60" r="6" fill="#1A1A1A"/><path d="M92 6 L80 30 H94 L82 54" fill="none" stroke="#A63A0B" stroke-width="6" stroke-linejoin="round"/></svg>',
+    wasser: '<svg aria-hidden="true" width="120" height="120" viewBox="0 0 120 120"><path d="M45 12 C30 40 18 55 18 72 a27 27 0 0 0 54 0 C72 55 60 40 45 12z" fill="#9CC3EB" stroke="#1D4E89" stroke-width="5"/><path d="M96 30 L82 60 H98 L84 92" fill="none" stroke="#A63A0B" stroke-width="7" stroke-linejoin="round"/></svg>',
+    kabel: '<svg aria-hidden="true" width="120" height="120" viewBox="0 0 120 120"><rect x="64" y="30" width="38" height="42" rx="8" fill="#fff" stroke="#1A1A1A" stroke-width="5"/><path d="M74 30 V14 M92 30 V14" stroke="#1A1A1A" stroke-width="6" stroke-linecap="round"/><path d="M83 72 C83 100 40 100 30 80" fill="none" stroke="#1A1A1A" stroke-width="7"/><path d="M30 80 L18 70 M30 80 L16 86 M30 80 L22 94" stroke="#A63A0B" stroke-width="4" stroke-linecap="round"/></svg>',
+    mast: '<svg aria-hidden="true" width="120" height="120" viewBox="0 0 120 120"><path d="M60 8 L34 112 M60 8 L86 112 M44 70 H76 M40 90 H80 M24 32 H96 M30 50 H90" fill="none" stroke="#1A1A1A" stroke-width="5" stroke-linecap="round"/><path d="M24 32 V40 M96 32 V40 M30 50 V58 M90 50 V58" stroke="#1D4E89" stroke-width="5"/></svg>',
+    toaster: '<svg aria-hidden="true" width="120" height="120" viewBox="0 0 120 120"><rect x="16" y="44" width="80" height="56" rx="14" fill="#D0D0D0" stroke="#1A1A1A" stroke-width="5"/><rect x="34" y="32" width="18" height="16" fill="#E9C27A" stroke="#1A1A1A" stroke-width="4"/><rect x="60" y="32" width="18" height="16" fill="#E9C27A" stroke="#1A1A1A" stroke-width="4"/><path d="M96 80 C110 80 112 96 104 106" fill="none" stroke="#1A1A1A" stroke-width="5"/><path d="M8 20 L30 52" stroke="#A63A0B" stroke-width="6" stroke-linecap="round"/><path d="M4 22 L16 14 M10 30 L22 22" stroke="#A63A0B" stroke-width="4" stroke-linecap="round"/></svg>',
+    batterie: '<svg aria-hidden="true" width="120" height="120" viewBox="0 0 120 120"><rect x="14" y="40" width="92" height="62" rx="6" fill="#FFC93C" stroke="#1A1A1A" stroke-width="5"/><rect x="14" y="40" width="92" height="18" rx="6" fill="#1D4E89" stroke="#1A1A1A" stroke-width="5"/><rect x="32" y="26" width="12" height="16" fill="#B8B8B8" stroke="#1A1A1A" stroke-width="3"/><rect x="76" y="14" width="12" height="28" fill="#B8B8B8" stroke="#1A1A1A" stroke-width="3"/><text x="60" y="88" text-anchor="middle" font-family="Andika, sans-serif" font-size="20" font-weight="700" fill="#1A1A1A">4,5 V</text></svg>'
+  };
+
+  var LESSONS = [
+    { icon: "steckdose", title: "Die Steckdose",
+      text: "Aus der Steckdose kommt Strom mit 230 Volt. Dieser Strom kann durch deinen Körper fließen. Das ist lebensgefährlich!",
+      merke: "Ich stecke nie etwas in eine Steckdose." },
+    { icon: "wasser", title: "Wasser und Strom",
+      text: "Wasser leitet Strom. Darum sind Elektrogeräte in der Nähe von Wasser sehr gefährlich, zum Beispiel ein Föhn an der Badewanne.",
+      merke: "Ich benutze Elektrogeräte nie in der Nähe von Wasser und fasse Schalter nur mit trockenen Händen an." },
+    { icon: "kabel", title: "Kabel und Stecker",
+      text: "Ist ein Kabel kaputt, kann der Strom heraus. Wenn man am Kabel zieht, kann es kaputtgehen.",
+      merke: "Ich fasse kaputte Kabel nie an und sage es sofort einem Erwachsenen. Stecker ziehe ich am Stecker heraus, nicht am Kabel." },
+    { icon: "mast", title: "Stromleitungen und Strommasten",
+      text: "In großen Stromleitungen ist der Strom besonders stark. Man nennt das Hochspannung. Der Strom kann sogar überspringen, wenn man nur in die Nähe kommt.",
+      merke: "Ich klettere nie auf Strommasten und gehe nie in ein Umspannwerk. Drachen lasse ich weit weg von Stromleitungen steigen." },
+    { icon: "toaster", title: "Elektrogeräte",
+      text: "In einem Toaster sind Drähte, durch die Strom fließt. Eine Gabel aus Metall leitet den Strom.",
+      merke: "Ich greife nie mit Metall in ein Gerät. Zuerst muss ein Erwachsener den Stecker ziehen." },
+    { icon: "batterie", title: "Die Batterie",
+      text: "Eine Flachbatterie hat nur 4,5 Volt. Damit dürfen wir forschen. Aber in einer Batterie sind Stoffe, die der Haut schaden.",
+      merke: "Ich forsche nur mit Batterien. Ich öffne nie eine Batterie." }
+  ];
+
+  // answer: true = Gefahr, false = sicher
+  var QUESTIONS = [
+    { t: "Lisa föhnt sich in der Badewanne die Haare.", gefahr: true,
+      why: "Wasser leitet Strom. Fällt der Föhn ins Wasser, ist das lebensgefährlich." },
+    { t: "Tom lässt seinen Drachen neben einer Stromleitung steigen.", gefahr: true,
+      why: "Verfängt sich der Drache in der Leitung, kann der Strom bis zu Tom kommen." },
+    { t: "Mia bringt mit einer 4,5-Volt-Batterie ein Lämpchen zum Leuchten.", gefahr: false,
+      why: "Eine Flachbatterie hat nur 4,5 Volt. Damit darf man forschen." },
+    { t: "Ben holt mit einer Gabel Brot aus dem Toaster. Der Stecker steckt noch.", gefahr: true,
+      why: "Die Gabel aus Metall leitet den Strom. Erst muss ein Erwachsener den Stecker ziehen." },
+    { t: "Oma zieht den Stecker am Stecker aus der Steckdose und nicht am Kabel.", gefahr: false,
+      why: "Richtig so! Zieht man am Kabel, kann es kaputtgehen." },
+    { t: "Jana sieht ein kaputtes Kabel. Sie sagt es sofort einem Erwachsenen.", gefahr: false,
+      why: "Genau richtig! Kaputte Kabel fasst man nicht an." },
+    { t: "Paul klettert auf einen Strommast.", gefahr: true,
+      why: "In Stromleitungen ist Hochspannung. Der Strom kann schon überspringen, wenn man in die Nähe kommt." },
+    { t: "Emil steckt eine Büroklammer in die Steckdose.", gefahr: true,
+      why: "Die Büroklammer ist aus Metall und leitet den Strom aus der Steckdose. Das ist lebensgefährlich!" },
+    { t: "Lena schaltet das Licht mit trockenen Händen an.", gefahr: false,
+      why: "Ein Lichtschalter ist dafür gemacht. Mit trockenen Händen ist das sicher." },
+    { t: "Can klettert über den Zaun eines Umspannwerks, um seinen Ball zu holen.", gefahr: true,
+      why: "Im Umspannwerk ist Hochspannung. Hol einen Erwachsenen. Er kann den Stromanbieter anrufen." },
+    { t: "Papa steckt eine Kindersicherung in die Steckdose.", gefahr: false,
+      why: "Eine Kindersicherung schützt kleine Kinder vor der Steckdose." },
+    { t: "Ali öffnet eine Batterie, weil er hineinschauen will.", gefahr: true,
+      why: "In der Batterie sind Stoffe, die der Haut schaden. Batterien öffnet man nie." }
+  ];
+
+  // ---------- Zustand ----------
+  var app = document.getElementById("app");
+  var pointsText = document.getElementById("pointsText");
+  var state = { points: 0, order: [], idx: 0, correct: 0, lesson: 0 };
+
+  function setPoints(n) {
+    state.points = n;
+    pointsText.textContent = n + (n === 1 ? " Punkt" : " Punkte");
+  }
+
+  function esc(s) {
+    return String(s).replace(/[&<>"]/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c];
+    });
+  }
+
+  // Vorlesen (wenn das Gerät es kann)
+  var canSpeak = "speechSynthesis" in window;
+  function speak(text) {
+    if (!canSpeak) return;
+    try {
+      window.speechSynthesis.cancel();
+      var u = new SpeechSynthesisUtterance(text);
+      u.lang = "de-DE"; u.rate = 0.9;
+      window.speechSynthesis.speak(u);
+    } catch (e) { /* ignorieren */ }
+  }
+  var SPEAKER = '<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg>';
+  function speakBtn(id) {
+    return canSpeak ? '<button class="speak" id="' + id + '" type="button">' + SPEAKER + ' Vorlesen</button>' : "";
+  }
+
+  function star(filled) {
+    return '<svg aria-hidden="true" width="44" height="44" viewBox="0 0 24 24" fill="' + (filled ? "#FFC93C" : "#EEE") +
+      '" stroke="#1A1A1A" stroke-width="1.5"><path d="M12 2.5l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.3l-5.8 3.1 1.1-6.5L2.6 9.3l6.5-.9z"/></svg>';
+  }
+
+  function shuffle(a) {
+    var b = a.slice();
+    for (var i = b.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = b[i]; b[i] = b[j]; b[j] = t;
+    }
+    return b;
+  }
+
+  function focusMain() {
+    var h = app.querySelector("h2");
+    if (h) { h.setAttribute("tabindex", "-1"); h.focus(); }
+    window.scrollTo(0, 0);
+  }
+
+  // ---------- Startseite ----------
+  function showStart() {
+    if (canSpeak) window.speechSynthesis.cancel();
+    app.innerHTML =
+      '<div class="stack">' +
+      '<div class="card center"><h2>Strom – Gefahr oder sicher?</h2>' +
+      '<p>Was möchtest du machen? Wähle einen Weg.</p></div>' +
+      '<div class="row">' +
+      '<button class="path path-ueben" id="goUeben" type="button">Üben<small>Lerne die Gefahren kennen</small></button>' +
+      '<button class="path path-quiz" id="goQuiz" type="button">Quiz<small>Teste dich und sammle Punkte</small></button>' +
+      '</div></div>';
+    document.getElementById("goUeben").onclick = function () { state.lesson = 0; showLesson(); };
+    document.getElementById("goQuiz").onclick = startQuiz;
+    focusMain();
+  }
+
+  // ---------- Üben ----------
+  function showLesson() {
+    var L = LESSONS[state.lesson];
+    var n = state.lesson + 1, total = LESSONS.length;
+    var last = n === total;
+    app.innerHTML =
+      '<div class="meta"><span>Üben</span><span>Karte ' + n + ' von ' + total + '</span></div>' +
+      '<div class="progress" aria-hidden="true"><div style="width:' + (n / total * 100) + '%"></div></div>' +
+      '<div class="card stack" style="margin-top:16px">' +
+      '<div class="icon-wrap">' + ICONS[L.icon] + '</div>' +
+      '<h2 class="center">' + esc(L.title) + '</h2>' +
+      '<p>' + esc(L.text) + '</p>' +
+      '<div class="merke">Merke: ' + esc(L.merke) + '</div>' +
+      '<div class="center">' + speakBtn("speakLesson") + '</div>' +
+      '<div class="row" style="justify-content:space-between">' +
+      '<button class="btn-light" id="back" type="button">' + (n === 1 ? "Zum Start" : "Zurück") + '</button>' +
+      '<button class="btn-main" id="next" type="button">' + (last ? "Jetzt zum Quiz" : "Weiter") + '</button>' +
+      '</div></div>';
+    var sb = document.getElementById("speakLesson");
+    if (sb) sb.onclick = function () { speak(L.title + ". " + L.text + " Merke: " + L.merke); };
+    document.getElementById("back").onclick = function () {
+      if (state.lesson === 0) showStart(); else { state.lesson--; showLesson(); }
+    };
+    document.getElementById("next").onclick = function () {
+      if (last) startQuiz(); else { state.lesson++; showLesson(); }
+    };
+    focusMain();
+  }
+
+  // ---------- Quiz ----------
+  function startQuiz() {
+    state.order = shuffle(QUESTIONS);
+    state.idx = 0; state.correct = 0;
+    setPoints(0);
+    showQuestion();
+  }
+
+  function showQuestion() {
+    var q = state.order[state.idx];
+    var n = state.idx + 1, total = state.order.length;
+    app.innerHTML =
+      '<div class="meta"><span>Quiz</span><span>Frage ' + n + ' von ' + total + '</span></div>' +
+      '<div class="progress" aria-hidden="true"><div style="width:' + ((n - 1) / total * 100) + '%"></div></div>' +
+      '<div class="card stack" style="margin-top:16px">' +
+      '<h2 class="center">Gefahr oder sicher?</h2>' +
+      '<div class="situation">' + esc(q.t) + '</div>' +
+      '<div class="center">' + speakBtn("speakQ") + '</div>' +
+      '<div class="row">' +
+      '<button class="answer a-gefahr" id="aG" type="button">Gefahr!</button>' +
+      '<button class="answer a-sicher" id="aS" type="button">Sicher</button>' +
+      '</div>' +
+      '<div id="fb"></div></div>';
+    var sb = document.getElementById("speakQ");
+    if (sb) sb.onclick = function () { speak(q.t + " Ist das gefährlich oder sicher?"); };
+    document.getElementById("aG").onclick = function () { answer(true, this); };
+    document.getElementById("aS").onclick = function () { answer(false, this); };
+    focusMain();
+  }
+
+  function answer(saidGefahr, btn) {
+    var q = state.order[state.idx];
+    var right = saidGefahr === q.gefahr;
+    if (right) { state.correct++; setPoints(state.points + 1); }
+    document.getElementById("aG").disabled = true;
+    document.getElementById("aS").disabled = true;
+    btn.classList.add("picked");
+    var last = state.idx + 1 === state.order.length;
+    var fb = document.getElementById("fb");
+    fb.innerHTML =
+      '<div class="feedback ' + (right ? "fb-ok" : "fb-no") + '" role="status">' +
+      '<div class="fb-title">' + (right ? "Richtig! +1 Punkt" : "Leider falsch.") + '</div>' +
+      '<p style="margin:0">' + (q.gefahr ? "Das ist <b>gefährlich</b>. " : "Das ist <b>sicher</b>. ") + esc(q.why) + '</p>' +
+      '</div>' +
+      '<div class="row" style="justify-content:flex-end;margin-top:16px">' +
+      '<button class="btn-main" id="nextQ" type="button">' + (last ? "Zum Ergebnis" : "Nächste Frage") + '</button></div>';
+    var nb = document.getElementById("nextQ");
+    nb.onclick = function () {
+      if (canSpeak) window.speechSynthesis.cancel();
+      if (last) showResult(); else { state.idx++; showQuestion(); }
+    };
+    nb.focus();
+  }
+
+  function showResult() {
+    var total = state.order.length;
+    var pct = Math.round(state.correct / total * 100);
+    var ratio = state.correct / total;
+    var level, title, text;
+    if (ratio > 0.9) {
+      level = 3; title = "Sehr gut!";
+      text = "Du kennst dich mit den Gefahren von Strom super aus.";
+    } else if (ratio > 0.66) {
+      level = 2; title = "Gut!";
+      text = "Du weißt schon viel. Schau dir die Fragen noch einmal an, bei denen du falsch lagst.";
+    } else {
+      level = 1; title = "Lies noch einmal genauer.";
+      text = "Geh noch einmal auf „Üben“ und lies die Karten genau. Dann versuch es noch einmal!";
+    }
+    app.innerHTML =
+      '<div class="card stack center">' +
+      '<h2>' + title + '</h2>' +
+      '<div class="stars">' + star(level >= 1) + star(level >= 2) + star(level >= 3) + '</div>' +
+      '<div class="result-big">' + state.correct + ' von ' + total + '</div>' +
+      '<p>Punkten richtig (' + pct + ' %)</p>' +
+      '<p>' + text + '</p>' +
+      '<div class="row" style="justify-content:center">' +
+      '<button class="btn-light" id="toUeben" type="button">Üben</button>' +
+      '<button class="btn-main" id="again" type="button">Quiz nochmal</button>' +
+      '</div></div>';
+    document.getElementById("toUeben").onclick = function () { state.lesson = 0; showLesson(); };
+    document.getElementById("again").onclick = startQuiz;
+    focusMain();
+  }
+
+  showStart();
+})();
+</script>
+</body>
+</html>

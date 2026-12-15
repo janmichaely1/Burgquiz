@@ -4,6 +4,7 @@ Startseite: https://janmichaely1.github.io/Uebersicht/ (Übersicht für die Lehr
 
 Spiele (jeweils direkter Link für die Kinder):
 - burgquiz/ – Burgbewohner-Quiz (Sachunterricht)
+- gefahr-oder-sicher/ – Strom-Quiz: Gefahr oder sicher? (Sachunterricht)
 - bildergeschichte/ – Geschichten richtig ordnen (Deutsch)
 - runden/ – Runden am Zahlenstrahl (Mathe)
 - malbild-1000/ – Malen nach Zahlen bis 1000 (Mathe)
