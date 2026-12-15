@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stromkreis-Baukasten</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Fredoka:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #1A1A1A; --blue: #1D4E89; --yel: #FFC93C; --glow: #FFE79A; --paper: #FAFAF7;
+    --line: #D9D6CC; --mute: #5F5F5F; --ok: #1B7A3E; --ok-bg: #E6F4EA; --no: #A63A0B; --no-bg: #FCEBE3;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { font-family: Andika, "Comic Sans MS", system-ui, sans-serif; background: var(--paper); color: var(--ink); font-size: 19px; line-height: 1.45; min-height: 100vh; }
+  header { background: #fff; border-bottom: 2px solid var(--ink); padding: 10px 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .brand { font-family: Fredoka, sans-serif; font-weight: 600; font-size: 22px; display: flex; align-items: center; gap: 10px; background: none; border: none; padding: 0; }
+  main { max-width: 980px; margin: 0 auto; padding: 18px 14px 56px; }
+  h2 { font-family: Fredoka, sans-serif; font-weight: 600; font-size: 30px; line-height: 1.2; margin: 0 0 6px; }
+  h2:focus { outline: none; }
+  p { margin: 0 0 10px; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  button:focus-visible, .hit:focus-visible { outline: 4px solid var(--blue); outline-offset: 2px; }
+  .btn { border: 2px solid var(--ink); background: #fff; border-radius: 12px; min-height: 46px; padding: 6px 16px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+  .btn:hover { background: #F1EFE8; }
+  .btn.main { background: var(--ink); color: #fff; }
+  .btn.main:hover { background: #333; }
+  .btn.small { min-height: 40px; padding: 4px 12px; font-size: 16px; }
+  .btn.warn { border-color: var(--no); color: var(--no); }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .muted { color: var(--mute); }
+
+  /* Start */
+  .start { display: grid; gap: 18px; justify-items: center; text-align: center; padding-top: 10px; }
+  .modes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; width: 100%; max-width: 720px; }
+  .mode { border: 2px solid var(--ink); border-radius: 18px; background: #fff; padding: 20px; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; }
+  .mode:hover { background: #F6F4EC; }
+  .mode b { font-family: Fredoka, sans-serif; font-weight: 600; font-size: 26px; }
+  .mode span { font-size: 17px; color: var(--mute); }
+
+  /* Aufgabe */
+  .taskcard { background: #fff; border: 2px solid var(--ink); border-radius: 16px; padding: 14px 16px; margin-bottom: 12px; }
+  .taskhead { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 4px; }
+  .dots { display: flex; gap: 6px; flex-wrap: wrap; }
+  .dots button { width: 34px; height: 34px; border-radius: 50%; border: 2px solid var(--ink); background: #fff; font-weight: 700; font-size: 15px; padding: 0; }
+  .dots button.done { background: var(--yel); }
+  .dots button.cur { background: var(--ink); color: #fff; }
+  .tasktext { font-weight: 700; font-size: 20px; border-left: 6px solid var(--yel); padding-left: 12px; margin: 6px 0 10px; }
+  .hintbox { border: 2px dashed var(--ink); border-radius: 10px; padding: 8px 12px; margin-top: 8px; background: #fff; }
+  .success { margin-top: 10px; border: 2px solid var(--ok); background: var(--ok-bg); border-radius: 12px; padding: 10px 14px; display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+
+  /* Werkzeuge */
+  .howto { font-size: 16px; color: var(--mute); margin: 0 0 8px; }
+  .tools { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+  .tool { border: 2px solid var(--ink); border-radius: 12px; background: #fff; min-width: 92px; padding: 6px 8px 4px; display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 15px; font-weight: 700; }
+  .tool:hover { background: #F6F4EC; }
+  .tool[aria-pressed="true"] { background: var(--yel); box-shadow: 0 0 0 3px var(--ink) inset; }
+  .tool.erase[aria-pressed="true"] { background: var(--no-bg); }
+  .board { background: #fff; border: 2px solid var(--ink); border-radius: 18px; padding: 6px; }
+  .board svg { display: block; width: 100%; height: auto; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+  .hit { fill: transparent; cursor: pointer; }
+  .hit:hover { fill: rgba(29, 78, 137, .08); }
+  .status { margin-top: 10px; border-radius: 12px; padding: 10px 14px; border: 2px solid var(--line); background: #F3F1EA; min-height: 48px; }
+  .status.on { border-color: var(--ok); background: var(--ok-bg); }
+  .status.short { border-color: var(--no); background: var(--no-bg); }
+  .below { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .spin { animation: spin .6s linear infinite; transform-box: fill-box; transform-origin: center; }
+  .spin.rev { animation-direction: reverse; }
+  @keyframes ring { 0%, 100% { transform: rotate(-10deg); } 50% { transform: rotate(10deg); } }
+  .ring { animation: ring .18s linear infinite; transform-box: fill-box; transform-origin: 50% 10%; }
+  @keyframes blink { 50% { opacity: .35; } }
+  .hot { animation: blink .5s linear infinite; }
+  @media (max-width: 640px) {
+    body { font-size: 17px; }
+    .modes { grid-template-columns: minmax(0, 1fr); }
+    .tool { min-width: 0; flex: 1 1 28%; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<header>
+  <button class="brand" id="home" aria-label="Zur Startseite">
+    <svg aria-hidden="true" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#1A1A1A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="12" width="8" height="8" rx="1" fill="#FFC93C"/><path d="M7 12V6h10v4"/><circle cx="17" cy="14" r="4"/><path d="M15.5 13.5l3 1"/><path d="M11 18h6v-0"/></svg>
+    Stromkreis-Baukasten
+  </button>
+  <button class="btn small" id="symBtn" aria-pressed="false">Schaltzeichen</button>
+</header>
+<main id="app"></main>
+
+<script>
+(function () {
+  'use strict';
+  var INK = '#1A1A1A', YEL = '#FFC93C', GLOW = '#FFE79A', BLUE = '#1D4E89', NO = '#A63A0B';
+  var COLS = 7, ROWS = 5, SP = 100, MG = 50;
+  var VOLT = 4.5, R_IN = 0.5, R_LOAD = 10, G_WIRE = 100, I_ON = 0.08, I_FULL = 0.43, I_SHORT = 3;
+  var KEY = 'stromkreis-baukasten-v1';
+  var app = document.getElementById('app');
+
+  var TOOLS = [
+    { t: 'wire', nm: 'Kabel' }, { t: 'bat', nm: 'Batterie' }, { t: 'lamp', nm: 'Lämpchen' },
+    { t: 'sw', nm: 'Schalter' }, { t: 'motor', nm: 'Ventilator' }, { t: 'bell', nm: 'Klingel' },
+    { t: 'erase', nm: 'Löschen' }
+  ];
+  var NAME = { wire: 'Kabel', bat: 'Batterie', lamp: 'Lämpchen', sw: 'Schalter', motor: 'Ventilator', bell: 'Klingel' };
+  var LOADS = { lamp: 1, motor: 1, bell: 1 };
+
+  // ---------- Aufgaben ----------
+  function W() { return { t: 'wire' }; }
+  function loopBase() {
+    return { 'v,1,1': { t: 'bat' }, 'v,2,1': W(), 'h,1,1': W(), 'h,1,2': W(), 'h,1,3': { t: 'lamp' }, 'h,1,4': W(),
+      'v,1,5': W(), 'v,2,5': W(), 'h,3,1': W(), 'h,3,2': W(), 'h,3,3': W(), 'h,3,4': W() };
+  }
+  var TASKS = [
+    { title: 'Licht an!', text: 'Verbinde die Batterie und das Lämpchen mit Kabeln. Das Lämpchen soll leuchten.',
+      hint: 'Ein Weg führt von der Batterie zum Lämpchen, und ein zweiter Weg führt zurück zur Batterie. Es darf keine Lücke geben.',
+      start: function () { return { 'v,2,1': { t: 'bat' }, 'v,2,4': { t: 'lamp' } }; },
+      check: function (r) { return r.on.lamp >= 1; },
+      win: 'Der Stromkreis ist geschlossen, deshalb leuchtet das Lämpchen.' },
+    { title: 'Mit Schalter', text: 'Baue den Schalter in den Stromkreis ein. Schalte danach das Licht ein.',
+      hint: 'Der Schalter muss mitten im Kreis liegen. Tippe auf den Schalter, dann geht er zu oder auf.',
+      start: function () { return { 'v,2,1': { t: 'bat' }, 'v,2,5': { t: 'lamp' }, 'h,1,3': { t: 'sw', open: true } }; },
+      check: function (r, parts) {
+        if (r.on.lamp < 1) return false;
+        var copy = clone(parts), has = false;
+        for (var k in copy) if (copy[k].t === 'sw') { copy[k].open = true; has = true; }
+        return has && simulate(copy).on.lamp === 0;
+      },
+      win: 'Mit dem Schalter öffnest und schließt du den Stromkreis. So geht das Licht an und aus.' },
+    { title: 'Zwei Lämpchen', text: 'Bringe zwei Lämpchen gleichzeitig zum Leuchten.',
+      hint: 'Du kannst die Lämpchen hintereinander oder nebeneinander einbauen. Probiere beides aus und vergleiche, wie hell sie sind!',
+      start: function () { return { 'v,2,1': { t: 'bat' } }; },
+      check: function (r) { return r.on.lamp >= 2; },
+      win: 'Zwei Lämpchen hintereinander leuchten schwächer, aber nebeneinander leuchten beide hell.' },
+    { title: 'Ventilator', text: 'Baue einen Stromkreis, in dem sich der Ventilator dreht.',
+      hint: 'Der Ventilator ist auch ein Stromnutzer. Du baust ihn genauso ein wie ein Lämpchen.',
+      start: function () { return { 'v,2,1': { t: 'bat' } }; },
+      check: function (r) { return r.on.motor >= 1; },
+      win: 'Der Ventilator macht aus dem Strom Bewegung.' },
+    { title: 'Licht und Klingel', text: 'Das Lämpchen und die Klingel sollen gleichzeitig an sein.',
+      hint: 'Beide Geräte brauchen einen Weg zur Batterie und wieder zurück.',
+      start: function () { return { 'v,2,1': { t: 'bat' } }; },
+      check: function (r) { return r.on.lamp >= 1 && r.on.bell >= 1; },
+      win: 'Das Lämpchen macht Licht, und die Klingel macht Ton.' },
+    { title: 'Reparatur', text: 'Dieser Stromkreis ist kaputt. Finde die zwei Fehler und repariere ihn.',
+      hint: 'Schau dir den Schalter genau an. Fehlt außerdem irgendwo ein Kabel?',
+      start: function () { var p = loopBase(); delete p['h,3,2']; p['v,2,5'] = { t: 'sw', open: true }; return p; },
+      check: function (r) { return r.on.lamp >= 1; },
+      win: 'Der Schalter war offen, und unten fehlte ein Kabel. Jetzt ist der Kreis geschlossen.' },
+    { title: 'Kurzschluss!', text: 'Hier fließt der Strom am Lämpchen vorbei. Das ist ein Kurzschluss! Ändere den Stromkreis, damit das Lämpchen leuchtet.',
+      hint: 'Ein Kabel führt direkt zurück zur Batterie, ohne durch das Lämpchen. Lösche es.',
+      start: function () { var p = loopBase(); p['v,1,2'] = W(); p['v,2,2'] = W(); return p; },
+      check: function (r) { return r.on.lamp >= 1 && !r.short; },
+      win: 'Ohne die Abkürzung muss der Strom durch das Lämpchen. Deshalb leuchtet es jetzt.' },
+    { title: 'Extra hell', text: 'Das Lämpchen soll heller leuchten. Nimm dazu eine zweite Batterie.',
+      hint: 'Ersetze ein Kabel durch eine Batterie. Achte auf Plus und Minus! Tippe mit dem Werkzeug „Batterie“ auf eine Batterie, dann dreht sie sich um.',
+      start: function () { var p = loopBase(); p['v,1,1'] = { t: 'bat', flip: true }; return p; },
+      check: function (r) { return r.maxLamp > 0.6; },
+      win: 'Zwei Batterien hintereinander geben mehr Strom, wenn Plus an Minus liegt. Deshalb leuchtet das Lämpchen heller.' }
+  ];
+
+  // ---------- Spielstand ----------
+  var store = load();
+  function load() {
+    try { var s = JSON.parse(localStorage.getItem(KEY)); if (s && s.done) return s; } catch (e) {}
+    return { done: [], free: {}, task: 0, sym: false };
+  }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {} }
+  function clone(o) { return JSON.parse(JSON.stringify(o)); }
+
+  // ---------- Raster ----------
+  function node(r, c) { return r * COLS + c; }
+  function edgeNodes(id) {
+    var p = id.split(','), r = +p[1], c = +p[2];
+    return p[0] === 'h' ? [node(r, c), node(r, c + 1)] : [node(r, c), node(r + 1, c)];
+  }
+  function allEdges() {
+    var out = [];
+    for (var r = 0; r < ROWS; r++) for (var c = 0; c < COLS; c++) {
+      if (c < COLS - 1) out.push('h,' + r + ',' + c);
+      if (r < ROWS - 1) out.push('v,' + r + ',' + c);
+    }
+    return out;
+  }
+  var EDGES = allEdges();
+
+  // ---------- Schaltung berechnen (Knotenpotenzial-Verfahren) ----------
+  function simulate(parts) {
+    var N = COLS * ROWS, G = [], J = [], i, j;
+    for (i = 0; i < N; i++) { G.push(new Array(N).fill(0)); J.push(0); G[i][i] = 1e-6; }
+    function addG(a, b, g) { G[a][a] += g; G[b][b] += g; G[a][b] -= g; G[b][a] -= g; }
+    var info = {};
+    for (var id in parts) {
+      var p = parts[id], e = edgeNodes(id), a = e[0], b = e[1];
+      if (p.t === 'wire' || (p.t === 'sw' && !p.open)) addG(a, b, G_WIRE);
+      else if (LOADS[p.t]) addG(a, b, 1 / R_LOAD);
+      else if (p.t === 'bat') {
+        var plus = p.flip ? b : a, minus = p.flip ? a : b;
+        addG(plus, minus, 1 / R_IN); J[plus] += VOLT / R_IN; J[minus] -= VOLT / R_IN;
+        info[id] = { plus: plus, minus: minus };
+      }
+    }
+    // Gauß-Elimination
+    var A = G.map(function (row, k) { return row.concat([J[k]]); });
+    for (i = 0; i < N; i++) {
+      var mx = i;
+      for (j = i + 1; j < N; j++) if (Math.abs(A[j][i]) > Math.abs(A[mx][i])) mx = j;
+      var tmp = A[i]; A[i] = A[mx]; A[mx] = tmp;
+      for (j = i + 1; j < N; j++) {
+        var f = A[j][i] / A[i][i];
+        if (f) for (var k = i; k <= N; k++) A[j][k] -= f * A[i][k];
+      }
+    }
+    var V = new Array(N).fill(0);
+    for (i = N - 1; i >= 0; i--) {
+      var s = A[i][N];
+      for (j = i + 1; j < N; j++) s -= A[i][j] * V[j];
+      V[i] = s / A[i][i];
+    }
+    var res = { cur: {}, on: { lamp: 0, motor: 0, bell: 0 }, short: false, maxLamp: 0, bats: 0, loads: 0, openSw: 0 };
+    for (id in parts) {
+      p = parts[id]; e = edgeNodes(id); a = e[0]; b = e[1];
+      var I = 0;
+      if (p.t === 'wire' || (p.t === 'sw' && !p.open)) I = (V[a] - V[b]) * G_WIRE;
+      else if (LOADS[p.t]) I = (V[a] - V[b]) / R_LOAD;
+      else if (p.t === 'bat') { I = (VOLT - (V[info[id].plus] - V[info[id].minus])) / R_IN; res.bats++; if (Math.abs(I) > I_SHORT) res.short = true; }
+      if (p.t === 'sw' && p.open) res.openSw++;
+      if (LOADS[p.t]) res.loads++;
+      res.cur[id] = I;
+    }
+    for (id in parts) {
+      p = parts[id];
+      if (LOADS[p.t] && !res.short && Math.abs(res.cur[id]) > I_ON) {
+        res.on[p.t]++;
+        if (p.t === 'lamp') res.maxLamp = Math.max(res.maxLamp, Math.abs(res.cur[id]));
+      }
+    }
+    return res;
+  }
+
+  // ---------- Zeichnen ----------
+  var S = 'stroke="' + INK + '" stroke-width="5" stroke-linecap="round" fill="none"';
+  function lead(x1, x2) { return '<path d="M' + x1 + ' 0H' + x2 + '" ' + S + '/>'; }
+  function upright(x, y, deg, inner) { return deg ? '<g transform="rotate(' + (-deg) + ' ' + x + ' ' + y + ')">' + inner + '</g>' : inner; }
+
+  function drawPart(p, I, res, deg, sym) {
+    var a = Math.abs(I), on = LOADS[p.t] && !res.short && a > I_ON, flow = !res.short && a > I_ON;
+    var bright = Math.min(1.6, a / I_FULL), s = '';
+    if (p.t === 'wire') {
+      if (flow) s += '<path d="M0 0H100" stroke="' + YEL + '" stroke-width="16" stroke-linecap="round" opacity=".7"/>';
+      return s + '<path d="M0 0H100" stroke="' + INK + '" stroke-width="6" stroke-linecap="round"/>';
+    }
+    if (p.t === 'bat') {
+      var hot = res.short && a > I_SHORT;
+      var body;
+      if (sym) {
+        body = lead(0, 42) + lead(58, 100) + '<path d="M42 -24V24" stroke="' + INK + '" stroke-width="4"/><path d="M58 -13V13" stroke="' + INK + '" stroke-width="10"/>' +
+          upright(30, -31, deg, '<text x="30" y="-24" text-anchor="middle" font-family="Andika, sans-serif" font-size="22" font-weight="700" fill="' + INK + '">+</text>') +
+          upright(72, -27, deg, '<text x="72" y="-20" text-anchor="middle" font-family="Andika, sans-serif" font-size="24" font-weight="700" fill="' + INK + '">–</text>');
+      } else {
+        body = lead(0, 22) + lead(78, 100) +
+          '<rect x="24" y="-17" width="54" height="34" rx="5" fill="' + (hot ? '#F6B39A' : YEL) + '" stroke="' + INK + '" stroke-width="3"/>' +
+          '<rect x="17" y="-8" width="8" height="16" rx="2" fill="#B8B8B8" stroke="' + INK + '" stroke-width="2.5"/>' +
+          upright(36, 1, deg, '<text x="36" y="9" text-anchor="middle" font-family="Andika, sans-serif" font-size="24" font-weight="700" fill="' + INK + '">+</text>') +
+          upright(66, 1, deg, '<text x="66" y="9" text-anchor="middle" font-family="Andika, sans-serif" font-size="26" font-weight="700" fill="' + INK + '">–</text>');
+      }
+      if (hot) s += '<circle cx="50" cy="0" r="34" fill="#F6B39A" class="hot"/>';
+      return s + (p.flip ? '<g transform="translate(100,0) scale(-1,1)">' + body + '</g>' : body);
+    }
+    if (p.t === 'lamp') {
+      if (on) s += '<circle cx="50" cy="0" r="' + (22 + 20 * bright) + '" fill="' + GLOW + '" opacity="' + Math.min(1, 0.35 + 0.65 * bright) + '"/>';
+      if (sym) return s + lead(0, 32) + lead(68, 100) + '<circle cx="50" cy="0" r="18" fill="' + (on ? YEL : '#fff') + '" stroke="' + INK + '" stroke-width="4"/><path d="M37 -13L63 13M63 -13L37 13" ' + S.replace('5', '4') + '/>';
+      return s + lead(0, 32) + lead(68, 100) + '<circle cx="50" cy="0" r="19" fill="' + (on ? YEL : '#fff') + '" stroke="' + INK + '" stroke-width="3.5"/>' +
+        '<path d="M32 0H40 q3 -10 6 0 q4 -10 8 0 q3 -10 6 0 H68" fill="none" stroke="' + (on ? NO : INK) + '" stroke-width="2.5"/>';
+    }
+    if (p.t === 'sw') {
+      var tip = p.open ? 'L64 -28' : 'L70 -3';
+      return lead(0, 30) + lead(70, 100) + '<circle cx="30" cy="0" r="6" fill="' + INK + '"/><circle cx="70" cy="0" r="6" fill="' + INK + '"/>' +
+        '<path d="M30 0 ' + tip + '" stroke="' + INK + '" stroke-width="5" stroke-linecap="round"/>' +
+        (flow ? '<path d="M30 0H70" stroke="' + YEL + '" stroke-width="12" opacity=".5"/>' : '');
+    }
+    if (p.t === 'motor') {
+      s += lead(0, 30) + lead(70, 100) + '<circle cx="50" cy="0" r="20" fill="' + (on ? YEL : '#fff') + '" stroke="' + INK + '" stroke-width="3.5"/>';
+      if (sym) return s + upright(50, 0, deg, '<text x="50" y="8" text-anchor="middle" font-family="Andika, sans-serif" font-size="22" font-weight="700" fill="' + INK + '">M</text>');
+      var blades = '<g class="' + (on ? 'spin' + (I < 0 ? ' rev' : '') : '') + '"><circle cx="50" cy="0" r="15" fill="none" stroke="none"/>' +
+        '<path d="M50 0 Q40 -15 50 -15 Q58 -8 50 0Z M50 0 Q66 4 59 12 Q50 13 50 0Z M50 0 Q38 9 34 2 Q37 -6 50 0Z" fill="' + BLUE + '"/>' +
+        '<circle cx="50" cy="0" r="3" fill="' + INK + '"/></g>';
+      return s + blades;
+    }
+    if (p.t === 'bell') {
+      s += lead(0, 32) + lead(68, 100);
+      if (sym) return s + '<path d="M32 0A18 18 0 0 1 68 0Z" fill="' + (on ? YEL : '#fff') + '" stroke="' + INK + '" stroke-width="4" stroke-linejoin="round"/>' + (on ? waves() : '');
+      var bell = '<g class="' + (on ? 'ring' : '') + '"><path d="M36 10 C36 -6 40 -20 50 -20 C60 -20 64 -6 64 10 Z" fill="' + (on ? YEL : '#fff') + '" stroke="' + INK + '" stroke-width="3.5" stroke-linejoin="round"/>' +
+        '<circle cx="50" cy="14" r="4" fill="' + INK + '"/></g>';
+      return s + '<rect x="32" y="-4" width="36" height="16" fill="#fff"/>' + bell + (on ? waves() : '');
+    }
+    return '';
+  }
+  function waves() { return '<path d="M74 -22 q8 8 0 16 M82 -30 q14 14 0 28 M26 -22 q-8 8 0 16 M18 -30 q-14 14 0 28" fill="none" stroke="' + BLUE + '" stroke-width="3" stroke-linecap="round"/>'; }
+
+  function toolIcon(t) {
+    var inner = t === 'erase'
+      ? '<g transform="rotate(-30 50 0)"><rect x="26" y="-16" width="48" height="32" rx="5" fill="#fff" stroke="' + INK + '" stroke-width="4"/><rect x="50" y="-16" width="24" height="32" rx="5" fill="#F3B4A0" stroke="' + INK + '" stroke-width="4"/></g>'
+      : drawPart({ t: t, open: t === 'sw' }, 0, { short: false }, 0, store.sym);
+    return '<svg aria-hidden="true" width="66" height="40" viewBox="-6 -40 112 80">' + inner + '</svg>';
+  }
+
+  // ---------- Werkbank ----------
+  var cur = null; // { parts, mode, task }
+  var tool = 'wire';
+
+  function boardSvg(parts, res) {
+    var s = '<svg viewBox="0 0 ' + (2 * MG + (COLS - 1) * SP) + ' ' + (2 * MG + (ROWS - 1) * SP) + '" role="group" aria-label="Steckbrett">';
+    EDGES.forEach(function (id) {
+      var p = parts[id]; if (!p) return;
+      var e = id.split(','), r = +e[1], c = +e[2], x = MG + c * SP, y = MG + r * SP, deg = e[0] === 'v' ? 90 : 0;
+      s += '<g transform="translate(' + x + ',' + y + ')' + (deg ? ' rotate(90)' : '') + '">' + drawPart(p, res.cur[id] || 0, res, deg, store.sym) + '</g>';
+    });
+    for (var r = 0; r < ROWS; r++) for (var c = 0; c < COLS; c++)
+      s += '<circle cx="' + (MG + c * SP) + '" cy="' + (MG + r * SP) + '" r="7" fill="#fff" stroke="' + INK + '" stroke-width="3"/>';
+    EDGES.forEach(function (id) {
+      var e = id.split(','), r = +e[1], c = +e[2], x = MG + c * SP, y = MG + r * SP, p = parts[id];
+      var rect = e[0] === 'h' ? 'x="' + (x + 14) + '" y="' + (y - 26) + '" width="72" height="52"' : 'x="' + (x - 26) + '" y="' + (y + 14) + '" width="52" height="72"';
+      var lab = (e[0] === 'h' ? 'Waagerecht' : 'Senkrecht') + ', Reihe ' + (r + 1) + ', Spalte ' + (c + 1) + ': ' + (p ? NAME[p.t] + (p.t === 'sw' ? (p.open ? ' offen' : ' geschlossen') : '') : 'leer');
+      s += '<rect class="hit" ' + rect + ' rx="10" data-e="' + id + '" role="button" tabindex="0" aria-label="' + lab + '"/>';
+    });
+    return s + '</svg>';
+  }
+
+  function statusText(res) {
+    if (!res.bats) return ['', 'Baue eine Batterie ein. Sie ist die Stromquelle.'];
+    if (res.short) return ['short', '<b>Achtung, Kurzschluss!</b> Der Strom fließt direkt von Plus nach Minus, ohne durch ein Gerät. Dabei wird die Batterie heiß. Lösche das Kabel, das die Abkürzung macht.'];
+    var on = res.on, list = [];
+    if (on.lamp) list.push(on.lamp === 1 ? 'Das Lämpchen leuchtet' : on.lamp + ' Lämpchen leuchten');
+    if (on.motor) list.push(on.motor === 1 ? 'der Ventilator dreht sich' : on.motor + ' Ventilatoren drehen sich');
+    if (on.bell) list.push(on.bell === 1 ? 'die Klingel klingelt' : on.bell + ' Klingeln klingeln');
+    if (list.length) {
+      var t = list.join(', ').replace(/, ([^,]*)$/, ' und $1');
+      t = t.charAt(0).toUpperCase() + t.slice(1) + '.';
+      var extra = '';
+      if (res.maxLamp > 0.6) extra = ' Das Lämpchen leuchtet extra hell!';
+      else if (on.lamp && res.maxLamp < 0.32) extra = on.lamp > 1 ? ' Die Lämpchen leuchten nur schwach.' : ' Das Lämpchen leuchtet nur schwach.';
+      return ['on', '<b>Der Stromkreis ist geschlossen.</b> ' + t + extra];
+    }
+    var tip = !res.loads ? ' Baue ein Gerät ein, zum Beispiel ein Lämpchen.' : ' Suche die Lücke.';
+    if (res.openSw) tip += ' Ist der Schalter zu?';
+    if (res.bats > 1) tip += ' Liegen die Batterien Plus an Minus?';
+    return ['', '<b>Der Stromkreis ist offen.</b> Nichts ist an.' + tip];
+  }
+
+  function onEdge(id) {
+    var parts = cur.parts, p = parts[id];
+    if (tool === 'erase') { if (!p) return; delete parts[id]; }
+    else if (p && p.t === 'sw') { p.open = !p.open; }
+    else if (p && p.t === tool) { if (tool === 'bat') p.flip = !p.flip; else return; }
+    else { parts[id] = tool === 'sw' ? { t: 'sw', open: true } : { t: tool }; }
+    persist(); renderBoard(id);
+  }
+
+  function persist() {
+    if (cur.mode === 'free') store.free = cur.parts;
+    save();
+  }
+
+  function renderBoard(focusId) {
+    var res = simulate(cur.parts);
+    document.getElementById('board').innerHTML = boardSvg(cur.parts, res);
+    var st = statusText(res), el = document.getElementById('status');
+    el.className = 'status' + (st[0] ? ' ' + st[0] : ''); el.innerHTML = st[1];
+    document.querySelectorAll('#board .hit').forEach(function (h) {
+      h.addEventListener('click', function () { onEdge(h.getAttribute('data-e')); });
+      h.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onEdge(h.getAttribute('data-e')); } });
+    });
+    if (focusId) { var f = document.querySelector('#board .hit[data-e="' + focusId + '"]'); if (f && document.activeElement && document.activeElement.tagName !== 'BODY') f.focus(); }
+    if (cur.mode === 'task') checkTask(res);
+  }
+
+  function toolsHtml() {
+    return '<p class="howto">So geht’s: Wähle ein Teil. Tippe dann zwischen zwei Punkte. Tippe auf einen Schalter, um ihn zu öffnen oder zu schließen. Tippe mit „Batterie“ auf eine Batterie, um sie umzudrehen.</p>' +
+      '<div class="tools" role="toolbar" aria-label="Teile">' + TOOLS.map(function (t) {
+        return '<button class="tool' + (t.t === 'erase' ? ' erase' : '') + '" data-tool="' + t.t + '" aria-pressed="' + (tool === t.t) + '">' + toolIcon(t.t) + t.nm + '</button>';
+      }).join('') + '</div>';
+  }
+  function bindTools() {
+    document.querySelectorAll('.tool').forEach(function (b) {
+      b.addEventListener('click', function () {
+        tool = b.getAttribute('data-tool');
+        document.querySelectorAll('.tool').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+      });
+    });
+  }
+
+  function workbench(top, bottom) {
+    app.innerHTML = top + toolsHtml() + '<div class="board" id="board"></div><div class="status" id="status" role="status" aria-live="polite"></div>' + bottom;
+    bindTools();
+    renderBoard();
+    var h = app.querySelector('h2'); if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); }
+    window.scrollTo(0, 0);
+  }
+
+  // ---------- Frei bauen ----------
+  function viewFree() {
+    stopSpeak();
+    cur = { mode: 'free', parts: store.free || {} };
+    workbench('<h2>Frei bauen</h2><p class="muted">Baue, was du willst! Probiere aus, was passiert.</p>',
+      '<div class="below"><button class="btn small" data-go="start">Zur Startseite</button><button class="btn small warn" id="clear">Alles löschen</button></div>');
+    var clr = document.getElementById('clear'), armed = null;
+    clr.addEventListener('click', function () {
+      if (!armed) { clr.textContent = 'Wirklich alles löschen?'; armed = setTimeout(function () { armed = null; clr.textContent = 'Alles löschen'; }, 3000); return; }
+      clearTimeout(armed); armed = null; clr.textContent = 'Alles löschen';
+      cur.parts = {}; store.free = cur.parts; save(); renderBoard();
+    });
+    bindGo();
+  }
+
+  // ---------- Aufgaben ----------
+  function viewTask(i) {
+    stopSpeak();
+    store.task = i; save();
+    var T = TASKS[i];
+    cur = { mode: 'task', parts: T.start(), task: i, solved: false };
+    var dots = TASKS.map(function (t, k) {
+      return '<button data-t="' + k + '" class="' + (k === i ? 'cur' : store.done.indexOf(k) >= 0 ? 'done' : '') + '" aria-label="Aufgabe ' + (k + 1) + (store.done.indexOf(k) >= 0 ? ', geschafft' : '') + '">' + (k + 1) + '</button>';
+    }).join('');
+    workbench('<div class="taskcard"><div class="taskhead"><h2>Aufgabe ' + (i + 1) + ': ' + T.title + '</h2><div class="dots">' + dots + '</div></div>' +
+      '<p class="tasktext">' + T.text + '</p>' +
+      '<div class="row"><button class="btn small" id="speak">Vorlesen</button><button class="btn small" id="hintBtn">Tipp</button><button class="btn small" id="reset">Neu anfangen</button></div>' +
+      '<div class="hintbox" id="hint" hidden><b>Tipp:</b> ' + T.hint + '</div><div id="succ"></div></div>',
+      '<div class="below"><button class="btn small" data-go="start">Zur Startseite</button>' +
+      (i < TASKS.length - 1 ? '<button class="btn small" id="skip">Nächste Aufgabe</button>' : '') + '</div>');
+    document.querySelectorAll('.dots button').forEach(function (b) { b.addEventListener('click', function () { viewTask(+b.getAttribute('data-t')); }); });
+    document.getElementById('speak').addEventListener('click', function () { speak('Aufgabe ' + (i + 1) + '. ' + T.text); });
+    document.getElementById('hintBtn').addEventListener('click', function () { document.getElementById('hint').hidden = false; });
+    document.getElementById('reset').addEventListener('click', function () { cur.parts = T.start(); cur.solved = false; document.getElementById('succ').innerHTML = ''; renderBoard(); });
+    var sk = document.getElementById('skip'); if (sk) sk.addEventListener('click', function () { viewTask(i + 1); });
+    bindGo();
+  }
+
+  function checkTask(res) {
+    var T = TASKS[cur.task];
+    if (cur.solved || !T.check(res, cur.parts)) return;
+    cur.solved = true;
+    if (store.done.indexOf(cur.task) < 0) store.done.push(cur.task);
+    save();
+    var last = cur.task === TASKS.length - 1, allDone = store.done.length === TASKS.length;
+    var dot = document.querySelector('.dots button[data-t="' + cur.task + '"]'); if (dot) dot.classList.add('done');
+    document.getElementById('succ').innerHTML = '<div class="success" role="status"><div><b>Geschafft!</b> ' + T.win +
+      (last && allDone ? '<br><b>Du hast alle Aufgaben gelöst. Du bist ein Stromkreis-Profi!</b>' : '') + '</div>' +
+      (last ? '<button class="btn main" data-go="free">Jetzt frei bauen</button>' : '<button class="btn main" id="next">Nächste Aufgabe</button>') + '</div>';
+    var n = document.getElementById('next'); if (n) n.addEventListener('click', function () { viewTask(cur.task + 1); });
+    bindGo();
+  }
+
+  // ---------- Start ----------
+  function viewStart() {
+    stopSpeak();
+    var nDone = store.done.length;
+    app.innerHTML = '<section class="start">' +
+      '<svg aria-hidden="true" width="260" height="176" viewBox="-30 -80 360 240">' +
+        '<g transform="translate(0,0) rotate(90)">' + drawPart({ t: 'bat' }, 1, { short: false }, 90, false) + '</g>' +
+        '<path d="M0 0V-40H150" ' + S + '/><g transform="translate(150,-40)">' + drawPart({ t: 'lamp' }, 0.43, { short: false }, 0, false) + '</g>' +
+        '<path d="M250 -40H300V0" ' + S + '/><g transform="translate(300,0) rotate(90)">' + drawPart({ t: 'sw' }, 0.43, { short: false }, 90, false) + '</g>' +
+        '<path d="M300 100V140H0V100" ' + S + '/></svg>' +
+      '<h2>Stromkreis-Baukasten</h2>' +
+      '<p>Baue Stromkreise mit Batterie, Kabeln, Lämpchen, Schalter, Ventilator und Klingel. Wenn dein Stromkreis geschlossen ist, leuchtet das Lämpchen.</p>' +
+      '<div class="modes">' +
+        '<button class="mode" data-go="tasks"><b>Aufgaben</b><span>8 Aufgaben, von leicht bis knifflig' + (nDone ? ' · ' + nDone + ' geschafft' : '') + '</span></button>' +
+        '<button class="mode" data-go="free"><b>Frei bauen</b><span>Baue, was du willst, und probiere aus</span></button>' +
+      '</div></section>';
+    bindGo();
+    var h = app.querySelector('h2'); h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true });
+  }
+
+  function bindGo() {
+    app.querySelectorAll('[data-go]').forEach(function (b) {
+      if (b._b) return; b._b = true;
+      b.addEventListener('click', function () {
+        var g = b.getAttribute('data-go');
+        if (g === 'start') viewStart();
+        else if (g === 'free') viewFree();
+        else if (g === 'tasks') { var k = 0; while (store.done.indexOf(k) >= 0 && k < TASKS.length - 1) k++; viewTask(k); }
+      });
+    });
+  }
+
+  // ---------- Vorlesen ----------
+  function speak(text) {
+    try {
+      speechSynthesis.cancel();
+      var u = new SpeechSynthesisUtterance(text); u.lang = 'de-DE'; u.rate = 0.92;
+      var v = speechSynthesis.getVoices().filter(function (x) { return /^de/i.test(x.lang); })[0]; if (v) u.voice = v;
+      speechSynthesis.speak(u);
+    } catch (e) {}
+  }
+  function stopSpeak() { try { speechSynthesis.cancel(); } catch (e) {} }
+
+  // ---------- Schaltzeichen-Umschalter ----------
+  var symBtn = document.getElementById('symBtn');
+  function syncSym() { symBtn.setAttribute('aria-pressed', String(!!store.sym)); symBtn.textContent = store.sym ? 'Bilder zeigen' : 'Schaltzeichen zeigen'; }
+  symBtn.addEventListener('click', function () {
+    store.sym = !store.sym; save(); syncSym();
+    if (cur && document.getElementById('board')) {
+      document.querySelectorAll('.tool').forEach(function (b) { b.querySelector('svg').outerHTML = toolIcon(b.getAttribute('data-tool')); });
+      renderBoard();
+    }
+  });
+  syncSym();
+  document.getElementById('home').addEventListener('click', viewStart);
+
+  window.__sim = simulate; window.__tasks = TASKS;
+  viewStart();
+})();
+</script>
+</body>
+</html>
