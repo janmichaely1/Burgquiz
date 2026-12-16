@@ -13,3 +13,5 @@ Spiele (jeweils direkter Link für die Kinder):
 - labyrinth-1000/ – Zahlen-Labyrinth mit Kerker (Mathe)
 
 Die Seite läuft über den Branch gh-pages. Das alte Repository „Burgquiz“ leitet nur noch hierher weiter.
+
+**Passwortabfrage vor der Übersicht (Startseite):** steht in index.html zwischen `<!-- PW-GATE START` und `<!-- PW-GATE END -->`. Beim Bearbeiten der Übersicht bitte drin lassen. Die Spiele selbst haben keine Abfrage, damit die Kinder sie über ihre Links öffnen können.

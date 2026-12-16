@@ -39,6 +39,66 @@
 </style>
 </head>
 <body>
+<!-- PW-GATE START (Passwortabfrage, Skript add_pw_gate.py – beim Bearbeiten drin lassen) -->
+<style>
+  html.locked main { display: none !important; }
+  #pwgate { display: none; position: fixed; inset: 0; background: #f3f5f8; align-items: center; justify-content: center; padding: 20px; z-index: 50; }
+  html.locked #pwgate { display: flex; }
+  #pwgate form { background: #fff; border-radius: 18px; padding: 28px 26px; width: 100%; max-width: 360px; box-shadow: 0 4px 18px rgba(0,0,0,.1); text-align: center; border-top: 8px solid #3d4a5c; }
+  #pwgate .lock { font-size: 2.6rem; }
+  #pwgate h1 { margin: 6px 0 4px; font-size: 1.35rem; }
+  #pwgate p { margin: 0 0 16px; color: #4a5563; }
+  #pwgate input[type=password] { width: 100%; font: inherit; font-size: 1.2rem; padding: 12px 14px; border: 2px solid #9aa5b4; border-radius: 12px; text-align: center; letter-spacing: .15em; }
+  #pwgate input[type=password]:focus { outline: 3px solid #f2c14e; border-color: #3d4a5c; }
+  #pwgate label { display: flex; gap: 8px; align-items: center; justify-content: center; margin: 12px 0 4px; color: #4a5563; font-size: .95rem; }
+  #pwgate button { margin-top: 12px; width: 100%; font: inherit; font-weight: 700; font-size: 1.1rem; background: #3d4a5c; color: #fff; border: none; border-radius: 12px; min-height: 48px; cursor: pointer; }
+  #pwgate .err { color: #b42318; font-weight: 700; min-height: 1.4em; margin: 10px 0 0; }
+</style>
+<script>
+  (function () {
+    var ok = false;
+    try { ok = sessionStorage.getItem('uebersicht-ok') === '1' || localStorage.getItem('uebersicht-ok') === '1'; } catch (e) {}
+    if (!ok) document.documentElement.classList.add('locked');
+  })();
+</script>
+<div id="pwgate">
+  <form id="pwform" autocomplete="off">
+    <div class="lock">🔒</div>
+    <h1>Digitale Aufgaben</h1>
+    <p>Bitte Passwort eingeben.</p>
+    <input type="password" id="pwin" aria-label="Passwort" autofocus>
+    <label><input type="checkbox" id="pwremember"> Auf diesem Gerät merken</label>
+    <button type="submit">Öffnen</button>
+    <p class="err" id="pwerr" aria-live="polite"></p>
+  </form>
+</div>
+<script>
+  (function () {
+    var HASH = '72d5aa072d56bf8a0fb6ba724e632541dcc3167fad46eca09765b0caaef14565';
+    function sha(t) {
+      return crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)).then(function (b) {
+        return Array.prototype.map.call(new Uint8Array(b), function (x) { return ('0' + x.toString(16)).slice(-2); }).join('');
+      });
+    }
+    document.getElementById('pwform').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var v = document.getElementById('pwin').value.trim().toUpperCase();
+      sha(v).then(function (d) {
+        if (d === HASH) {
+          try {
+            sessionStorage.setItem('uebersicht-ok', '1');
+            if (document.getElementById('pwremember').checked) localStorage.setItem('uebersicht-ok', '1');
+          } catch (e) {}
+          document.documentElement.classList.remove('locked');
+        } else {
+          document.getElementById('pwerr').textContent = 'Das Passwort stimmt nicht.';
+          document.getElementById('pwin').select();
+        }
+      });
+    });
+  })();
+</script>
+<!-- PW-GATE END -->
 <main>
   <header>
     <h1>Digitale Aufgaben</h1>
