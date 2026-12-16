@@ -33,7 +33,9 @@
 
   /* Start */
   .start { display: grid; gap: 18px; justify-items: center; text-align: center; padding-top: 10px; }
-  .modes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; width: 100%; max-width: 720px; }
+  .modes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; width: 100%; max-width: 940px; }
+  .mode.game { border-color: var(--blue); background: #EEF3FA; }
+  .mode.game:hover { background: #E1EAF6; }
   .mode { border: 2px solid var(--ink); border-radius: 18px; background: #fff; padding: 20px; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; }
   .mode:hover { background: #F6F4EC; }
   .mode b { font-family: Fredoka, sans-serif; font-weight: 600; font-size: 26px; }
@@ -72,6 +74,32 @@
   .ring { animation: ring .18s linear infinite; transform-box: fill-box; transform-origin: 50% 10%; }
   @keyframes blink { 50% { opacity: .35; } }
   .hot { animation: blink .5s linear infinite; }
+
+  /* Mini-Spiel */
+  .gamebar { display: flex; gap: 12px; align-items: stretch; margin-bottom: 12px; flex-wrap: wrap; }
+  .gbox { border: 2px solid var(--ink); border-radius: 14px; background: #fff; padding: 6px 16px; display: flex; flex-direction: column; justify-content: center; min-width: 150px; }
+  .gbox small { font-size: 14px; color: var(--mute); font-weight: 700; }
+  .gbox b { font-family: Fredoka, sans-serif; font-weight: 600; font-size: 34px; line-height: 1.1; }
+  .gbox.time.low { border-color: var(--no); background: var(--no-bg); color: var(--no); }
+  .gbox.task { flex: 1; min-width: 260px; }
+  .gtask { font-weight: 700; font-size: 21px; line-height: 1.3; }
+  .need { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
+  .need span { display: inline-flex; align-items: center; gap: 4px; border: 2px solid var(--line); border-radius: 10px; padding: 0 8px 0 2px; font-size: 16px; font-weight: 700; background: #FAFAF7; }
+  .boardwrap { position: relative; }
+  .flash { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none; }
+  .flash div { background: var(--ok); color: #fff; font-family: Fredoka, sans-serif; font-weight: 600; font-size: 40px; border-radius: 20px; padding: 10px 28px; box-shadow: 0 6px 0 rgba(0,0,0,.18); animation: pop .25s ease-out; }
+  @keyframes pop { from { transform: scale(.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  .podium { display: grid; gap: 8px; width: 100%; max-width: 460px; margin: 0 auto; }
+  .prow { display: flex; align-items: center; gap: 12px; border: 2px solid var(--ink); border-radius: 14px; background: #fff; padding: 8px 14px; text-align: left; }
+  .prow .medal { width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: Fredoka, sans-serif; font-weight: 600; font-size: 20px; border: 2px solid var(--ink); flex: none; }
+  .prow .val { font-weight: 700; font-size: 20px; flex: 1; }
+  .prow.me { background: var(--ok-bg); border-color: var(--ok); }
+  .prow.mine { border-style: dashed; background: #F3F1EA; }
+  .bigscore { font-family: Fredoka, sans-serif; font-weight: 600; font-size: 64px; line-height: 1; color: var(--blue); }
+  .note { font-size: 15px; color: var(--mute); }
+  @media (max-width: 760px) {
+    .modes { grid-template-columns: minmax(0, 1fr); }
+  }
   @media (max-width: 640px) {
     body { font-size: 17px; }
     .modes { grid-template-columns: minmax(0, 1fr); }
@@ -376,6 +404,7 @@
     });
     if (focusId) { var f = document.querySelector('#board .hit[data-e="' + focusId + '"]'); if (f && document.activeElement && document.activeElement.tagName !== 'BODY') f.focus(); }
     if (cur.mode === 'task') checkTask(res);
+    if (cur.mode === 'game') checkGame(res);
   }
 
   function toolsHtml() {
@@ -403,7 +432,7 @@
 
   // ---------- Frei bauen ----------
   function viewFree() {
-    stopSpeak();
+    stopSpeak(); stopGame();
     cur = { mode: 'free', parts: store.free || {} };
     workbench('<h2>Frei bauen</h2><p class="muted">Baue, was du willst! Probiere aus, was passiert.</p>',
       '<div class="below"><button class="btn small" data-go="start">Zur Startseite</button><button class="btn small warn" id="clear">Alles löschen</button></div>');
@@ -418,7 +447,7 @@
 
   // ---------- Aufgaben ----------
   function viewTask(i) {
-    stopSpeak();
+    stopSpeak(); stopGame();
     store.task = i; save();
     var T = TASKS[i];
     cur = { mode: 'task', parts: T.start(), task: i, solved: false };
@@ -454,9 +483,191 @@
     bindGo();
   }
 
+
+  // ---------- Mini-Spiel: 2 Minuten ----------
+  var GAME_MS = 120000;
+  // Gemeinsame Bestenliste: Adresse einer Datenbank (z. B. Firebase Realtime Database).
+  // Leer = Bestenliste nur auf diesem Gerät.
+  var SHARED_URL = '';
+  var TOPKEY = 'stromkreis-baukasten-top3';
+  var GPOOL = [
+    { need: { lamp: 1 }, text: 'Lass ein Lämpchen leuchten.', lvl: 0 },
+    { need: { motor: 1 }, text: 'Lass den Ventilator drehen.', lvl: 0 },
+    { need: { bell: 1 }, text: 'Lass die Klingel klingeln.', lvl: 0 },
+    { need: { lamp: 2 }, text: 'Lass 2 Lämpchen leuchten.', lvl: 1 },
+    { need: { lamp: 1, bell: 1 }, text: 'Lass ein Lämpchen leuchten und die Klingel klingeln.', lvl: 1 },
+    { need: { lamp: 1, motor: 1 }, text: 'Lass ein Lämpchen leuchten und den Ventilator drehen.', lvl: 1 },
+    { need: { motor: 1, bell: 1 }, text: 'Lass den Ventilator drehen und die Klingel klingeln.', lvl: 1 },
+    { need: { lamp: 1 }, sw: true, text: 'Baue einen Schalter ein. Schalte damit das Lämpchen an.', lvl: 1 },
+    { need: { motor: 1 }, sw: true, text: 'Baue einen Schalter ein. Schalte damit den Ventilator an.', lvl: 1 },
+    { need: { bell: 2 }, text: 'Lass 2 Klingeln klingeln.', lvl: 2 },
+    { need: { lamp: 3 }, text: 'Lass 3 Lämpchen leuchten.', lvl: 2 },
+    { need: { lamp: 2, motor: 1 }, text: 'Lass 2 Lämpchen leuchten und den Ventilator drehen.', lvl: 2 },
+    { need: { lamp: 1, motor: 1, bell: 1 }, text: 'Lass ein Lämpchen, den Ventilator und die Klingel gleichzeitig an sein.', lvl: 2 }
+  ];
+  var game = null, gTimer = null;
+
+  function pickTask(prev, score) {
+    var max = score < 2 ? 0 : score < 5 ? 1 : 2, list = GPOOL.filter(function (t) { return t.lvl <= max && t !== prev; });
+    if (score >= 5) list = list.concat(list.filter(function (t) { return t.lvl >= 1; })); // schwerere öfter
+    return list[Math.floor(Math.random() * list.length)];
+  }
+  function gameStart() {
+    var e = EDGES[Math.floor(Math.random() * EDGES.length)], parts = {};
+    parts[e] = { t: 'bat', flip: Math.random() < 0.5 };
+    return parts;
+  }
+  function needHtml(T) {
+    var out = [];
+    ['lamp', 'motor', 'bell'].forEach(function (k) {
+      var n = T.need[k] || 0;
+      if (n) out.push('<span>' + toolIcon(k).replace('width="66" height="40"', 'width="46" height="28"') + n + ' × ' + NAME[k] + '</span>');
+    });
+    if (T.sw) out.push('<span>' + toolIcon('sw').replace('width="66" height="40"', 'width="46" height="28"') + 'Schalter</span>');
+    return out.join('');
+  }
+  function gameDone(res, parts, T) {
+    if (res.short) return false;
+    var ok = ['lamp', 'motor', 'bell'].every(function (k) { return res.on[k] === (T.need[k] || 0); });
+    if (!ok || !T.sw) return ok;
+    var copy = clone(parts), has = false;
+    for (var k in copy) if (copy[k].t === 'sw') { copy[k].open = true; has = true; }
+    if (!has) return false;
+    var off = simulate(copy);
+    return Object.keys(T.need).every(function (t) { return off.on[t] < T.need[t]; });
+  }
+
+  // Bestenliste (nur Anzahlen, keine Namen)
+  function cleanTop(a) {
+    return (Array.isArray(a) ? a : []).map(Number).filter(function (n) { return n > 0 && n < 1000 && Math.floor(n) === n; })
+      .sort(function (x, y) { return y - x; }).slice(0, 3);
+  }
+  function localTop() { try { return cleanTop(JSON.parse(localStorage.getItem(TOPKEY))); } catch (e) { return []; } }
+  function placeOf(top, n) { if (n <= 0) return 0; var p = 1 + top.filter(function (x) { return x > n; }).length; return p <= 3 ? p : 0; }
+  function withScore(top, n) { return n > 0 ? cleanTop(top.concat([n])) : top; }
+  function withTimeout(pr, ms) { return Promise.race([pr, new Promise(function (_, no) { setTimeout(function () { no(new Error('timeout')); }, ms); })]); }
+  function loadTop() {
+    if (!SHARED_URL) return Promise.resolve({ top: localTop(), shared: false });
+    return withTimeout(fetch(SHARED_URL, { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }), 8000)
+      .then(function (d) { return { top: cleanTop(d), shared: true }; })
+      .catch(function () { return { top: localTop(), shared: false, failed: true }; });
+  }
+  function submitScore(n) {
+    var lt = withScore(localTop(), n);
+    try { localStorage.setItem(TOPKEY, JSON.stringify(lt)); } catch (e) {}
+    if (!SHARED_URL) return Promise.resolve({ before: localTop(), top: lt, shared: false });
+    // Lesen, eintragen, nur schreiben, wenn sich nichts geändert hat (ETag)
+    function attempt(left) {
+      return fetch(SHARED_URL, { cache: 'no-store', headers: { 'X-Firebase-ETag': 'true' } }).then(function (r) {
+        if (!r.ok) throw new Error(r.status);
+        var tag = r.headers.get('ETag');
+        return r.json().then(function (d) {
+          var before = cleanTop(d), next = withScore(before, n);
+          if (next.join() === before.join()) return { before: before, top: before, shared: true };
+          var h = { 'Content-Type': 'application/json' }; if (tag) h['if-match'] = tag;
+          return fetch(SHARED_URL, { method: 'PUT', headers: h, body: JSON.stringify(next) }).then(function (w) {
+            if (w.status === 412 && left > 0) return attempt(left - 1);
+            if (!w.ok) throw new Error(w.status);
+            return { before: before, top: next, shared: true };
+          });
+        });
+      });
+    }
+    return withTimeout(attempt(3), 10000).catch(function () { return { before: localTop(), top: lt, shared: false, failed: true }; });
+  }
+  function podiumHtml(top, n, place) {
+    var col = ['#FFC93C', '#D9D9D9', '#E2A36B'], rows = '';
+    for (var i = 0; i < 3; i++) {
+      var v = top[i], me = !!place && i + 1 === place;
+      rows += '<div class="prow' + (me ? ' me' : '') + '"><div class="medal" style="background:' + col[i] + '">' + (i + 1) + '</div><div class="val">' +
+        (v ? v + (v === 1 ? ' Stromkreis' : ' Stromkreise') : '–') + '</div>' + (me ? '<b>Du!</b>' : '') + '</div>';
+    }
+    if (n !== null) rows += '<div class="prow mine"><div class="medal" style="background:#fff">Du</div><div class="val">' + n + (n === 1 ? ' Stromkreis' : ' Stromkreise') + '</div></div>';
+    return '<div class="podium">' + rows + '</div>';
+  }
+
+  function viewGameIntro() {
+    stopSpeak(); stopGame();
+    app.innerHTML = '<section class="start"><h2>Mini-Spiel: 2 Minuten</h2>' +
+      '<p>Du bekommst immer eine neue Aufgabe. Baue den Stromkreis. Sobald das richtige Gerät läuft, ist die Aufgabe geschafft und die nächste kommt. Wie viele schaffst du in 2 Minuten?</p>' +
+      '<p class="muted">Achtung: Es muss genau das laufen, was in der Aufgabe steht. Läuft etwas anderes oder zu wenig, geht es nicht weiter. Du kannst jederzeit eine andere Aufgabe nehmen.</p>' +
+      '<div class="row" style="justify-content:center"><button class="btn main" id="go">Los geht’s!</button><button class="btn" data-go="start">Zur Startseite</button></div>' +
+      '<h2 style="font-size:24px;margin-top:8px">Bestenliste</h2><div id="board3"><p class="muted">Lädt …</p></div></section>';
+    document.getElementById('go').addEventListener('click', startGame);
+    bindGo();
+    var h = app.querySelector('h2'); h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true });
+    loadTop().then(function (d) {
+      var el = document.getElementById('board3'); if (!el) return;
+      el.innerHTML = podiumHtml(d.top, null, 0) + (d.shared ? '' : '<p class="note">' + (d.failed ? 'Die gemeinsame Bestenliste ist gerade nicht erreichbar. Hier siehst du die Bestenliste von diesem Gerät.' : 'Bestenliste von diesem Gerät.') + '</p>');
+    });
+  }
+
+  function startGame() {
+    stopSpeak(); stopGame();
+    game = { score: 0, end: Date.now() + GAME_MS, T: null, busy: false };
+    cur = { mode: 'game', parts: {} };
+    workbench('<div class="gamebar"><div class="gbox time" id="gtime"><small>Zeit</small><b id="gclock">2:00</b></div>' +
+      '<div class="gbox"><small>Geschafft</small><b id="gscore">0</b></div>' +
+      '<div class="gbox task"><small id="gnum">Aufgabe 1</small><div class="gtask" id="gtext" aria-live="polite"></div><div class="need" id="gneed"></div></div></div>',
+      '<div class="below"><button class="btn small" id="gspeak">Vorlesen</button><button class="btn small" id="gskip">Andere Aufgabe</button><button class="btn small warn" id="gquit">Spiel abbrechen</button></div>');
+    var b = document.getElementById('board'); b.outerHTML = '<div class="boardwrap"><div class="board" id="board"></div><div class="flash" id="gflash" hidden><div>Geschafft! +1</div></div></div>';
+    document.getElementById('gspeak').addEventListener('click', function () { if (game && game.T) speak(game.T.text); });
+    document.getElementById('gskip').addEventListener('click', function () { if (game && !game.busy) nextTask(); });
+    document.getElementById('gquit').addEventListener('click', function () { stopGame(); viewGameIntro(); });
+    nextTask();
+    tick(); gTimer = setInterval(tick, 250);
+  }
+  function stopGame() { if (gTimer) clearInterval(gTimer); gTimer = null; game = null; }
+  function tick() {
+    if (!game) return;
+    var left = Math.max(0, game.end - Date.now()), s = Math.ceil(left / 1000);
+    var c = document.getElementById('gclock'); if (!c) { stopGame(); return; }
+    c.textContent = Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2);
+    document.getElementById('gtime').classList.toggle('low', s <= 10);
+    if (left <= 0) endGame();
+  }
+  function nextTask() {
+    game.T = pickTask(game.T, game.score); game.busy = false;
+    cur.parts = gameStart();
+    document.getElementById('gnum').textContent = 'Aufgabe ' + (game.score + 1);
+    document.getElementById('gtext').textContent = game.T.text;
+    document.getElementById('gneed').innerHTML = needHtml(game.T);
+    renderBoard();
+  }
+  function checkGame(res) {
+    if (!game || game.busy || !game.T || !gameDone(res, cur.parts, game.T)) return;
+    game.busy = true; game.score++;
+    document.getElementById('gscore').textContent = game.score;
+    var f = document.getElementById('gflash'); f.hidden = false;
+    setTimeout(function () {
+      if (!game) return;
+      f.hidden = true;
+      if (Date.now() < game.end) nextTask();
+    }, 900);
+  }
+  function endGame() {
+    var n = game.score; stopGame(); stopSpeak();
+    cur = null;
+    app.innerHTML = '<section class="start"><h2>Die Zeit ist um!</h2><p>Du hast so viele Stromkreise gebaut:</p><div class="bigscore">' + n + '</div>' +
+      '<div id="gres"><p class="muted">Bestenliste wird gespeichert …</p></div>' +
+      '<div class="row" style="justify-content:center"><button class="btn main" id="again">Nochmal spielen</button><button class="btn" data-go="start">Zur Startseite</button></div></section>';
+    document.getElementById('again').addEventListener('click', startGame);
+    bindGo();
+    var h = app.querySelector('h2'); h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true });
+    submitScore(n).then(function (d) {
+      var el = document.getElementById('gres'); if (!el) return;
+      var place = placeOf(d.before, n);
+      var msg = !n ? 'Diesmal hat es noch nicht geklappt. Versuch es gleich nochmal!'
+        : place ? '<b>Super, du bist auf Platz ' + place + '!</b>'
+        : 'Du bist diesmal nicht unter den besten 3. Versuch es nochmal!';
+      el.innerHTML = '<p style="font-size:21px">' + msg + '</p><h2 style="font-size:24px">Bestenliste</h2>' + podiumHtml(d.top, n, place) +
+        (d.shared ? '' : '<p class="note">' + (d.failed ? 'Die gemeinsame Bestenliste ist gerade nicht erreichbar. Dein Ergebnis ist auf diesem Gerät gespeichert.' : 'Bestenliste von diesem Gerät.') + '</p>');
+    });
+  }
+
   // ---------- Start ----------
   function viewStart() {
-    stopSpeak();
+    stopSpeak(); stopGame();
     var nDone = store.done.length;
     app.innerHTML = '<section class="start">' +
       '<svg aria-hidden="true" width="260" height="176" viewBox="-30 -80 360 240">' +
@@ -469,6 +680,7 @@
       '<div class="modes">' +
         '<button class="mode" data-go="tasks"><b>Aufgaben</b><span>8 Aufgaben, von leicht bis knifflig' + (nDone ? ' · ' + nDone + ' geschafft' : '') + '</span></button>' +
         '<button class="mode" data-go="free"><b>Frei bauen</b><span>Baue, was du willst, und probiere aus</span></button>' +
+        '<button class="mode game" data-go="game"><b>Mini-Spiel</b><span>Wie viele Stromkreise schaffst du in 2 Minuten?</span></button>' +
       '</div></section>';
     bindGo();
     var h = app.querySelector('h2'); h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true });
@@ -481,6 +693,7 @@
         var g = b.getAttribute('data-go');
         if (g === 'start') viewStart();
         else if (g === 'free') viewFree();
+        else if (g === 'game') viewGameIntro();
         else if (g === 'tasks') { var k = 0; while (store.done.indexOf(k) >= 0 && k < TASKS.length - 1) k++; viewTask(k); }
       });
     });
@@ -510,7 +723,8 @@
   syncSym();
   document.getElementById('home').addEventListener('click', viewStart);
 
-  window.__sim = simulate; window.__tasks = TASKS;
+  window.__sim = simulate; window.__tasks = TASKS; window.__game = function () { return { game: game, cur: cur, done: gameDone, pool: GPOOL }; };
+  window.__render = function () { renderBoard(); };
   viewStart();
 })();
 </script>
