@@ -96,7 +96,7 @@
     <p class="sub">Plus-Aufgaben im Zahlenraum bis 1000</p>
     <div class="card">
       <p class="story">Oh nein! Heiligabend ist bald und der Weihnachtsmann ist noch nicht fertig. Hilf den Wichteln in 7 Stationen!
-      In jeder Station hast du <b>1 Minute</b> Zeit. Löse in dieser Zeit genug Aufgaben, dann geht es weiter.
+      In jeder Station hast du <b>1 Minute und 30 Sekunden</b> Zeit. Löse in dieser Zeit genug Aufgaben, dann geht es weiter.
       Wenn du dich verrechnest, kommt gleich eine neue Aufgabe. Wenn die Zeit abläuft, versuchst du die Station einfach noch einmal.</p>
     </div>
     <div class="levels" id="levels"></div>
@@ -109,7 +109,7 @@
       <div class="big" id="iIcon"></div>
       <h2 id="iTitle" style="margin:0 0 6px;font-size:28px"></h2>
       <p class="story" id="iText"></p>
-      <p class="story" style="margin-top:12px"><b>Ziel: <span id="iGoal"></span> richtige Aufgaben in 1 Minute.</b><br>Beispiel: <span id="iEx"></span></p>
+      <p class="story" style="margin-top:12px"><b>Ziel: <span id="iGoal"></span> richtige Aufgaben in 1:30 Minuten.</b><br>Beispiel: <span id="iEx"></span></p>
       <div class="row">
         <button class="btn ghost" type="button" data-go="map">◀ Zurück</button>
         <button class="btn green" type="button" id="startBtn">Los geht's! ▶</button>
@@ -121,7 +121,7 @@
   <section class="screen" id="sGame">
     <div class="hud">
       <div class="title" id="gTitle"></div>
-      <div class="clock" id="clock">1:00</div>
+      <div class="clock" id="clock">1:30</div>
     </div>
     <div class="bar"><i id="timebar"></i></div>
     <div class="sack" id="sack"></div>
@@ -227,7 +227,7 @@
      text:'Die letzte Station! Hilf dem Weihnachtsmann, alle Geschenke rechtzeitig zu verteilen: Jetzt rechnest du mit zwei großen Zahlen.'}
   ];
   var GIFTS = ['🎁','🧸','🍭','🪀','🚂','🎄','⭐','🍬','🧦','🔔','🪁','🎈','🥨','🍪','⛄'];
-  var TIME = 60;
+  var TIME = 90;
 
   // ---------- Speicher ----------
   function load(){
@@ -251,7 +251,7 @@
       var n=i+1, locked=n>st.open, done=n<st.open || st.best[n]!=null;
       var b=document.createElement('button');
       b.type='button'; b.className='lvl'+(locked?' locked':'')+(done?' done':'');
-      b.innerHTML='<span class="num">'+n+'</span><span class="ic">'+L.icon+'</span><span><b>'+L.name+'</b><small>'+L.goal+' Aufgaben in 1 Minute'+
+      b.innerHTML='<span class="num">'+n+'</span><span class="ic">'+L.icon+'</span><span><b>'+L.name+'</b><small>'+L.goal+' Aufgaben in 1:30 Minuten'+
         (st.best[n]!=null?' · Bestzeit '+st.best[n]+' s':'')+'</small></span>'+(done?'<span class="star">⭐</span>':'');
       b.addEventListener('click', function(){ if(!locked) openIntro(n); });
       box.appendChild(b);
@@ -301,7 +301,7 @@
   function startLevel(n){
     cur=n; var L=LEVELS[n-1]; goal=L.goal; solved=0; wrong=0; lastKey='';
     $('gTitle').textContent=L.icon+' Station '+n+': '+L.name;
-    $('clock').textContent='1:00'; $('clock').classList.remove('low'); $('timebar').style.width='100%';
+    $('clock').textContent='1:30'; $('clock').classList.remove('low'); $('timebar').style.width='100%';
     drawSack(); setNote(''); $('qa').textContent='?'; $('qb').textContent='?'; typed=''; drawAns();
     show('sGame');
     var c=3, ov=$('count'), num=$('countNum');
