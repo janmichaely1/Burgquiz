@@ -41,6 +41,10 @@
   .lvl .ic{font-size:40px;line-height:1;width:52px;text-align:center}
   .lvl b{display:block;font-size:18px}
   .lvl small{display:block;color:#4a566b;font-size:14px;margin-top:2px}
+  .lvl small.need{color:#9e1b2b;font-weight:700;margin-top:6px}.lvl small.need.ok{color:#155c37}
+  .lvl.gate .ic::after{content:none}
+  .lvl small.need .have{white-space:nowrap;font-size:16px}
+  .lvl.locked.gate{opacity:1;filter:none}.lvl.locked.gate .ic{filter:grayscale(1);opacity:.6}
   .lvl .num{position:absolute;top:-10px;left:-8px;background:var(--red);color:#fff;border-radius:50%;width:32px;height:32px;display:grid;place-items:center;font-weight:800;border:3px solid #fff}
   .lvl.done .num{background:var(--green)}
   .lvl .star{position:absolute;right:10px;top:-15px;font-size:24px;line-height:1;background:#fff;border-radius:14px;padding:2px 7px;box-shadow:0 2px 6px rgba(0,0,0,.25);letter-spacing:1px}
@@ -255,14 +259,19 @@
     window.scrollTo(0,0);
   }
 
+  var NEED=7;
+  function goldCount(){ var g=0; for(var n=1;n<LEVELS.length;n++){ var t=st.best[n]; if(t!=null){ var m=medal(t); g+= m==='gold3'?3:(m==='gold2'?2:(m==='gold'?1:0)); } } return g; }
+  function isLocked(n){ return n>st.open || (n===LEVELS.length && goldCount()<NEED); }
+
   function renderMap(){
     var box=$('levels'); box.innerHTML='';
     LEVELS.forEach(function(L,i){
-      var n=i+1, locked=n>st.open, done=n<st.open || st.best[n]!=null;
+      var n=i+1, locked=isLocked(n), done=n<st.open || st.best[n]!=null;
       var b=document.createElement('button');
-      b.type='button'; b.className='lvl'+(locked?' locked':'')+(done?' done':'');
+      b.type='button'; b.className='lvl'+(locked?' locked':'')+(locked&&n<=st.open?' gate':'')+(done?' done':'');
       b.innerHTML='<span class="num">'+n+'</span><span class="ic">'+L.icon+'</span><span><b>'+L.name+'</b><small>'+L.goal+' Aufgaben in 1:30 Minuten'+
-        (st.best[n]!=null?' · Bestzeit '+String(st.best[n]).replace('.',',')+' s':'')+'</small></span>'+
+        (st.best[n]!=null?' · Bestzeit '+String(st.best[n]).replace('.',',')+' s':'')+'</small>'+
+        (n===LEVELS.length?'<small class="need'+(goldCount()>=NEED?' ok':'')+'">'+(goldCount()>=NEED?'✅':'🔒')+' Nur mit mindestens '+NEED+' goldenen Sternen aus den anderen Stationen. <span class="have">Du hast '+goldCount()+' <i class="st gold">★</i></span></small>':'')+'</span>'+
         (st.best[n]!=null?'<span class="star" title="'+MNAME[medal(st.best[n])]+'">'+stars(medal(st.best[n]))+'</span>':'');
       b.addEventListener('click', function(){ if(!locked) openIntro(n); });
       box.appendChild(b);
@@ -278,6 +287,7 @@
 
   var cur=1;
   function openIntro(n){
+    if(isLocked(n)){ renderMap(); show('sMap'); return; }
     cur=n; var L=LEVELS[n-1];
     $('iIcon').textContent=L.icon; $('iTitle').textContent='Station '+n+': '+L.name;
     $('iText').textContent=L.text; $('iGoal').textContent=L.goal; $('iEx').textContent=L.ex;
@@ -379,11 +389,14 @@
           '<p>Letzte Station in <b>'+sek+'</b>.</p><p style="font-size:24px">⭐ Plus-Profi bis 1000 ⭐</p></div>'+
           '<div class="row"><button class="btn ghost" type="button" data-r="again">Nochmal spielen</button><button class="btn green" type="button" data-r="map">Zur Karte</button></div>';
       }else{
-        var N=LEVELS[cur];
+        var N=LEVELS[cur], blocked=isLocked(cur+1);
         h='<h2>Station '+cur+' geschafft!</h2>'+mHtml+
           '<p>Du hast '+goal+' Aufgaben in <b>'+sek+'</b> gelöst.</p>'+
-          '<p>Als Nächstes: '+N.icon+' <b>'+N.name+'</b></p>'+
-          '<div class="row"><button class="btn ghost" type="button" data-r="map">Zur Karte</button><button class="btn green" type="button" data-r="next">Weiter ▶</button></div>';
+          (blocked
+            ? '<p>Für '+N.icon+' <b>'+N.name+'</b> brauchst du mindestens '+NEED+' goldene Sterne aus den anderen Stationen. Du hast <b>'+goldCount()+'</b>.</p><p>Spiele einige Stationen noch einmal und sei schneller!</p>'+
+              '<div class="row"><button class="btn green" type="button" data-r="map">Zur Karte</button></div>'
+            : '<p>Als Nächstes: '+N.icon+' <b>'+N.name+'</b></p>'+
+              '<div class="row"><button class="btn ghost" type="button" data-r="map">Zur Karte</button><button class="btn green" type="button" data-r="next">Weiter ▶</button></div>');
       }
     }else{
       h='<div class="big">⏰</div><h2>Die Zeit ist um!</h2>'+
