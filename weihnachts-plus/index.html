@@ -43,13 +43,12 @@
   .lvl small{display:block;color:#4a566b;font-size:14px;margin-top:2px}
   .lvl .num{position:absolute;top:-10px;left:-8px;background:var(--red);color:#fff;border-radius:50%;width:32px;height:32px;display:grid;place-items:center;font-weight:800;border:3px solid #fff}
   .lvl.done .num{background:var(--green)}
-  .lvl{padding-right:44px}
-  .lvl .star{position:absolute;right:8px;top:6px;font-size:34px;line-height:1}
+  .lvl .star{position:absolute;right:10px;top:-15px;font-size:24px;line-height:1;background:#fff;border-radius:14px;padding:2px 7px;box-shadow:0 2px 6px rgba(0,0,0,.25);letter-spacing:1px}
   .st{display:inline-block;line-height:1;text-shadow:0 1px 0 rgba(0,0,0,.35),0 0 6px rgba(255,255,255,.6)}
   .st.gold{color:#f2b705}.st.silver{color:#a9b4c2}.st.bronze{color:#c47a3a}
   .legend{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;margin-top:12px;font-size:16px;font-weight:700}
   .legend span{display:flex;align-items:center;gap:5px}.legend .st{font-size:26px}
-  .medal{font-size:110px;line-height:1;margin:0 0 4px;animation:spin .7s ease-out}
+  .medal{font-size:90px;white-space:nowrap;line-height:1;margin:0 0 4px;animation:spin .7s ease-out}
   @keyframes spin{from{transform:scale(0) rotate(-180deg)}to{transform:none}}
   .lvl.locked{filter:grayscale(1);opacity:.55;cursor:not-allowed}
   .lvl.locked .ic::after{content:"🔒";font-size:22px;position:absolute;left:44px;top:40px}
@@ -235,8 +234,9 @@
   ];
   var GIFTS = ['🎁','🧸','🍭','🪀','🚂','🎄','⭐','🍬','🧦','🔔','🪁','🎈','🥨','🍪','⛄'];
   var TIME = 90;
-  function medal(t){ return t<60?'gold':(t<75?'silver':'bronze'); }
-  var MNAME={gold:'Goldener Stern',silver:'Silberner Stern',bronze:'Bronzener Stern'};
+  function medal(t){ return t<30?'gold3':(t<45?'gold2':(t<60?'gold':(t<75?'silver':'bronze'))); }
+  var MNAME={gold3:'3 goldene Sterne',gold2:'2 goldene Sterne',gold:'Goldener Stern',silver:'Silberner Stern',bronze:'Bronzener Stern'};
+  function stars(m){ var n=m==='gold3'?3:(m==='gold2'?2:1); var c=m.replace(/\d/,''); return '<i class="st '+c+'">'+'★'.repeat(n)+'</i>'; }
   function fmtS(t){ var s=(Math.round(t*10)/10).toFixed(1).replace('.',','); return s+' Sekunden'; }
 
   // ---------- Speicher ----------
@@ -263,7 +263,7 @@
       b.type='button'; b.className='lvl'+(locked?' locked':'')+(done?' done':'');
       b.innerHTML='<span class="num">'+n+'</span><span class="ic">'+L.icon+'</span><span><b>'+L.name+'</b><small>'+L.goal+' Aufgaben in 1:30 Minuten'+
         (st.best[n]!=null?' · Bestzeit '+String(st.best[n]).replace('.',',')+' s':'')+'</small></span>'+
-        (st.best[n]!=null?'<span class="star st '+medal(st.best[n])+'" title="'+MNAME[medal(st.best[n])]+'">★</span>':'');
+        (st.best[n]!=null?'<span class="star" title="'+MNAME[medal(st.best[n])]+'">'+stars(medal(st.best[n]))+'</span>':'');
       b.addEventListener('click', function(){ if(!locked) openIntro(n); });
       box.appendChild(b);
     });
@@ -366,8 +366,8 @@
     running=false; clearInterval(tick);
     var t=Math.min(TIME, TIME-left()), used=Math.round(t*10)/10, L=LEVELS[cur-1], h='';
     var sek=fmtS(t), md=medal(t), prev=st.best[cur];
-    var mHtml='<div class="medal st '+md+'">★</div><p style="font-size:24px;margin:0"><b>'+MNAME[md]+'!</b></p>'+
-      (md==='gold'?'':'<p style="font-size:16px;color:#4a566b">Für den '+(md==='bronze'?'silbernen Stern brauchst du unter 75':'goldenen Stern brauchst du unter 60')+' Sekunden.</p>')+
+    var mHtml='<div class="medal">'+stars(md)+'</div><p style="font-size:24px;margin:0"><b>'+MNAME[md]+'!</b></p>'+
+      (md.indexOf('gold')===0?'':'<p style="font-size:16px;color:#4a566b">Für den '+(md==='bronze'?'silbernen Stern brauchst du unter 75':'goldenen Stern brauchst du unter 60')+' Sekunden.</p>')+
       (prev!=null && used<prev?'<p style="font-size:17px">🎉 Neue Bestzeit!</p>':'');
     if(won){
       if(prev==null || used<prev) st.best[cur]=used;
