@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Die Wichtel-Werkstatt – Plus bis 1000</title>
+<style>
+  :root{
+    --night:#0f2340; --night2:#1b3a63; --red:#c8283a; --red2:#9e1b2b; --green:#1f7a4a; --green2:#155c37;
+    --gold:#f4c542; --snow:#fdfcf7; --ink:#1d2433;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{
+    font-family:"Trebuchet MS","Segoe UI",Arial,sans-serif;color:var(--ink);
+    background:radial-gradient(ellipse at 50% 0%, #2c5590 0%, var(--night2) 40%, var(--night) 100%) fixed;
+    min-height:100%;overflow-x:hidden;-webkit-user-select:none;user-select:none;
+  }
+  #snow{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+  .flake{position:absolute;top:-20px;color:#fff;opacity:.85;animation:fall linear infinite}
+  @keyframes fall{to{transform:translateY(110vh) translateX(var(--dx))}}
+  .ground{position:fixed;left:0;right:0;bottom:0;height:70px;background:var(--snow);border-radius:50% 50% 0 0/40px 40px 0 0;z-index:0;box-shadow:0 -6px 30px rgba(255,255,255,.25)}
+  .wrap{position:relative;z-index:1;max-width:820px;margin:0 auto;padding:16px 14px 90px}
+  .screen{display:none}
+  .screen.on{display:block;animation:pop .25s ease-out}
+  @keyframes pop{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:none}}
+  h1{color:#fff;text-align:center;font-size:clamp(26px,5vw,40px);margin:6px 0 2px;text-shadow:0 3px 0 var(--red2),0 6px 14px rgba(0,0,0,.4)}
+  .sub{color:#dfe9f7;text-align:center;margin:0 0 16px;font-size:clamp(15px,2.6vw,19px)}
+  .card{background:var(--snow);border-radius:22px;padding:18px;box-shadow:0 10px 30px rgba(0,0,0,.35);border:4px solid #fff}
+  .story{font-size:clamp(16px,2.6vw,19px);line-height:1.45;margin:0}
+  .btn{font:inherit;font-weight:700;border:0;border-radius:16px;padding:14px 22px;font-size:20px;cursor:pointer;color:#fff;background:var(--red);box-shadow:0 5px 0 var(--red2);touch-action:manipulation}
+  .btn:active{transform:translateY(3px);box-shadow:0 2px 0 var(--red2)}
+  .btn.green{background:var(--green);box-shadow:0 5px 0 var(--green2)}
+  .btn.ghost{background:#e8edf5;color:var(--ink);box-shadow:0 5px 0 #b9c3d3}
+  .center{text-align:center}
+
+  /* Level-Karte */
+  .levels{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin-top:16px}
+  .lvl{position:relative;display:flex;gap:12px;align-items:center;text-align:left;background:var(--snow);border:4px solid #fff;border-radius:20px;padding:12px 14px;cursor:pointer;font:inherit;color:var(--ink);box-shadow:0 6px 0 #c9d2e0,0 10px 22px rgba(0,0,0,.3);touch-action:manipulation}
+  .lvl:active{transform:translateY(3px)}
+  .lvl .ic{font-size:40px;line-height:1;width:52px;text-align:center}
+  .lvl b{display:block;font-size:18px}
+  .lvl small{display:block;color:#4a566b;font-size:14px;margin-top:2px}
+  .lvl .num{position:absolute;top:-10px;left:-8px;background:var(--red);color:#fff;border-radius:50%;width:32px;height:32px;display:grid;place-items:center;font-weight:800;border:3px solid #fff}
+  .lvl.done .num{background:var(--green)}
+  .lvl .star{position:absolute;right:10px;top:8px;font-size:20px}
+  .lvl.locked{filter:grayscale(1);opacity:.55;cursor:not-allowed}
+  .lvl.locked .ic::after{content:"🔒";font-size:22px;position:absolute;left:44px;top:40px}
+  .reset{margin-top:26px;text-align:center}
+  .reset button{background:none;border:0;color:#c6d4ea;text-decoration:underline;font:inherit;font-size:14px;cursor:pointer}
+
+  /* Spiel */
+  .hud{display:flex;align-items:center;gap:12px;color:#fff;margin-bottom:10px}
+  .hud .title{flex:1;font-weight:700;font-size:clamp(16px,3vw,21px)}
+  .clock{font-variant-numeric:tabular-nums;font-weight:800;font-size:26px;background:rgba(0,0,0,.25);border-radius:12px;padding:4px 12px;min-width:84px;text-align:center}
+  .clock.low{background:var(--red);animation:blink .5s infinite alternate}
+  @keyframes blink{to{opacity:.7}}
+  .bar{height:14px;background:rgba(255,255,255,.2);border-radius:8px;overflow:hidden;margin-bottom:12px}
+  .bar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--gold),#ffe590);transition:width .2s linear}
+  .sack{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;background:rgba(255,255,255,.12);border-radius:16px;padding:8px;margin-bottom:12px;min-height:50px}
+  .slot{width:38px;height:38px;border-radius:10px;border:2px dashed rgba(255,255,255,.45);display:grid;place-items:center;font-size:26px}
+  .slot.full{border:2px solid var(--gold);background:rgba(244,197,66,.18);animation:drop .35s ease-out}
+  @keyframes drop{from{transform:translateY(-30px) scale(1.4);opacity:0}to{transform:none;opacity:1}}
+  .task{position:relative;text-align:center;padding:18px 10px 14px;transition:background .15s}
+  .task.ok{background:#d8f5e3}
+  .task.bad{background:#fbd9dc;animation:shake .3s}
+  @keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+  .eq{font-size:clamp(36px,9vw,64px);font-weight:800;letter-spacing:1px;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .ans{display:inline-block;min-width:2.6em;border-bottom:6px solid var(--red);color:var(--red2);text-align:center}
+  .ans.empty::after{content:"?";color:#c7ccd6}
+  .note{height:24px;font-size:18px;color:var(--red2);margin-top:6px;font-weight:700}
+  .pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:420px;margin:14px auto 0}
+  .pad button{font:inherit;font-size:30px;font-weight:800;padding:12px 0;border-radius:16px;border:0;background:#fff;color:var(--ink);box-shadow:0 5px 0 #b9c3d3;cursor:pointer;touch-action:manipulation}
+  .pad button:active{transform:translateY(3px);box-shadow:0 2px 0 #b9c3d3}
+  .pad .del{background:#e8edf5;font-size:26px}
+  .pad .go{background:var(--green);color:#fff;box-shadow:0 5px 0 var(--green2)}
+  .count{position:fixed;inset:0;display:none;place-items:center;z-index:5;background:rgba(10,25,50,.55)}
+  .count.on{display:grid}
+  .count span{font-size:140px;font-weight:900;color:#fff;text-shadow:0 6px 0 var(--red2);animation:zoom .9s ease-out}
+  @keyframes zoom{from{transform:scale(2);opacity:0}to{transform:scale(1);opacity:1}}
+  .big{font-size:70px;line-height:1;margin:4px 0 8px}
+  .res h2{margin:4px 0 8px;font-size:28px}
+  .res p{font-size:19px;margin:8px 0}
+  .row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+  .cert{border:6px double var(--gold);background:#fffdf3}
+</style>
+</head>
+<body>
+<div id="snow"></div>
+<div class="ground"></div>
+<div class="wrap">
+
+  <!-- Start / Level-Karte -->
+  <section class="screen on" id="sMap">
+    <h1>🎄 Die Wichtel-Werkstatt 🎄</h1>
+    <p class="sub">Plus-Aufgaben im Zahlenraum bis 1000</p>
+    <div class="card">
+      <p class="story">Oh nein! Heiligabend ist bald und der Weihnachtsmann ist noch nicht fertig. Hilf den Wichteln in 7 Stationen!
+      In jeder Station hast du <b>1 Minute</b> Zeit. Löse in dieser Zeit genug Aufgaben, dann geht es weiter.
+      Wenn du dich verrechnest, kommt gleich eine neue Aufgabe. Wenn die Zeit abläuft, versuchst du die Station einfach noch einmal.</p>
+    </div>
+    <div class="levels" id="levels"></div>
+    <div class="reset"><button type="button" id="resetBtn">Fortschritt löschen</button></div>
+  </section>
+
+  <!-- Level-Intro -->
+  <section class="screen" id="sIntro">
+    <div class="card center">
+      <div class="big" id="iIcon"></div>
+      <h2 id="iTitle" style="margin:0 0 6px;font-size:28px"></h2>
+      <p class="story" id="iText"></p>
+      <p class="story" style="margin-top:12px"><b>Ziel: <span id="iGoal"></span> richtige Aufgaben in 1 Minute.</b><br>Beispiel: <span id="iEx"></span></p>
+      <div class="row">
+        <button class="btn ghost" type="button" data-go="map">◀ Zurück</button>
+        <button class="btn green" type="button" id="startBtn">Los geht's! ▶</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Spiel -->
+  <section class="screen" id="sGame">
+    <div class="hud">
+      <div class="title" id="gTitle"></div>
+      <div class="clock" id="clock">1:00</div>
+    </div>
+    <div class="bar"><i id="timebar"></i></div>
+    <div class="sack" id="sack"></div>
+    <div class="card task" id="taskCard">
+      <div class="eq"><span id="qa"></span> + <span id="qb"></span> = <span class="ans empty" id="ans"></span></div>
+      <div class="note" id="note"></div>
+    </div>
+    <div class="pad" id="pad">
+      <button type="button" data-k="7">7</button><button type="button" data-k="8">8</button><button type="button" data-k="9">9</button>
+      <button type="button" data-k="4">4</button><button type="button" data-k="5">5</button><button type="button" data-k="6">6</button>
+      <button type="button" data-k="1">1</button><button type="button" data-k="2">2</button><button type="button" data-k="3">3</button>
+      <button type="button" class="del" data-k="del">⌫</button><button type="button" data-k="0">0</button><button type="button" class="go" data-k="ok">✔</button>
+    </div>
+  </section>
+
+  <!-- Ergebnis -->
+  <section class="screen" id="sRes">
+    <div class="card center res" id="resCard"></div>
+  </section>
+</div>
+<div class="count" id="count"><span id="countNum">3</span></div>
+
+<script>
+(function(){
+  'use strict';
+  var KEY = 'weihnachts-plus-v1';
+
+  function ri(a,b){ return a + Math.floor(Math.random()*(b-a+1)); }
+  function pick(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+
+  // ---------- Aufgaben je Level (immer a + b, Summe höchstens 1000) ----------
+  // Level 1: volle Hunderter            300 + 400
+  function g1(){ var a=ri(1,9)*100; var b=ri(1,10-a/100)*100; return [a,b]; }
+  // Level 2: Zehnerzahlen, kein Übergang 340 + 50, 340 + 200
+  function g2(){
+    if(Math.random()<0.55){ // HZ0 + Z0, ohne Hunderterübergang
+      var h=ri(1,9), z=ri(1,8), z2=ri(1,9-z); return [h*100+z*10, z2*10];
+    }
+    var h=ri(1,8), z=ri(1,9), h2=ri(1,9-h); return [h*100+z*10, h2*100];
+  }
+  // Level 3: dreistellig + E / Z0 / H00, kein Übergang  342 + 5, 342 + 50, 342 + 300
+  function g3(){
+    var h=ri(1,8), z=ri(1,8), e=ri(1,8), t=Math.random();
+    if(t<0.4) return [h*100+z*10+e, ri(1,9-e)];
+    if(t<0.75) return [h*100+z*10+e, ri(1,9-z)*10];
+    return [h*100+z*10+e, ri(1,9-h)*100];
+  }
+  // Level 4: ein Übergang mit einer kleinen Zahl  347 + 8, 380 + 50
+  function g4(){
+    if(Math.random()<0.55){ // Zehnerübergang
+      var h=ri(1,9), z=ri(0,8), e=ri(2,9), e2=ri(10-e,9); return [h*100+z*10+e, e2];
+    }
+    var h=ri(1,8), z=ri(2,9), z2=ri(10-z,9); // Hunderterübergang
+    if(Math.random()<0.4){ var e=ri(1,9); return [h*100+z*10+e, z2*10]; }
+    return [h*100+z*10, z2*10];
+  }
+  // Level 5: dreistellig + zwei-/dreistellig, ohne Übergang  324 + 152, 324 + 52
+  function g5(){
+    var h=ri(1,7), z=ri(1,8), e=ri(1,8);
+    var e2=ri(1,9-e), z2=ri(1,9-z);
+    if(Math.random()<0.4) return [h*100+z*10+e, z2*10+e2];
+    var h2=ri(1,9-h); return [h*100+z*10+e, h2*100+z2*10+e2];
+  }
+  // Level 6: genau ein Übergang  457 + 38, 263 + 54, 370 + 250
+  function g6(){
+    var t=Math.random();
+    if(t<0.4){ // Zehnerübergang, HZE + ZE
+      var h=ri(1,8), z=ri(0,7), e=ri(2,9), e2=ri(10-e,9), z2=ri(1,8-z); return [h*100+z*10+e, z2*10+e2];
+    }
+    if(t<0.75){ // Hunderterübergang, HZE + ZE
+      var h=ri(1,8), z=ri(2,9), e=ri(0,8), z2=ri(10-z,9), e2=ri(1,9-e); return [h*100+z*10+e, z2*10+e2];
+    }
+    var h=ri(1,7), z=ri(2,9), z2=ri(10-z,9), h2=ri(1,8-h); // HZ0 + HZ0
+    return [h*100+z*10, h2*100+z2*10];
+  }
+  // Level 7: dreistellig + dreistellig mit Übergang  457 + 286, 268 + 154, 348 + 225
+  function g7(){
+    for(;;){
+      var a=ri(101,799), b=ri(101,899);
+      if(a%10===0 || b%10===0) continue;
+      if(a+b>1000) continue;
+      var ue1 = (a%10)+(b%10)>=10;
+      var ue2 = (Math.floor(a/10)%10)+(Math.floor(b/10)%10)+(ue1?1:0)>=10;
+      if(!(ue1||ue2)) continue;
+      return [a,b];
+    }
+  }
+
+  var LEVELS = [
+    {icon:'🧝', name:'Die Wichtel-Werkstatt', goal:10, gen:g1, ex:'300 + 400',
+     text:'Die Wichtel haben ihre Spielzeuge durcheinander gebracht. Zähle die Hunderter zusammen und hilf beim Aufräumen.'},
+    {icon:'🍪', name:'Die Lebkuchen-Bäckerei', goal:10, gen:g2, ex:'340 + 50',
+     text:'Im Ofen backen Lebkuchen. Rechne mit Zehnerzahlen, damit kein Blech anbrennt.'},
+    {icon:'🎁', name:'Das Geschenke-Lager', goal:10, gen:g3, ex:'342 + 5',
+     text:'Die Geschenke müssen gezählt werden. Pass genau auf, welche Stelle sich ändert.'},
+    {icon:'🦌', name:'Der Rentier-Stall', goal:10, gen:g4, ex:'347 + 8',
+     text:'Die Rentiere haben Hunger. Jetzt kommen Aufgaben, bei denen du über den nächsten Zehner oder Hunderter rechnest.'},
+    {icon:'🛷', name:'Die Schlitten-Rampe', goal:10, gen:g5, ex:'324 + 152',
+     text:'Der Schlitten wird beladen. Rechne zwei große Zahlen zusammen, Stelle für Stelle.'},
+    {icon:'🌌', name:'Das Nordlicht', goal:12, gen:g6, ex:'457 + 38',
+     text:'Der Schlitten fliegt durch das Nordlicht. Jetzt brauchst du 12 richtige Aufgaben, alle mit einem Übergang.'},
+    {icon:'🎅', name:'Heiligabend', goal:15, gen:g7, ex:'457 + 286',
+     text:'Die letzte Station! Hilf dem Weihnachtsmann, alle Geschenke rechtzeitig zu verteilen: 15 richtige Aufgaben mit großen Zahlen.'}
+  ];
+  var GIFTS = ['🎁','🧸','🍭','🪀','🚂','🎄','⭐','🍬','🧦','🔔','🪁','🎈','🥨','🍪','⛄'];
+  var TIME = 60;
+
+  // ---------- Speicher ----------
+  function load(){
+    try{ var s=JSON.parse(localStorage.getItem(KEY)); if(s && typeof s.open==='number') return s; }catch(e){}
+    return {open:1, best:{}};
+  }
+  function save(){ try{ localStorage.setItem(KEY, JSON.stringify(st)); }catch(e){} }
+  var st = load();
+
+  // ---------- Bildschirme ----------
+  function $(id){ return document.getElementById(id); }
+  function show(id){
+    var s=document.querySelectorAll('.screen');
+    for(var i=0;i<s.length;i++) s[i].classList.toggle('on', s[i].id===id);
+    window.scrollTo(0,0);
+  }
+
+  function renderMap(){
+    var box=$('levels'); box.innerHTML='';
+    LEVELS.forEach(function(L,i){
+      var n=i+1, locked=n>st.open, done=n<st.open || st.best[n]!=null;
+      var b=document.createElement('button');
+      b.type='button'; b.className='lvl'+(locked?' locked':'')+(done?' done':'');
+      b.innerHTML='<span class="num">'+n+'</span><span class="ic">'+L.icon+'</span><span><b>'+L.name+'</b><small>'+L.goal+' Aufgaben in 1 Minute'+
+        (st.best[n]!=null?' · Bestzeit '+st.best[n]+' s':'')+'</small></span>'+(done?'<span class="star">⭐</span>':'');
+      b.addEventListener('click', function(){ if(!locked) openIntro(n); });
+      box.appendChild(b);
+    });
+    var rb=$('resetBtn'); rb.textContent='Fortschritt löschen'; rb.dataset.arm='';
+  }
+  $('resetBtn').addEventListener('click', function(){
+    var rb=this;
+    if(rb.dataset.arm){ st={open:1,best:{}}; save(); renderMap(); return; }
+    rb.dataset.arm='1'; rb.textContent='Wirklich alles löschen? Nochmal tippen!';
+    setTimeout(function(){ if(rb.dataset.arm){ rb.dataset.arm=''; rb.textContent='Fortschritt löschen'; } }, 4000);
+  });
+
+  var cur=1;
+  function openIntro(n){
+    cur=n; var L=LEVELS[n-1];
+    $('iIcon').textContent=L.icon; $('iTitle').textContent='Station '+n+': '+L.name;
+    $('iText').textContent=L.text; $('iGoal').textContent=L.goal; $('iEx').textContent=L.ex;
+    show('sIntro');
+  }
+  document.querySelectorAll('[data-go="map"]').forEach(function(b){ b.addEventListener('click', function(){ renderMap(); show('sMap'); }); });
+  $('startBtn').addEventListener('click', function(){ startLevel(cur); });
+
+  // ---------- Spiel ----------
+  var running=false, solved=0, goal=10, a=0, b=0, typed='', endAt=0, tick=null, lastKey='', noteT=null, wrong=0;
+
+  function newTask(){
+    var L=LEVELS[cur-1], p, k, tries=0;
+    do{ p=L.gen(); k=p[0]+'+'+p[1]; tries++; }while(k===lastKey && tries<20);
+    lastKey=k; a=p[0]; b=p[1]; typed='';
+    $('qa').textContent=a; $('qb').textContent=b; drawAns();
+  }
+  function drawAns(){ var e=$('ans'); e.textContent=typed; e.classList.toggle('empty', typed===''); }
+  function drawSack(){
+    var s=$('sack'); s.innerHTML='';
+    for(var i=0;i<goal;i++){
+      var d=document.createElement('span'); d.className='slot'+(i<solved?' full':'');
+      d.textContent=i<solved?GIFTS[i%GIFTS.length]:''; s.appendChild(d);
+    }
+  }
+  function flash(cls){
+    var c=$('taskCard'); c.classList.remove('ok','bad'); void c.offsetWidth; c.classList.add(cls);
+    setTimeout(function(){ c.classList.remove(cls); }, 350);
+  }
+  function setNote(t){ clearTimeout(noteT); $('note').textContent=t; if(t) noteT=setTimeout(function(){ $('note').textContent=''; }, 1600); }
+
+  function startLevel(n){
+    cur=n; var L=LEVELS[n-1]; goal=L.goal; solved=0; wrong=0; lastKey='';
+    $('gTitle').textContent=L.icon+' Station '+n+': '+L.name;
+    $('clock').textContent='1:00'; $('clock').classList.remove('low'); $('timebar').style.width='100%';
+    drawSack(); setNote(''); $('qa').textContent='?'; $('qb').textContent='?'; typed=''; drawAns();
+    show('sGame');
+    var c=3, ov=$('count'), num=$('countNum');
+    ov.classList.add('on'); num.textContent=c;
+    var iv=setInterval(function(){
+      c--;
+      if(c>0){ num.textContent=c; num.style.animation='none'; void num.offsetWidth; num.style.animation=''; }
+      else{ clearInterval(iv); ov.classList.remove('on'); go(); }
+    }, 800);
+  }
+  function go(){
+    running=true; endAt=Date.now()+TIME*1000; newTask();
+    clearInterval(tick); tick=setInterval(update, 100); update();
+  }
+  function left(){ return Math.max(0,(endAt-Date.now())/1000); }
+  function update(){
+    var l=left(), s=Math.ceil(l);
+    $('clock').textContent=Math.floor(s/60)+':'+('0'+(s%60)).slice(-2);
+    $('clock').classList.toggle('low', s<=10);
+    $('timebar').style.width=(l/TIME*100)+'%';
+    if(l<=0) finish(false);
+  }
+  function check(){
+    if(!running || typed==='') return;
+    if(parseInt(typed,10)===a+b){
+      solved++; flash('ok'); drawSack();
+      if(solved>=goal){ finish(true); return; }
+      newTask();
+    }else{
+      // falsch: alte Aufgabe weg, sofort neue Aufgabe, Eingabe sofort wieder möglich
+      wrong++; flash('bad'); setNote('Leider falsch – hier kommt eine neue Aufgabe!');
+      newTask();
+    }
+  }
+  function press(k){
+    if(!running) return;
+    if(k==='ok'){ check(); return; }
+    if(k==='del'){ typed=typed.slice(0,-1); drawAns(); return; }
+    if(/^\d$/.test(k) && typed.length<4){ if(typed==='0') typed=''; typed+=k; drawAns(); }
+  }
+  $('pad').addEventListener('click', function(e){ var t=e.target.closest('button'); if(t) press(t.dataset.k); });
+  document.addEventListener('keydown', function(e){
+    if(!running) return;
+    if(/^\d$/.test(e.key)) press(e.key);
+    else if(e.key==='Backspace'){ e.preventDefault(); press('del'); }
+    else if(e.key==='Enter'){ e.preventDefault(); press('ok'); }
+  });
+
+  function finish(won){
+    if(!running) return;
+    running=false; clearInterval(tick);
+    var used=Math.min(TIME, Math.max(1, Math.round(TIME-left()))), L=LEVELS[cur-1], h='';
+    var sek=used===1?'1 Sekunde':used+' Sekunden';
+    if(won){
+      if(st.best[cur]==null || used<st.best[cur]) st.best[cur]=used;
+      if(st.open<cur+1) st.open=Math.min(cur+1, LEVELS.length+1);
+      save();
+      if(cur===LEVELS.length){
+        h='<div class="cert card" style="box-shadow:none"><div class="big">🎅🎄🎁</div><h2>Frohe Weihnachten!</h2>'+
+          '<p>Du hast alle 7 Stationen geschafft. Dank dir kommen alle Geschenke pünktlich an!</p>'+
+          '<p>Letzte Station in <b>'+sek+'</b>.</p><p style="font-size:24px">⭐ Plus-Profi bis 1000 ⭐</p></div>'+
+          '<div class="row"><button class="btn ghost" type="button" data-r="again">Nochmal spielen</button><button class="btn green" type="button" data-r="map">Zur Karte</button></div>';
+      }else{
+        var N=LEVELS[cur];
+        h='<div class="big">🎉</div><h2>Station '+cur+' geschafft!</h2>'+
+          '<p>Du hast '+goal+' Aufgaben in <b>'+sek+'</b> gelöst.</p>'+
+          '<p>Als Nächstes: '+N.icon+' <b>'+N.name+'</b></p>'+
+          '<div class="row"><button class="btn ghost" type="button" data-r="map">Zur Karte</button><button class="btn green" type="button" data-r="next">Weiter ▶</button></div>';
+      }
+    }else{
+      h='<div class="big">⏰</div><h2>Die Zeit ist um!</h2>'+
+        '<p>Du hattest <b>'+solved+' von '+goal+'</b> Aufgaben richtig.</p>'+
+        '<p>'+(goal-solved<=2?'Ganz knapp! ':'')+'Versuche die Station noch einmal. Du schaffst das!</p>'+
+        '<div class="row"><button class="btn ghost" type="button" data-r="map">Zur Karte</button><button class="btn" type="button" data-r="again">Nochmal versuchen ↻</button></div>';
+    }
+    $('resCard').innerHTML=h; show('sRes');
+  }
+  $('resCard').addEventListener('click', function(e){
+    var t=e.target.closest('[data-r]'); if(!t) return;
+    var r=t.dataset.r;
+    if(r==='map'){ renderMap(); show('sMap'); }
+    else if(r==='again') startLevel(cur);
+    else if(r==='next') openIntro(cur+1);
+  });
+
+  // ---------- Schnee ----------
+  (function(){
+    var box=$('snow'), n=window.innerWidth<600?22:38;
+    for(var i=0;i<n;i++){
+      var f=document.createElement('span'); f.className='flake'; f.textContent=Math.random()<.5?'❄':'•';
+      f.style.left=Math.random()*100+'vw'; f.style.fontSize=(8+Math.random()*16)+'px';
+      f.style.animationDuration=(7+Math.random()*9)+'s'; f.style.animationDelay=(-Math.random()*15)+'s';
+      f.style.setProperty('--dx',(Math.random()*80-40)+'px'); box.appendChild(f);
+    }
+  })();
+
+  window.__WP={LEVELS:LEVELS};
+  renderMap();
+})();
+</script>
+</body>
+</html>
