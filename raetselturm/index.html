@@ -421,10 +421,53 @@ G.cookies = d => {
   return mk(`${ns.join(', ').replace(/, ([^,]*)$/, ' und $1')} haben schon Kekse bekommen (siehe Bild). Jetzt werden die übrigen <b>${R} Kekse</b> so verteilt, dass am Ende alle drei gleich viele haben. Wie viele der ${R} Kekse bekommt ${ns[0]}?`, img, ans, [F, R / 3 | 0, ans + 1, ans - 1, F - have[1]]);
 };
 
+// Drachenbabys füttern und ordnen
+const DRB = [['Funki', 28], ['Glut', 2], ['Rubi', 285], ['Zisch', 130], ['Pip', 200]];
+const berry = (x, y) => `<circle cx="${x}" cy="${y}" r="5.6" fill="#e2413b" stroke="#8c1d18" stroke-width="1"/><circle cx="${x - 1.7}" cy="${y - 1.7}" r="1.6" fill="#ffb3ad"/>`;
+const babyDr = (x, y, h) => `<g transform="translate(${x},${y})"><path d="M-14,4 Q-26,6 -28,-4" stroke="hsl(${h},70%,42%)" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M-4,-8 Q-8,-24 4,-26 Q4,-14 8,-8Z" fill="hsl(${h},60%,72%)" stroke="hsl(${h},55%,28%)" stroke-width="1.2"/><ellipse cx="0" cy="2" rx="14" ry="10" fill="hsl(${h},72%,52%)" stroke="hsl(${h},55%,28%)" stroke-width="1.4"/><ellipse cx="2" cy="6" rx="8" ry="4" fill="#ffe08a"/><circle cx="13" cy="-10" r="9" fill="hsl(${h},72%,52%)" stroke="hsl(${h},55%,28%)" stroke-width="1.4"/><circle cx="16" cy="-12" r="2.6" fill="#fff"/><circle cx="16.8" cy="-12" r="1.4" fill="#222"/><path d="M10,-18 l-2,-6 l5,3Z M15,-19 l1,-6 l3,5Z" fill="#ffd25a"/></g>`;
+const bowl = (x, y, n) => `<ellipse cx="${x}" cy="${y}" rx="11" ry="5" fill="#c0392b"/><path d="M${x - 14},${y} h28 q-2,13 -14,13 q-12,0 -14,-13Z" fill="#b07a45" stroke="#6b4320" stroke-width="1.3"/><text x="${x}" y="${y + 10}" font-size="11" font-weight="900" text-anchor="middle" fill="#fff">${n}</text>`;
+const fapple = (x, y) => `<circle cx="${x}" cy="${y}" r="9.5" fill="#ff7a1a" stroke="#a3410a" stroke-width="1.3"/><path d="M${x - 3},${y - 3} q3,-6 6,0" stroke="#ffd25a" stroke-width="1.6" fill="none"/><path d="M${x},${y - 8} q2,-4 5,-4" stroke="#5b3a1a" stroke-width="2" fill="none"/>`;
+const orderOpts = (t, img, names, tot) => {
+  const ord = names.slice().sort((p, q) => tot[p] - tot[q]), f = a => a.join(' → ');
+  const sw = (a, i) => { a = a.slice(); [a[i], a[i + 1]] = [a[i + 1], a[i]]; return a; };
+  let gi = 0; for (let i = 1; i < ord.length - 1; i++) if (tot[ord[i + 1]] - tot[ord[i]] < tot[ord[gi + 1]] - tot[ord[gi]]) gi = i;
+  const c = [sw(ord, gi), ord.slice().reverse(), ...[0, 1, 2].filter(i => i !== gi).map(i => sw(ord, i))];
+  return mk(t, img, f(ord), c.map(f));
+};
 G.double = d => {
-  const n = ri(3, d === 3 ? 4 : 5), x = d === 1 ? 5 * ri(2, 6) : 10 * ri(1, d === 3 ? 3 : 4), f = d === 3 ? 3 : 2, T = (n - 1 + f) * x;
-  const ans = f * x;
-  return mk(`Mathematicus füttert seine ${n} Drachenbabys mit genau ${T} Gramm Feuerbeeren. Das kleinste Drachenbaby muss noch wachsen. Es bekommt ${f === 2 ? 'doppelt' : 'dreimal'} so viel wie jedes andere. Wie viel Gramm bekommt das kleinste?`, '', ans, [x, Math.round(T / n), ans + x, Math.round(2 * T / n)], v => v + ' g');
+  const team = shuf(DRB).slice(0, 4), names = team.map(x => x[0]), tot = {};
+  const head = 'Mathematicus füttert seine vier Drachenbabys mit Feuerbeeren.';
+  const ask = ' Ordne die Drachenbabys von den <b>wenigsten</b> Beeren bis zu den <b>meisten</b> Beeren.';
+  let meals, A = 0;
+  for (let tries = 0; ; tries++) {
+    if (d === 1) meals = names.map(() => { const k = ri(1, 3), per = ri(3, 6), l = k === 1 ? ri(3, 7) : ri(0, 3); return { k, per, l, a: 0 }; });
+    else if (d === 2) { A = ri(3, 5); meals = names.map(() => ({ k: 0, per: 0, a: ri(1, 3), l: ri(0, 7) })); }
+    else { const x = ri(4, 8), g = x + ri(3, 6), r = 2 * x, z = (Math.random() < .5 ? g : r) - ri(1, 3); meals = [x, g, r, z].map(v => ({ v })); }
+    meals.forEach((m, i) => tot[names[i]] = m.v ?? m.k * m.per + m.l + m.a * A);
+    const vals = Object.values(tot).sort((p, q) => p - q);
+    const gaps = vals.slice(1).map((v, i) => v - vals[i]);
+    if (Math.min(...gaps) < 1) continue;
+    if (d === 2) { // Falle: wer die meisten Äpfel hat, hat nicht die meisten Beeren
+      const mostA = names.reduce((p, q) => meals[names.indexOf(q)].a > meals[names.indexOf(p)].a ? q : p);
+      if (tot[mostA] === vals[3] && tries < 200) continue;
+    }
+    if (Math.min(...gaps) > 3 && tries < 200) continue;
+    break;
+  }
+  const cols = names.map((n, i) => {
+    const x = 50 + i * 100, m = meals[i], h = team[i][1];
+    let food = '';
+    if (d === 1) { for (let j = 0; j < m.k; j++) food += bowl(x - (m.k - 1) * 16 + j * 32, 112, m.per); for (let j = 0; j < m.l; j++) food += berry(x - (Math.min(m.l, 4) - 1) * 6.5 + (j % 4) * 13, 140 + Math.floor(j / 4) * 13); }
+    if (d === 2) { for (let j = 0; j < m.a; j++) food += fapple(x - (m.a - 1) * 11 + j * 22, 110); for (let j = 0; j < m.l; j++) food += berry(x - (Math.min(m.l, 4) - 1) * 6.5 + (j % 4) * 13, 135 + Math.floor(j / 4) * 13); }
+    return `${babyDr(x - 4, 52, h)}<text x="${x}" y="86" font-size="14" font-weight="800" text-anchor="middle" fill="#3b2a1a">${n}</text>${food}`;
+  }).join('');
+  const img = svg(400, d === 3 ? 96 : 162, cols);
+  if (d === 1) return orderOpts(`${head} Im Bild siehst du, was jedes Drachenbaby bekommt. Auf jeder Schale steht, wie viele Beeren darin liegen.${ask}`, img, names, tot);
+  if (d === 2) return orderOpts(`${head} Ein <b>Feuerapfel</b> macht so satt wie <b>${A} Beeren</b>. Im Bild siehst du Äpfel und Beeren für jedes Drachenbaby.${ask}`, img, names, tot);
+  const [N1, N2, N3, N4] = names, [x, g, r, z] = meals.map(m => m.v);
+  const zRef = (g - z >= 1 && g - z <= 3) ? `${g - z} ${g - z === 1 ? 'Beere' : 'Beeren'} weniger als ${N2}` : `${r - z} ${r - z === 1 ? 'Beere' : 'Beeren'} weniger als ${N3}`;
+  const clues = [`${N1} bekommt ${x} Beeren.`, `${N2} bekommt ${g - x} Beeren mehr als ${N1}.`, `${N3} bekommt doppelt so viele wie ${N1}.`, `${N4} bekommt ${zRef}.`];
+  return orderOpts(`${head} ${clues.join(' ')}${ask}`, img, names, tot);
 };
 
 G.combo = d => {
