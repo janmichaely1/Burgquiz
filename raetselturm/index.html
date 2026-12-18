@@ -978,6 +978,15 @@ function decide() {
   }
   const b = base(L);
   if (L === b) return dialog(`<div class="wiz">🦉</div><h2 class="wrong">Leider nicht richtig.</h2><p>Richtig wäre gewesen:</p>${solHTML()}<p>Auf Ebene ${L} fällst du nicht hinunter. Du bekommst ein neues Rätsel.</p><div class="row"><button data-act="close" type="button">Neues Rätsel</button></div>`, next);
+  const nd = (S.dragons || []).length;
+  if (nd && Math.random() < Math.min(1, nd * .1)) { // Rettung durch einen Drachen: 10 % pro Drache
+    const d = pick(S.dragons); busy = true;
+    rescueFx(d.h, (L - 1) % 10).then(() => {
+      busy = false;
+      dialog(`<div class="wiz">🐉</div><h2 class="right">Gerettet!</h2><p>Der Boden unter dir hat gewackelt, aber dein Drache hat dich im letzten Moment aufgefangen. Du bleibst auf <b>Ebene ${L}</b>!</p><p>Richtig wäre gewesen:</p>${solHTML()}<div class="row"><button data-act="close" type="button">Neues Rätsel</button></div>`, next);
+    });
+    return;
+  }
   S.level = b; save();
   const kind = Math.floor(Math.random() * 3);
   const TXT = [
@@ -989,6 +998,26 @@ function decide() {
     busy = false; shownLevel = b; drawTower();
     dialog(`<div class="wiz">${TXT[0]}</div><h2 class="wrong">${TXT[1]}</h2><p>${TXT[2]}</p><p>Richtig wäre gewesen:</p>${solHTML()}<div class="row"><button data-act="close" type="button">Wieder hinaufklettern</button></div>`, next);
   });
+}
+
+// ---------- Rettung durch Drachen ----------
+async function rescueFx(h, cur) {
+  const k = $('kid'); if (!k || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const tb = document.querySelector('.towerbox').getBoundingClientRect();
+  if (tb.bottom < 80 || tb.top > innerHeight - 120) { document.querySelector('.towerbox').scrollIntoView({ behavior: 'smooth', block: 'center' }); await wait(500); }
+  k.classList.remove('fall'); k.style.transition = 'none';
+  const X = 168, y0 = FY(cur) + 50, T = (x, y, r = 0) => ({ transform: `translate(${x}px,${y}px) rotate(${r}deg)` });
+  fxAdd(`<ellipse class="door" cx="${X}" cy="${y0 + 1}" rx="22" ry="6" fill="#120c06" stroke="#6b4a2b" stroke-width="2"/>`, 2600);
+  say(X - 40, y0 - 62, 'Huch?!', 800);
+  await k.animate([T(X, y0), T(X, y0 + 14, -15), T(X, y0 + 22, 12)], { duration: 600, fill: 'forwards', easing: 'ease-in' }).finished;
+  const dg = fxAdd(`<g class="rescuer">${dragonSVG(h)}</g>`, 0), dr = dg.firstChild;
+  await dr.animate([{ transform: `translate(250px,${y0 - 140}px) scale(-.9,.9)` }, { transform: `translate(${X + 4}px,${y0 + 6}px) scale(-.9,.9)` }], { duration: 650, easing: 'ease-out', fill: 'forwards' }).finished;
+  const r = k.getBoundingClientRect(); burst({ getBoundingClientRect: () => r }, 16, [`hsl(${h},90%,70%)`, '#ffc83d', '#fff3b0']);
+  say(X - 44, y0 - 66, 'Gerettet!', 1400);
+  await Promise.all([
+    k.animate([T(X, y0 + 22, 12), T(X, y0 - 20, 0), T(X, y0)], { duration: 900, fill: 'forwards', easing: 'ease-in-out' }).finished,
+    dr.animate([{ transform: `translate(${X + 4}px,${y0 + 6}px) scale(-.9,.9)` }, { transform: `translate(${X + 4}px,${y0 - 34}px) scale(-.9,.9)` }, { transform: `translate(260px,${y0 - 120}px) scale(.9,.9)`, opacity: 0 }], { duration: 1300, fill: 'forwards' }).finished]);
+  dg.remove(); await wait(300);
 }
 
 // ---------- Fall-Effekte: 0 Falltür, 1 Knall, 2 Weglaufen ----------
