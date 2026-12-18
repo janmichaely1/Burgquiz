@@ -261,8 +261,8 @@ const hm = x => `${Math.floor(x / 60)}:${String(x % 60).padStart(2, '0')} Uhr`;
 G.clock = d => {
   if (d === 0) { const h = ri(8, 11), k = ri(1, 3), e = (h + k) * 60; return mk(`Es ist Vormittag. Die Uhr zeigt, wann Mathematicus den Zaubertrank aufsetzt. Der Trank muss <b>${k} Stunde${k > 1 ? 'n' : ''}</b> kochen. Wann ist er fertig?`, clockSVG(h, 0), e, [e + 60, e - 60, e + 30, (h + k + 1) * 60 + 30, h * 60 + 30], hm); }
   const pm = Math.random() < .5, h = pm ? ri(13, 17) : ri(8, 11);
-  const m = d === 1 ? pick([0, 30]) : d === 2 ? pick([0, 15, 30, 45]) : pick([5, 10, 20, 25, 35, 40, 50, 55]);
-  const dur = d === 1 ? pick([30, 60, 120]) : d === 2 ? pick([45, 75, 90, 105]) : pick([85, 95, 125, 140, 155]);
+  const m = d === 1 ? pick([0, 30]) : d === 2 ? pick([0, 15, 30, 45]) : pick([10, 20, 40, 50]);
+  const dur = d === 1 ? pick([30, 60, 120]) : d === 2 ? pick([45, 75, 90, 105]) : pick([70, 80, 100, 110]);
   const st = h * 60 + m, e = st + dur;
   const durTxt = dur < 60 ? `${dur} Minuten` : dur % 60 ? `${Math.floor(dur / 60)} Stunde${dur >= 120 ? 'n' : ''} und ${dur % 60} Minuten` : `${dur / 60} Stunde${dur >= 120 ? 'n' : ''}`;
   return mk(`Es ist ${pm ? 'Nachmittag' : 'Vormittag'}. Die Uhr zeigt, wann Mathematicus den Zaubertrank aufsetzt. Der Trank muss <b>${durTxt}</b> kochen. Wann ist er fertig?`, clockSVG(h, m), e, [e + 15, e - 15, e + 60, e - 60, e + 30, e + 5], hm);
@@ -283,7 +283,7 @@ G.week = d => {
   const t = ri(0, 6);
   if (d === 1) { const n = ri(2, 5), a = (t + n) % 7; return mk(`Heute ist <b>${DAYS[t]}</b>. Welcher Wochentag ist in ${n} Tagen?`, '', DAYS[a], [DAYS[(a + 1) % 7], DAYS[(a + 6) % 7], DAYS[(a + 2) % 7], DAYS[t]]); }
   if (d === 2) { const n = ri(8, 13), back = Math.random() < .4, a = ((back ? t - n : t + n) % 7 + 7) % 7; return mk(`Heute ist <b>${DAYS[t]}</b>. Welcher Wochentag ${back ? `war vor ${n} Tagen` : `ist in ${n} Tagen`}?`, '', DAYS[a], [DAYS[(a + 1) % 7], DAYS[(a + 6) % 7], DAYS[(a + 2) % 7], DAYS[(a + 5) % 7]]); }
-  const mon = pick(['März', 'Mai', 'Juni', 'Oktober']), d1 = ri(1, 9), d2 = d1 + ri(12, 20), a = (t + d2 - d1) % 7;
+  const mon = pick(['März', 'Mai', 'Juni', 'Oktober']), d1 = ri(1, 9), d2 = d1 + ri(7, 14), a = (t + d2 - d1) % 7;
   return mk(`Der ${d1}. ${mon} ist ein <b>${DAYS[t]}</b>. Welcher Wochentag ist der ${d2}. ${mon}?`, '', DAYS[a], [DAYS[(a + 1) % 7], DAYS[(a + 6) % 7], DAYS[(a + 2) % 7], DAYS[(a + 5) % 7]]);
 };
 
@@ -396,7 +396,7 @@ G.sym = d => {
 
 G.coins = d => {
   if (d === 1) { const k = ri(3, 5), t = ri(2, 4), c = ri(1, 4), ans = t * k + c; return mk(`Ein Goldtaler ist so viel wert wie ${k} Kupfermünzen. Wie viele Kupfermünzen sind ${t} Goldtaler und ${c} ${c > 1 ? 'Kupfermünzen' : 'Kupfermünze'} wert?`, '', ans, [t + k + c, t * k, (t + c) * k, ans + 1]); }
-  const s = ri(2, 4), g = ri(2, 3), G_ = ri(1, 3), S = ri(1, 3), K = ri(0, 4), ans = G_ * g * s + S * s + K;
+  const s = ri(2, 3), g = 2, G_ = ri(1, 2), S = ri(1, 2), K = ri(0, 3), ans = G_ * g * s + S * s + K;
   return mk(`1 Silbermünze ist ${s} Kupfermünzen wert. 1 Goldmünze ist ${g} Silbermünzen wert. Wie viele Kupfermünzen sind ${G_} Gold-, ${S} Silber- und ${K} Kupfermünzen wert?`, '', ans, [G_ * g + S * s + K, (G_ + S) * s + K, ans + s, ans - s, G_ + S + K]);
 };
 
@@ -410,7 +410,7 @@ G.cookies = d => {
 };
 
 G.double = d => {
-  const n = ri(4, 7), x = ri(3, 9) * (d === 1 ? 5 : 10), f = d === 3 ? 3 : 2, T = (n - 1 + f) * x;
+  const n = ri(3, d === 3 ? 4 : 5), x = d === 1 ? 5 * ri(2, 6) : 10 * ri(1, d === 3 ? 3 : 4), f = d === 3 ? 3 : 2, T = (n - 1 + f) * x;
   const ans = f * x;
   return mk(`Mathematicus füttert seine ${n} Drachenbabys mit genau ${T} Gramm Feuerbeeren. Das kleinste Drachenbaby muss noch wachsen. Es bekommt ${f === 2 ? 'doppelt' : 'dreimal'} so viel wie jedes andere. Wie viel Gramm bekommt das kleinste?`, '', ans, [x, Math.round(T / n), ans + x, Math.round(2 * T / n)], v => v + ' g');
 };
@@ -418,12 +418,12 @@ G.double = d => {
 G.combo = d => {
   if (d === 1) { const h = ri(2, 4), c = ri(2, 4); return mk(`Ein Zauberlehrling hat ${h} verschiedene Hüte und ${c} verschiedene Umhänge. Er zieht immer einen Hut und einen Umhang an. Wie viele verschiedene Kombinationen gibt es?`, '', h * c, [h + c, h * c + 1, h * c - 1, 2 * (h + c)]); }
   if (d === 2) { const h = 2, c = ri(2, 3), w = ri(2, 3); return mk(`Ein Lehrling hat ${h} Hüte, ${c} Umhänge und ${w} Zauberstäbe, alle verschieden. Er nimmt immer einen Hut, einen Umhang und einen Zauberstab. Wie viele verschiedene Möglichkeiten gibt es?`, '', h * c * w, [h + c + w, h * c + w, h * c * w + 2, h * c * w - 2]); }
-  const n = ri(4, 6), ans = n * (n - 1) / 2, f = ['rot', 'gelb', 'blau', 'weiß', 'lila', 'orange'].slice(0, n);
+  const n = ri(4, 5), ans = n * (n - 1) / 2, f = ['rot', 'gelb', 'blau', 'weiß', 'lila', 'orange'].slice(0, n);
   return mk(`Im Turmgarten blühen ${n} Zauberblumen: ${f.join(', ')}. Mathematicus pflückt genau 2 verschiedene für einen Strauß. Wie viele verschiedene Sträuße sind möglich?`, '', ans, [n * (n - 1), n, ans + 1, ans - 1, 2 * n]);
 };
 
 G.magic = d => {
-  let M = [[2, 7, 6], [9, 5, 1], [4, 3, 8]]; const o = d === 1 ? 0 : ri(1, 10);
+  let M = [[2, 7, 6], [9, 5, 1], [4, 3, 8]]; const o = d === 1 ? 0 : ri(1, 5);
   for (let r = ri(0, 3); r > 0; r--) M = M[0].map((_, i) => M.map(row => row[i]).reverse());
   if (Math.random() < .5) M = M.map(r => r.slice().reverse());
   M = M.map(r => r.map(v => v + o));
@@ -434,7 +434,7 @@ G.magic = d => {
 };
 
 G.digitcount = d => {
-  const N = d === 1 ? ri(20, 35) : d === 2 ? ri(36, 70) : ri(90, 120), z = ri(1, 9);
+  const N = d === 1 ? ri(15, 30) : d === 2 ? ri(30, 50) : ri(50, 80), z = ri(1, 9);
   let c = 0; for (let i = 1; i <= N; i++) c += String(i).split('').filter(x => x === String(z)).length;
   let c2 = 0; for (let i = 1; i <= N; i++) if (String(i).includes(String(z))) c2++;
   return mk(`Mathematicus nummeriert die Stufen seines Turms von 1 bis ${N}. Wie oft schreibt er dabei die Ziffer <b>${z}</b>?`, '', c, [c2, c + 1, c - 1, c + 2, Math.floor(N / 10)]);
@@ -459,7 +459,7 @@ G.twoScales = d => {
 };
 
 G.handshake = d => {
-  const n = ri(3, d === 1 ? 5 : 7);
+  const n = ri(3, d === 1 ? 4 : 5);
   if (d < 3) return mk(`${n} Zauberlehrlinge treffen sich. Jeder gibt jedem anderen genau einmal die Hand. Wie oft werden Hände geschüttelt?`, '', n * (n - 1) / 2, [n * (n - 1), n, n * n, n * (n - 1) / 2 + 1]);
   return mk(`${n} Zauberlehrlinge schicken sich Eulenpost: Jeder schickt jedem anderen genau einen Brief. Wie viele Briefe sind es zusammen?`, '', n * (n - 1), [n * (n - 1) / 2, n * n, n, n * (n - 1) + 1]);
 };
@@ -471,7 +471,7 @@ G.fence = d => {
 };
 
 G.squares = d => {
-  const opts = d === 1 ? [[2, 2], [2, 3]] : d === 2 ? [[3, 3], [2, 4], [2, 3]] : [[3, 4], [4, 4], [3, 3]];
+  const opts = d === 1 ? [[2, 2], [2, 3]] : d === 2 ? [[3, 3], [2, 4], [2, 3]] : [[3, 3], [2, 4], [3, 4]];
   const [r, c] = pick(opts); let ans = 0; for (let k = 1; k <= Math.min(r, c); k++) ans += (r - k + 1) * (c - k + 1);
   let g = ''; const s = 40;
   for (let i = 0; i <= r; i++) g += `<line x1="4" y1="${4 + i * s}" x2="${4 + c * s}" y2="${4 + i * s}" stroke="#6b4a2b" stroke-width="3"/>`;
@@ -638,7 +638,7 @@ G.half = d => {
 
 // Päckchen (Känguru 2017 A7)
 G.packs = d => {
-  const sz = d <= 1 ? [2, 5, 10] : [5, 10, 25], T = d <= 1 ? 10 * ri(1, 2) + 5 * ri(0, 1) + 2 * ri(1, 2) : 5 * ri(8, 19);
+  const sz = d <= 1 ? [2, 5, 10] : [5, 10, 25], T = d <= 1 ? 10 * ri(1, 2) + 5 * ri(0, 1) + 2 * ri(1, 2) : 5 * ri(6, 13);
   const best = Array(T + 1).fill(Infinity); best[0] = 0;
   for (let t = 1; t <= T; t++) for (const z of sz) if (t >= z && best[t - z] + 1 < best[t]) best[t] = best[t - z] + 1;
   if (!isFinite(best[T])) return G.packs(d);
@@ -719,7 +719,7 @@ G.diceOpp = d => {
   if (d === 0) { const t = ri(1, 6); return mk(`Bei einem Spielwürfel ergeben die Augen auf gegenüberliegenden Seiten zusammen immer <b>7</b>. Oben siehst du ${t} Auge${t > 1 ? 'n' : ''}. Wie viele Augen liegen unten?`, svg(80, 80, dieSVG(10, 10, 60, t)), 7 - t, [1, 2, 3, 4, 5, 6].filter(x => x !== 7 - t)); }
   let a, b, c; do { [a, b, c] = shuf([1, 2, 3, 4, 5, 6]).slice(0, 3); } while (a + b === 7 || a + c === 7 || b + c === 7);
   const ans = 21 - a - b - c, lab = (x, t, v) => `<g>${dieSVG(x, 22, 60, v)}<text x="${x + 30}" y="14" font-size="14" text-anchor="middle" fill="#555">${t}</text></g>`;
-  return mk('Bei einem Spielwürfel ergeben gegenüberliegende Seiten zusammen immer 7. Du siehst die Seiten oben, vorn und rechts. Wie viele Augen sind auf den drei Seiten, die du <b>nicht</b> siehst, zusammen?', svg(230, 90, lab(5, 'oben', a) + lab(85, 'vorn', b) + lab(165, 'rechts', c)), ans, [a + b + c, ans + 1, ans - 1, 21]);
+  return mk('Bei einem Spielwürfel ergeben gegenüberliegende Seiten zusammen immer 7. Du siehst die Seiten oben, vorn und rechts. Tipp: Denk an die Seite gegenüber! Wie viele Augen sind auf den drei Seiten, die du <b>nicht</b> siehst, zusammen?', svg(230, 90, lab(5, 'oben', a) + lab(85, 'vorn', b) + lab(165, 'rechts', c)), ans, [a + b + c, ans + 1, ans - 1, 21]);
 };
 
 // Felder zählen
@@ -760,7 +760,7 @@ G.tilt = d => {
 // Schlafräume (Mathe-Treff Kl. 3/4)
 G.rooms = d => {
   if (d <= 1) { const a = ri(2, 6), b = ri(1, 3), f = ri(0, 2), ans = 3 * a + 4 * b - f; return mk(`Die Zauberlehrlinge übernachten im Turm. Es gibt ${a} Zimmer mit je 3 Betten und ${b} Zimmer mit je 4 Betten. ${f ? `${f} Bett${f > 1 ? 'en bleiben' : ' bleibt'} frei.` : 'Alle Betten sind belegt.'} Wie viele Lehrlinge übernachten im Turm?`, '', ans, [3 * a + 4 * b, ans + f + 1, (a + b) * 3, (a + b) * 4 - f, ans - 1]); }
-  const m = ri(5, 9), x = ri(1, m - 1), N = 3 * (m - x) + 4 * x;
+  const m = ri(4, 6), x = ri(1, m - 1), N = 3 * (m - x) + 4 * x;
   return mk(`${N} Zauberlehrlinge schlafen in ${m} Zimmern. Es gibt Zimmer mit 3 Betten und Zimmer mit 4 Betten. Alle Betten sind belegt. Wie viele Zimmer haben <b>4 Betten</b>?`, '', x, [m - x, x + 1, x - 1, Math.round(N / 4)]);
 };
 
@@ -773,7 +773,7 @@ function triSVG(inn, out) { // inn: [oben, links, rechts], out: [links (oben+lin
   return svg(300, 260, g);
 }
 G.triangle = d => {
-  const mx = d <= 1 ? 9 : d === 2 ? 15 : 25, a = ri(2, mx), b = ri(2, mx), c = ri(2, mx), o = [a + b, b + c, a + c];
+  const mx = d <= 1 ? 9 : d === 2 ? 15 : 12, a = ri(2, mx), b = ri(2, mx), c = ri(2, mx), o = [a + b, b + c, a + c];
   const rule = 'Im Rechendreieck ist jede Zahl im Kästchen die Summe der beiden Zahlen in den Kreisen daneben.';
   if (d <= 1) { const k = ri(0, 2), sh = o.map((v, i) => i === k ? '?' : v); return mk(`${rule} Welche Zahl gehört in das Kästchen mit dem Fragezeichen?`, triSVG([a, b, c], sh), o[k], [o[k] + 1, o[k] - 1, o[k] + 2, o[(k + 1) % 3]]); }
   if (d === 2) return mk(`${rule} Welche Zahl gehört in den Kreis mit dem Fragezeichen?`, triSVG([a, '', '?'], [o[0], o[1], '']), c, [c + 1, c - 1, o[1] - a, b]);
