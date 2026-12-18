@@ -237,7 +237,7 @@ G.dice = d => {
   const n = d === 1 ? 4 : 5, a = ri(1, 6), b = ri(1, 6), x = ri(1, 6), S = a + b + (n - 2) * x;
   const dice = [a, b, ...Array(n - 2).fill('?')];
   const img = svg(n * 70, 70, dice.map((v, i) => dieSVG(i * 70 + 5, 5, 60, v)).join(''));
-  return mk(`${kid()} würfelt mit ${n} Zauberwürfeln. Zusammen zeigen sie <b>${S} Augen</b>. Die anderen ${n - 2} Würfel zeigen alle dieselbe Augenzahl. Welche?`, img, x, [1, 2, 3, 4, 5, 6]);
+  return mk(`${kid()} würfelt mit ${n} Zauberwürfeln. Zusammen zeigen sie <b>${S} Augen</b>. Zwei Würfel siehst du im Bild. Die anderen ${n - 2} Würfel zeigen alle dieselbe Augenzahl. Welche?`, img, x, [1, 2, 3, 4, 5, 6]);
 };
 
 G.count = d => {
@@ -282,7 +282,7 @@ G.seq = d => {
 G.week = d => {
   const t = ri(0, 6);
   if (d === 1) { const n = ri(2, 5), a = (t + n) % 7; return mk(`Heute ist <b>${DAYS[t]}</b>. Welcher Wochentag ist in ${n} Tagen?`, '', DAYS[a], [DAYS[(a + 1) % 7], DAYS[(a + 6) % 7], DAYS[(a + 2) % 7], DAYS[t]]); }
-  if (d === 2) { const n = ri(8, 13), back = Math.random() < .4, a = ((back ? t - n : t + n) % 7 + 7) % 7; return mk(`Heute ist <b>${DAYS[t]}</b>. Welcher Wochentag war ${back ? 'vor' : 'ist in'} ${n} Tagen${back ? '' : ''}?`, '', DAYS[a], [DAYS[(a + 1) % 7], DAYS[(a + 6) % 7], DAYS[(a + 2) % 7], DAYS[(a + 5) % 7]]); }
+  if (d === 2) { const n = ri(8, 13), back = Math.random() < .4, a = ((back ? t - n : t + n) % 7 + 7) % 7; return mk(`Heute ist <b>${DAYS[t]}</b>. Welcher Wochentag ${back ? `war vor ${n} Tagen` : `ist in ${n} Tagen`}?`, '', DAYS[a], [DAYS[(a + 1) % 7], DAYS[(a + 6) % 7], DAYS[(a + 2) % 7], DAYS[(a + 5) % 7]]); }
   const mon = pick(['März', 'Mai', 'Juni', 'Oktober']), d1 = ri(1, 9), d2 = d1 + ri(12, 20), a = (t + d2 - d1) % 7;
   return mk(`Der ${d1}. ${mon} ist ein <b>${DAYS[t]}</b>. Welcher Wochentag ist der ${d2}. ${mon}?`, '', DAYS[a], [DAYS[(a + 1) % 7], DAYS[(a + 6) % 7], DAYS[(a + 2) % 7], DAYS[(a + 5) % 7]]);
 };
@@ -331,7 +331,7 @@ G.walk = d => {
 };
 
 G.legs = d => {
-  if (d === 0) { const h = ri(2, 4), c = ri(1, 2); return mk(`Im Turmgarten picken ${h} Hühner. Dazu kommt${c > 1 ? 'en' : ''} ${c} Katze${c > 1 ? 'n' : ''}. Hühner haben 2 Beine, Katzen 4. Wie viele Beine sind es zusammen?`, '', h * 2 + c * 4, [(h + c) * 2, (h + c) * 4, h * 2 + c * 4 + 2, h + c]); }
+  if (d === 0) { const h = ri(2, 4), c = ri(1, 2); return mk(`Im Turmgarten picken ${h} Hühner. Dazu ${c > 1 ? `kommen ${c} Katzen` : 'kommt 1 Katze'}. Hühner haben 2 Beine, Katzen 4. Wie viele Beine sind es zusammen?`, '', h * 2 + c * 4, [(h + c) * 2, (h + c) * 4, h * 2 + c * 4 + 2, h + c]); }
   const h = ri(2, 6), c = ri(1, 5);
   if (d === 1) return mk(`Im Turmgarten leben ${h} Hühner und ${c} Katzen. Wie viele Beine haben alle Tiere zusammen?`, '', h * 2 + c * 4, [(h + c) * 2, (h + c) * 4, h * 4 + c * 2, h * 2 + c * 4 + 2]);
   const s = ri(1, 3);
@@ -351,7 +351,7 @@ G.balance = d => {
   const k = ri(2, 4), p = ri(2, d === 1 ? 3 : 4), q = d === 1 ? 0 : ri(1, 3);
   const img = balances([[['pumpkin'], Array(k).fill('apple')]]);
   const ans = p * k + q;
-  return mk(`Die Waage ist im Gleichgewicht. Wie viele Äpfel wiegen so viel wie ${p} Kürbisse${q ? ` und ${q} Apfel${q > 1 ? '' : ''}` : ''}?`.replace(' und 1 Apfel', ' und 1 Apfel'), img, ans, [p + k + q, p * k, (p + q) * k, ans + 1, ans - 1]);
+  return mk(`Die Waage ist im Gleichgewicht. Wie viele Äpfel wiegen so viel wie ${p} Kürbisse${q ? ` und ${q} ${q > 1 ? 'Äpfel' : 'Apfel'}` : ''}?`, img, ans, [p + k + q, p * k, (p + q) * k, ans + 1, ans - 1]);
 };
 
 function blocksSVG(cols, miss) { // cols: Höhen, miss: Löcher als gestrichelt bis max
@@ -369,7 +369,7 @@ G.stairs = d => {
   const n = d === 0 ? ri(3, 4) : ri(3, d === 1 ? 5 : 6);
   if (d === 0) { const cols = [...Array(n)].map((_, i) => i + 1), ans = n * (n + 1) / 2; return mk('Die Treppe zum nächsten Stockwerk ist aus Steinblöcken gebaut. Wie viele Blöcke sind es?', blocksSVG(cols), ans, [ans + 1, ans - 1, n * n, n + 1]); }
   if (d === 1) { const cols = [...Array(n)].map((_, i) => i + 1), ans = n * (n + 1) / 2; return mk('Die Treppe zum nächsten Stockwerk ist aus Steinblöcken gebaut. Wie viele Blöcke sind es?', blocksSVG(cols), ans, [ans + 1, ans - 1, n * n, ans + n]); }
-  if (d === 2) { const cols = [...Array(2 * n - 1)].map((_, i) => n - Math.abs(n - 1 - i)), ans = n * n; return mk('Über den Turmgraben führt diese Steinbrücke. Wie viele Blöcke sind es?', blocksSVG(cols), ans, [ans + 1, ans - 1, ans + n, ans - n]); }
+  if (d === 2) { const n = ri(3, 5), cols = [...Array(2 * n - 1)].map((_, i) => n - Math.abs(n - 1 - i)), ans = n * n; return mk('Über den Turmgraben führt diese Steinbrücke. Wie viele Blöcke sind es?', blocksSVG(cols), ans, [ans + 1, ans - 1, ans + n, ans - n]); }
   const w = ri(4, 6), cols = [...Array(w)].map(() => ri(1, 4)), H = Math.max(...cols), ans = w * H - cols.reduce((a, b) => a + b, 0);
   return mk('Wie viele Blöcke fehlen noch, damit die Mauer überall gleich hoch ist?', blocksSVG(cols, true), ans, [ans + 1, ans - 1, w * H, ans + 2]);
 };
@@ -395,7 +395,7 @@ G.sym = d => {
 };
 
 G.coins = d => {
-  if (d === 1) { const k = ri(3, 5), t = ri(2, 4), c = ri(1, 4), ans = t * k + c; return mk(`Ein Goldtaler ist so viel wert wie ${k} Kupfermünzen. Wie viele Kupfermünzen sind ${t} Goldtaler und ${c} Kupfermünzen wert?`, '', ans, [t + k + c, t * k, (t + c) * k, ans + 1]); }
+  if (d === 1) { const k = ri(3, 5), t = ri(2, 4), c = ri(1, 4), ans = t * k + c; return mk(`Ein Goldtaler ist so viel wert wie ${k} Kupfermünzen. Wie viele Kupfermünzen sind ${t} Goldtaler und ${c} ${c > 1 ? 'Kupfermünzen' : 'Kupfermünze'} wert?`, '', ans, [t + k + c, t * k, (t + c) * k, ans + 1]); }
   const s = ri(2, 4), g = ri(2, 3), G_ = ri(1, 3), S = ri(1, 3), K = ri(0, 4), ans = G_ * g * s + S * s + K;
   return mk(`1 Silbermünze ist ${s} Kupfermünzen wert. 1 Goldmünze ist ${g} Silbermünzen wert. Wie viele Kupfermünzen sind ${G_} Gold-, ${S} Silber- und ${K} Kupfermünzen wert?`, '', ans, [G_ * g + S * s + K, (G_ + S) * s + K, ans + s, ans - s, G_ + S + K]);
 };
@@ -620,9 +620,9 @@ G.sticks = d => {
 
 // Rechenkette (Känguru 2017 A4)
 G.chain = d => {
-  const steps = d === 0 ? 3 : 5, ns = kids(steps + 1), mx = d === 0 ? 30 : 100;
-  let v = ri(d === 0 ? 5 : 20, d === 0 ? 15 : 60); const start = v, ops = [];
-  for (let i = 0; i < steps; i++) { let a, plus; do { plus = Math.random() < .55; a = ri(2, d === 0 ? 9 : 25); } while (plus ? v + a > mx : v - a < 0); v += plus ? a : -a; ops.push([plus, a]); }
+  const steps = d === 0 ? 3 : d === 1 ? 4 : 5, ns = kids(steps + 1), mx = d === 0 ? 30 : d === 1 ? 50 : 100;
+  let v = ri(d === 0 ? 5 : 10, d === 0 ? 15 : d === 1 ? 30 : 60); const start = v, ops = [];
+  for (let i = 0; i < steps; i++) { let a, plus; do { plus = Math.random() < .55; a = ri(2, d === 0 ? 9 : d === 1 ? 15 : 25); } while (plus ? v + a > mx : v - a < 0); v += plus ? a : -a; ops.push([plus, a]); }
   const txt = ops.map(([p, a], i) => `${ns[i + 1]} ${p ? `zählt ${a} dazu` : `zieht ${a} ab`}.`).join(' ');
   const flip = start + ops.reduce((s, [p, a], i) => s + (i === steps - 1 ? (p ? -a : a) : (p ? a : -a)), 0);
   return mk(`Die Lehrlinge zaubern mit Zahlen. ${ns[0]} beginnt mit <b>${start}</b>. ${txt} Welche Zahl hat ${ns[steps]} am Ende?`, '', v, [flip, v + 1, v - 1, v + 10, v - 10]);
@@ -631,14 +631,14 @@ G.chain = d => {
 // Hälfte / Viertel (Känguru 2017 A2)
 const candle = (x, on) => `<rect x="${x - 7}" y="34" width="14" height="38" rx="3" fill="#f2efe6" stroke="#8a7a60" stroke-width="1.5"/>${on ? `<path class="tw" d="M${x},12 q8,12 0,20 q-8,-8 0,-20Z" fill="#ffb300" stroke="#e2413b" stroke-width="1.2"/>` : `<line x1="${x}" y1="28" x2="${x}" y2="34" stroke="#333" stroke-width="2"/>`}`;
 G.half = d => {
-  const n = d === 0 ? ri(3, 6) : ri(2, 4), part = d === 0 ? 2 : pick([3, 4]), tot = n * part, word = { 2: 'Die Hälfte', 3: 'Ein Drittel', 4: 'Ein Viertel' }[part];
+  const part = d === 0 ? 2 : pick([2, 4]), n = d === 0 ? ri(3, 6) : part === 2 ? ri(6, 9) : ri(2, 4), tot = n * part, word = { 2: 'Die Hälfte', 3: 'Ein Drittel', 4: 'Ein Viertel' }[part];
   const img = svg(n * 34 + 10, 78, [...Array(n)].map((_, i) => candle(22 + i * 34, true)).join(''));
   return mk(`${word} der Kerzen im Turmzimmer brennt schon. Diese Kerzen siehst du im Bild. Wie viele Kerzen gibt es im Turmzimmer insgesamt?`, img, tot, [n, n + part, tot + 1, tot - 1, n * 2 + (part === 2 ? 1 : 0)]);
 };
 
 // Päckchen (Känguru 2017 A7)
 G.packs = d => {
-  const sz = d <= 1 ? [2, 5, 10] : [5, 10, 25], T = d <= 1 ? ri(13, 29) : 5 * ri(8, 19);
+  const sz = d <= 1 ? [2, 5, 10] : [5, 10, 25], T = d <= 1 ? 10 * ri(1, 2) + 5 * ri(0, 1) + 2 * ri(1, 2) : 5 * ri(8, 19);
   const best = Array(T + 1).fill(Infinity); best[0] = 0;
   for (let t = 1; t <= T; t++) for (const z of sz) if (t >= z && best[t - z] + 1 < best[t]) best[t] = best[t - z] + 1;
   if (!isFinite(best[T])) return G.packs(d);
@@ -710,7 +710,7 @@ G.beads = d => {
     const right = at(show), used = [...new Set(per.map(i => cs[i]))];
     return mk('Die Perlen auf der Zauberkette folgen einem Muster. Welche Perle kommt als Nächstes?', svg(show * 36 + 44, 48, g), right, Object.keys(COL).filter(c => c !== right), swatch);
   }
-  const N = ri(14, 25);
+  const N = d === 1 ? ri(10, 16) : ri(14, 25);
   return mk(`Die Perlen auf der langen Zauberkette folgen immer demselben Muster. Welche Farbe hat die <b>${N}. Perle</b>?`, svg(show * 36 + 20, 48, g), at(N - 1), Object.keys(COL).filter(c => c !== at(N - 1)), swatch);
 };
 
@@ -773,7 +773,7 @@ function triSVG(inn, out) { // inn: [oben, links, rechts], out: [links (oben+lin
   return svg(300, 260, g);
 }
 G.triangle = d => {
-  const a = ri(2, d <= 1 ? 9 : 25), b = ri(2, d <= 1 ? 9 : 25), c = ri(2, d <= 1 ? 9 : 25), o = [a + b, b + c, a + c];
+  const mx = d <= 1 ? 9 : d === 2 ? 15 : 25, a = ri(2, mx), b = ri(2, mx), c = ri(2, mx), o = [a + b, b + c, a + c];
   const rule = 'Im Rechendreieck ist jede Zahl im Kästchen die Summe der beiden Zahlen in den Kreisen daneben.';
   if (d <= 1) { const k = ri(0, 2), sh = o.map((v, i) => i === k ? '?' : v); return mk(`${rule} Welche Zahl gehört in das Kästchen mit dem Fragezeichen?`, triSVG([a, b, c], sh), o[k], [o[k] + 1, o[k] - 1, o[k] + 2, o[(k + 1) % 3]]); }
   if (d === 2) return mk(`${rule} Welche Zahl gehört in den Kreis mit dem Fragezeichen?`, triSVG([a, '', '?'], [o[0], o[1], '']), c, [c + 1, c - 1, o[1] - a, b]);
@@ -789,10 +789,10 @@ G.wand = d => {
 // ---------- Ebenen zuordnen: jede 10er-Stufe etwas schwerer ----------
 // [Generator, Schwierigkeit]  0 = sehr leicht … 3 = schwer
 const POOLS = [
-  /* 1–10   */ [['count', 0], ['dice', 0], ['clock', 0], ['seq', 0], ['week', 1], ['legs', 0], ['share', 0], ['stairs', 0], ['sticks', 0], ['chain', 0], ['half', 0], ['venn', 0], ['lineup', 0], ['compare', 0], ['picEq', 0], ['tangle', 0], ['beads', 0], ['diceOpp', 0], ['gridcount', 0]],
-  /* 11–20  */ [['count', 1], ['dice', 1], ['clock', 1], ['seq', 1], ['swap', 1], ['walk', 1], ['legs', 1], ['share', 1], ['balance', 1], ['stairs', 1], ['sym', 1], ['coins', 1], ['picEq', 1], ['tangle', 1], ['beads', 1], ['venn', 1], ['lineup', 1], ['compare', 1], ['gridcount', 1], ['packs', 1], ['chain', 1], ['half', 1], ['iso', 1], ['sticks', 1], ['wand', 1], ['triangle', 1]],
-  /* 21–30  */ [['dice', 2], ['count', 2], ['clock', 2], ['seq', 2], ['week', 2], ['swap', 2], ['walk', 2], ['legs', 2], ['share', 2], ['balance', 2], ['stairs', 2], ['sym', 2], ['coins', 2], ['bigres', 1], ['picEq', 2], ['venn', 2], ['lineup', 2], ['compare', 2], ['iso', 2], ['tilt', 1], ['packs', 2], ['rooms', 1], ['triangle', 2], ['diceOpp', 1]],
-  /* 31–40  */ [['cookies', 1], ['double', 1], ['combo', 1], ['magic', 1], ['digitcount', 1], ['ages', 1], ['twoScales', 1], ['handshake', 1], ['fence', 1], ['squares', 1], ['bigodd', 1], ['tilt', 2], ['rooms', 2], ['clock', 3], ['seq', 3], ['week', 3], ['walk', 3], ['stairs', 3]],
+  /* 1–10   */ [['count', 0], ['dice', 0], ['clock', 0], ['seq', 0], ['week', 1], ['legs', 0], ['share', 0], ['stairs', 0], ['sticks', 0], ['chain', 0], ['half', 0], ['venn', 0], ['compare', 0], ['picEq', 0], ['tangle', 0], ['beads', 0], ['diceOpp', 0], ['gridcount', 0]],
+  /* 11–20  */ [['count', 1], ['dice', 1], ['clock', 1], ['seq', 1], ['swap', 1], ['walk', 1], ['legs', 1], ['share', 1], ['balance', 1], ['stairs', 1], ['sym', 1], ['coins', 1], ['picEq', 1], ['tangle', 1], ['venn', 1], ['lineup', 0], ['lineup', 1], ['compare', 0], ['chain', 1], ['half', 1], ['iso', 1], ['sticks', 1], ['triangle', 1], ['beads', 0]],
+  /* 21–30  */ [['dice', 2], ['count', 2], ['clock', 2], ['seq', 2], ['week', 2], ['swap', 2], ['walk', 2], ['legs', 2], ['share', 2], ['balance', 2], ['stairs', 2], ['sym', 2], ['coins', 1], ['bigres', 1], ['picEq', 2], ['venn', 2], ['lineup', 2], ['compare', 1], ['iso', 2], ['tilt', 1], ['packs', 1], ['rooms', 1], ['triangle', 2], ['beads', 1], ['wand', 1], ['gridcount', 1]],
+  /* 31–40  */ [['cookies', 1], ['double', 1], ['combo', 1], ['magic', 1], ['digitcount', 1], ['ages', 1], ['twoScales', 1], ['handshake', 1], ['fence', 1], ['squares', 1], ['bigodd', 1], ['tilt', 2], ['rooms', 2], ['clock', 3], ['seq', 3], ['week', 3], ['walk', 3], ['stairs', 3], ['coins', 2], ['diceOpp', 1], ['packs', 2]],
   /* 41–50  */ [['cookies', 2], ['double', 2], ['combo', 2], ['magic', 2], ['digitcount', 2], ['ages', 2], ['twoScales', 2], ['handshake', 2], ['fence', 2], ['squares', 2], ['swap', 3], ['share', 3], ['sym', 3], ['bigres', 1], ['triangle', 3]],
   /* 51–60  */ [['cookies', 3], ['double', 3], ['combo', 3], ['magic', 3], ['digitcount', 3], ['handshake', 3], ['squares', 3], ['bigodd', 3], ['twoScales', 2], ['fence', 2], ['ages', 2]],
   /* 61–70  */ [['logic', 1], ['buttons', 1], ['scales3', 1], ['think', 1], ['wall', 1], ['quersumme', 1], ['snail', 1], ['coinways', 1], ['legsRev', 1], ['ageMult', 1], ['seq2', 1]],
