@@ -882,7 +882,7 @@ const KEY = 'raetselturm-mathematicus-v1';
 const $ = id => document.getElementById(id);
 const base = L => Math.floor((L - 1) / 10) * 10 + 1;
 const zone = L => Math.floor((L - 1) / 10);
-let S = { level: 1 }, P = null, sel = -1, recent = [], shownLevel = 1;
+let S = { level: 1 }, P = null, sel = -1, recent = [], shownLevel = 1, climbed = false;
 
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } };
 const load = () => { try { const v = JSON.parse(localStorage.getItem(KEY)); if (v && v.level >= 1 && v.level <= 100) return v; } catch (e) { } return null; };
@@ -930,7 +930,9 @@ function drawTower() {
 
 // ---------- Rätsel ----------
 function newPuzzle() {
-  if (S.level > (S.hi || 0)) { S.hi = S.level; save(); if (Math.random() < .015) setTimeout(spawnDragon, 1500 + Math.random() * 3000); if (Math.random() < .05) setTimeout(findItem, 250); }
+  if (S.level > (S.hi || 0)) { S.hi = S.level; save(); }
+  // Überraschungen bei jedem Aufstieg, auch auf schon besuchten Ebenen (nicht nach Fallen oder Neuladen)
+  if (climbed) { climbed = false; if (Math.random() < .015) setTimeout(spawnDragon, 1500 + Math.random() * 3000); if (Math.random() < .05) setTimeout(findItem, 250); }
   P = puzzleFor(S.level, recent); recent = [P.g, ...recent].slice(0, 3); sel = -1;
   const L = S.level, z = zone(L);
   $('lvlBadge').textContent = `Ebene ${L} von 100`;
@@ -982,7 +984,7 @@ function decide() {
   const L = S.level;
   if (sel === P.a) {
     if (L === 100) { S.won = true; save(); return showWin(); }
-    S.level = L + 1; save();
+    S.level = L + 1; climbed = true; save();
     if (L % 10 === 0) { setTimeout(() => burst(document.querySelector('#dlg .pw'), 24), 100); return dialog(`<div class="wiz">🧙</div><h2 class="right">Großartig!</h2><p>Du hast die Ebene ${L} geschafft. Mathematicus flüstert dir ein Zauberwort zu:</p>${pwHTML(PW[L / 10 - 1])}<p><b>Schreib es dir gut auf!</b> Mit diesem Zauberwort kannst du später direkt auf Ebene ${L + 1} weiterspielen.</p><div class="row"><button data-act="close" type="button">Weiter zu Ebene ${L + 1}</button></div>`, next); }
     return dialog(`<div class="wiz">⭐</div><h2 class="right">Richtig!</h2><p>Du steigst hinauf auf Ebene ${L + 1}.</p><div class="row"><button data-act="close" type="button">Weiter hinauf</button></div>`, next);
   }
