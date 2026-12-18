@@ -69,10 +69,13 @@ main{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;padding:0 clamp(1
 .cook div{display:flex;align-items:center;gap:10px}.cook b{width:70px}
 .cook svg{height:34px;max-width:none}
 .frm{display:inline-block;font-size:24px;font-weight:700;letter-spacing:2px;white-space:nowrap}
+.card{container-type:inline-size}
 .answers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@container (max-width:500px){.answers{grid-template-columns:minmax(0,1fr)}}
 .ans{display:flex;align-items:center;gap:12px;min-height:76px;padding:12px 14px;border-radius:16px;border:3px solid var(--line);background:light-dark(#fff,#223a3c);color:var(--ink);font-size:clamp(20px,2.4vw,24px);font-weight:700;text-align:start;transition:transform .15s,border-color .15s}
 .ans .l{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--night2);color:#fff;font-size:20px}
-.ans svg{max-height:90px;width:auto;max-width:100%}
+.ans>span:last-child{flex:1;display:flex;align-items:center}
+.ans svg{display:block;width:100%;height:auto;max-height:90px}
 .ans[aria-pressed=true]{border-color:var(--rose);background:light-dark(#ffeef0,#3b2a30);transform:scale(1.02)}
 .ans[aria-pressed=true] .l{background:var(--rose)}
 .go{margin-top:16px;width:100%;min-height:62px;border:0;border-radius:16px;background:var(--rose);color:#fff;font-size:24px;font-weight:700}
