@@ -490,11 +490,11 @@ G.bigodd = d => {
 // ================= Stufe C: 5-Punkte-Rätsel (Ebenen 61–100) =================
 const PETS = [['Eule', 'die Eule'], ['Katze', 'die Katze'], ['Kröte', 'die Kröte'], ['Rabe', 'den Raben'], ['Drache', 'den Drachen']];
 G.logic = d => {
-  const ns = kids(4), pets = shuf(PETS).slice(0, 4), sec = shuf([0, 1, 2, 3]);
-  const perms = []; (function p(a, r) { if (!r.length) perms.push(a); r.forEach((x, i) => p([...a, x], r.filter((_, j) => j !== i))); })([], [0, 1, 2, 3]);
+  const K = d === 1 ? 3 : 4, ns = kids(K), pets = shuf(PETS).slice(0, K), sec = shuf([...Array(K).keys()]);
+  const perms = []; (function p(a, r) { if (!r.length) perms.push(a); r.forEach((x, i) => p([...a, x], r.filter((_, j) => j !== i))); })([], [...Array(K).keys()]);
   const clues = []; let cand = perms;
-  const allClues = []; for (let k = 0; k < 4; k++) for (let p = 0; p < 4; p++) allClues.push({ k, p, pos: sec[k] === p });
-  const usePos = d === 1 ? 1 : 0;
+  const allClues = []; for (let k = 0; k < K; k++) for (let p = 0; p < K; p++) allClues.push({ k, p, pos: sec[k] === p });
+  const usePos = d === 3 ? 0 : 1;
   let posUsed = 0;
   for (const c of shuf(allClues)) {
     if (cand.length === 1) break;
@@ -502,16 +502,16 @@ G.logic = d => {
     const nc = cand.filter(pm => c.pos ? pm[c.k] === c.p : pm[c.k] !== c.p);
     if (nc.length < cand.length) { clues.push(c); cand = nc; if (c.pos) posUsed++; }
   }
-  if (cand.length !== 1 || clues.length > 6) return G.logic(d);
-  const ask = ri(0, 3), owner = sec.indexOf(ask);
+  if (cand.length !== 1 || clues.length > (d === 1 ? 4 : 6)) return G.logic(d);
+  const ask = ri(0, K - 1), owner = sec.indexOf(ask);
   const txt = shuf(clues).map(c => `${ns[c.k]} hat ${c.pos ? '' : 'nicht '}${pets[c.p][1]}.`).join(' ');
-  return mk(`${ns.join(', ').replace(/, ([^,]*)$/, ' und $1')} haben je ein Zaubertier: ${pets.map(p => p[0]).join(', ')}. Jedes Tier gehört genau einem Kind. ${txt} <b>Wer hat ${pets[ask][1]}?</b>`, '', ns[owner], ns.filter((_, i) => i !== owner));
+  return mk(`${ns.join(', ').replace(/, ([^,]*)$/, ' und $1')} haben je ein Zaubertier: ${pets.map(p => p[0]).join(', ')}. Jedes Tier gehört genau einem Kind. ${txt} <b>Wer hat ${pets[ask][1]}?</b>`, '', ns[owner], K === 3 ? [...ns.filter((_, i) => i !== owner), 'Das kann man nicht wissen.'] : ns.filter((_, i) => i !== owner));
 };
 
 G.buttons = d => {
   for (; ;) {
-    const k = ri(3, d === 3 ? 9 : 6), b = ri(2, 5), r = ri(b + 1, k * b - 1), T = b + k * b + r;
-    if (T > 60) continue;
+    const k = d === 1 ? ri(2, 3) : d === 2 ? ri(2, 4) : ri(3, 9), b = ri(2, d === 3 ? 5 : 4), r = ri(b + 1, k * b - 1), T = b + k * b + r;
+    if (T > (d === 1 ? 25 : d === 2 ? 40 : 60)) continue;
     const sols = []; for (let bb = 1; bb * (k + 1) < T; bb++) { const rr = T - bb * (k + 1); if (rr > bb && rr < k * bb) sols.push(rr); }
     if (sols.length === 1) return mk(`In der Zauberkiste liegen ${T} Knöpfe: weiße, rote und blaue. Weiße gibt es ${k}-mal so viele wie blaue. Rote gibt es mehr als blaue, aber weniger als weiße. Wie viele <b>rote</b> Knöpfe sind es?`, '', r, [b, k * b, r + k + 1, Math.abs(r - k - 1), r + 1]);
   }
@@ -562,32 +562,32 @@ G.wall = d => {
 };
 
 G.quersumme = d => {
-  const q = ri(3, d === 1 ? 7 : 12); let c = 0; for (let i = 10; i <= 99; i++) if (Math.floor(i / 10) + i % 10 === q) c++;
+  const q = d === 1 ? ri(3, 6) : d === 2 ? ri(5, 9) : ri(9, 14); let c = 0; for (let i = 10; i <= 99; i++) if (Math.floor(i / 10) + i % 10 === q) c++;
   return mk(`Bei der Zahl 23 ergibt 2 + 3 die <b>Quersumme</b> 5. Wie viele zweistellige Zahlen haben die Quersumme ${q}?`, '', c, [c + 1, c - 1, q, q + 1, c + 2]);
 };
 
 G.snail = d => {
   for (; ;) {
-    const u = ri(3, 6), v = ri(1, u - 1), H = ri(u + 3, 20), ans = Math.ceil((H - u) / (u - v)) + 1;
-    if (ans > 9) continue;
+    const u = ri(3, 6), v = ri(1, u - 1), H = ri(u + 3, d === 1 ? 12 : d === 2 ? 16 : 20), ans = Math.ceil((H - u) / (u - v)) + 1;
+    if (ans > (d === 1 ? 5 : d === 2 ? 7 : 9) || (d === 1 && u - v > 2)) continue;
     return mk(`Eine Zauberschnecke will die ${H} Meter hohe Turmmauer hinauf. Jeden Tag kriecht sie ${u} Meter nach oben, jede Nacht rutscht sie ${v} Meter${v > 1 ? '' : ''} hinunter. Am Morgen des ersten Tages startet sie ganz unten. An welchem Tag kommt sie oben an?`.replace('1 Meter hinunter', '1 Meter hinunter'), '', ans, [Math.ceil(H / (u - v)), ans + 1, ans - 1, Math.ceil(H / u)], v => v + '. Tag');
   }
 };
 
 G.coinways = d => {
-  const T = ri(10, d === 1 ? 16 : 24), m = d === 3 ? [1, 2, 5] : [2, 5];
+  const T = d === 3 ? ri(9, 15) : ri(10, d === 1 ? 16 : 24), m = d === 3 ? [1, 2, 5] : [2, 5];
   let c = 0; for (let a = 0; a * 5 <= T; a++) for (let b = 0; b * 2 + a * 5 <= T; b++) { const rest = T - a * 5 - b * 2; if (m.includes(1) || rest === 0) c++; }
   if (c < 2) return G.coinways(d);
   return mk(`Im Zauberladen kostet ein Trank ${T} Taler. ${kid()} hat genug Münzen zu ${m.join(', ').replace(/, ([^,]*)$/, ' und $1')} Talern dabei und will genau bezahlen. Wie viele verschiedene Möglichkeiten gibt es, welche Münzen auf den Tisch kommen?`, '', c, [c + 1, c - 1, c + 2, c * 2]);
 };
 
 G.legsRev = d => {
-  const h = ri(2, 9), c = ri(2, 8), H = h + c, L = 2 * h + 4 * c;
+  const h = ri(1, d === 1 ? 4 : d === 2 ? 6 : 9), c = ri(1, d === 1 ? 3 : d === 2 ? 5 : 8), H = h + c, L = 2 * h + 4 * c;
   return mk(`Im Turmhof laufen Hühner und Katzen herum. Zusammen haben sie <b>${H} Köpfe</b> und <b>${L} Beine</b>. Wie viele <b>Katzen</b> sind es?`, '', c, [h, c + 1, c - 1, L / 4 | 0]);
 };
 
 G.ageMult = d => {
-  if (d === 1) { const s = ri(4, 12), k = ri(2, 4), S = s * (k + 1); return mk(`Mathematicus' Kater ist ${k}-mal so alt wie sein Kätzchen. Zusammen sind sie ${S} Jahre alt. Wie alt ist das Kätzchen?`, '', s, [S / k | 0, s * k, s + 1, s - 1, S - s]); }
+  if (d === 1) { const s = ri(2, 8), k = ri(2, 3), S = s * (k + 1); return mk(`Mathematicus' Kater ist ${k}-mal so alt wie sein Kätzchen. Zusammen sind sie ${S} Jahre alt. Wie alt ist das Kätzchen?`, '', s, [S / k | 0, s * k, s + 1, s - 1, S - s]); }
   const a = ri(3, 12), y = a; return mk(`${kid()} sagt: „In ${y} Jahren bin ich doppelt so alt wie heute.“ Wie alt ist das Kind heute?`, '', a, [a * 2, a + 1, a - 1, a * 3]);
 };
 
@@ -795,9 +795,9 @@ const POOLS = [
   /* 31–40  */ [['cookies', 1], ['double', 1], ['combo', 1], ['magic', 1], ['digitcount', 1], ['ages', 1], ['twoScales', 1], ['handshake', 1], ['fence', 1], ['squares', 1], ['bigodd', 1], ['tilt', 2], ['rooms', 2], ['clock', 3], ['seq', 3], ['week', 3], ['walk', 3], ['stairs', 3], ['coins', 2], ['diceOpp', 1], ['packs', 2]],
   /* 41–50  */ [['cookies', 2], ['double', 2], ['combo', 2], ['magic', 2], ['digitcount', 2], ['ages', 2], ['twoScales', 2], ['handshake', 2], ['fence', 2], ['squares', 2], ['swap', 3], ['share', 3], ['sym', 3], ['bigres', 1], ['triangle', 3]],
   /* 51–60  */ [['cookies', 3], ['double', 3], ['combo', 3], ['magic', 3], ['digitcount', 3], ['handshake', 3], ['squares', 3], ['bigodd', 3], ['twoScales', 2], ['fence', 2], ['ages', 2]],
-  /* 61–70  */ [['logic', 1], ['buttons', 1], ['scales3', 1], ['think', 1], ['wall', 1], ['quersumme', 1], ['snail', 1], ['coinways', 1], ['legsRev', 1], ['ageMult', 1], ['seq2', 1]],
-  /* 71–80  */ [['logic', 2], ['buttons', 2], ['think', 2], ['wall', 2], ['quersumme', 2], ['coinways', 2], ['ageMult', 2], ['seq2', 2], ['scales3', 2], ['snail', 2], ['legsRev', 2], ['magic', 3], ['digitcount', 3]],
-  /* 81–90  */ [['logic', 2], ['buttons', 2], ['scales3', 2], ['think', 3], ['wall', 2], ['quersumme', 3], ['snail', 2], ['coinways', 3], ['legsRev', 2], ['ageMult', 2], ['seq2', 3]],
+  /* 61–70  */ [['logic', 1], ['buttons', 1], ['twoScales', 2], ['think', 1], ['wall', 1], ['quersumme', 1], ['snail', 1], ['coinways', 1], ['legsRev', 1], ['ageMult', 1], ['seq2', 1], ['magic', 2], ['triangle', 2]],
+  /* 71–80  */ [['logic', 2], ['buttons', 2], ['scales3', 2], ['think', 1], ['wall', 1], ['quersumme', 2], ['snail', 2], ['coinways', 1], ['legsRev', 2], ['ageMult', 2], ['seq2', 2], ['magic', 3], ['digitcount', 2], ['triangle', 3]],
+  /* 81–90  */ [['logic', 2], ['buttons', 2], ['scales3', 2], ['think', 2], ['wall', 2], ['quersumme', 2], ['snail', 2], ['coinways', 2], ['legsRev', 2], ['ageMult', 2], ['seq2', 2], ['digitcount', 3], ['bigodd', 3]],
   /* 91–100 */ [['logic', 3], ['buttons', 3], ['scales3', 3], ['think', 3], ['wall', 3], ['quersumme', 3], ['snail', 3], ['coinways', 3], ['legsRev', 3], ['ageMult', 2], ['seq2', 3]],
 ];
 const poolFor = L => POOLS[Math.min(9, Math.floor((L - 1) / 10))];
