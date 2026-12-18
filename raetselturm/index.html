@@ -156,6 +156,17 @@ main{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;padding:0 clamp(1
 .trail{position:fixed;z-index:14;pointer-events:none;font-size:13px;text-shadow:0 0 6px currentColor;animation:trail .9s ease-out forwards}
 @keyframes trail{0%{transform:translate(-50%,-50%) scale(1);opacity:.95}100%{transform:translate(-50%,-50%) translateY(14px) scale(.3);opacity:0}}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:16;background:#123a3e;color:#fff;border:2px solid #ffc83d;border-radius:14px;padding:12px 20px;font-size:19px;font-weight:700;box-shadow:0 8px 30px #0008;animation:appear .4s ease-out;max-width:92vw;text-align:center}
+.say{animation:appear .25s ease-out}
+.dust{transform-box:fill-box;transform-origin:center;animation:dust .9s ease-out forwards}
+@keyframes dust{0%{transform:scale(.3);opacity:.9}100%{transform:scale(2.2) translateY(-6px);opacity:0}}
+.door{transform-box:fill-box;transform-origin:center;animation:door .3s ease-out}
+@keyframes door{from{transform:scaleX(0)}}
+.puff{animation:puff 1.1s ease-out forwards}
+@keyframes puff{0%{transform:scale(.2);opacity:1}30%{transform:scale(1.25);opacity:1}100%{transform:scale(1.6);opacity:0}}
+.ghost{transform-box:fill-box;transform-origin:center;animation:ghostin .4s ease-out}
+@keyframes ghostin{from{transform:translateX(-30px);opacity:0}}
+.towerbox.tshake{animation:tshake .5s ease-in-out}
+@keyframes tshake{20%,60%{transform:translate(-5px,3px)}40%,80%{transform:translate(5px,-3px)}}
 </style>
 <script>// Rätsel-Generatoren für den Rätselturm des Mathematicus
 // Jeder Generator g(d) liefert {t: Fragetext, img: HTML/SVG, o: [4 Antworten als HTML], a: Index der richtigen}
@@ -637,9 +648,10 @@ function drawTower() {
   g += `<line x1="236" y1="626" x2="236" y2="${py}" stroke="#ffc83d" stroke-width="8" stroke-linecap="round"/><circle cx="236" cy="${py}" r="8" fill="#ff5d73" stroke="#fff" stroke-width="2"/>`;
   // Lehrling
   g += `<g id="kid"><path d="M-14,0 L14,0 L8,-26 L-8,-26Z" fill="#3d7bd9" stroke="#1d3f78" stroke-width="2"/><circle cx="0" cy="-33" r="9" fill="#f6d2a8" stroke="#8a5a22" stroke-width="1.5"/><circle cx="-3" cy="-34" r="1.4" fill="#222"/><circle cx="3" cy="-34" r="1.4" fill="#222"/><path d="M-13,-39 L0,-66 L13,-39Z" fill="#ff5d73" stroke="#8c1d2a" stroke-width="2"/><circle class="hatstar" cx="1" cy="-50" r="3.5" fill="#ffc83d"/></g>`;
-  g += `<g id="drFront"></g>`;
+  g += `<g id="drFront"></g><g id="fx"></g>`;
   $('tower').innerHTML = g;
   fillDragons();
+  $('lvlBadge').textContent = `Ebene ${L} von 100`;
   $('zoneTxt').innerHTML = `<b>${ZONES[z]}</b>Ebenen ${z * 10 + 1} bis ${z * 10 + 10}`;
   const k = $('kid'), from = zone(shownLevel) === z ? (shownLevel - 1) % 10 : cur;
   k.style.transform = `translate(168px,${FY(from) + 50}px)`;
@@ -709,7 +721,57 @@ function decide() {
   const b = base(L);
   if (L === b) return dialog(`<div class="wiz">🦉</div><h2 class="wrong">Leider nicht richtig.</h2><p>Richtig wäre gewesen:</p>${solHTML()}<p>Auf Ebene ${L} fällst du nicht hinunter. Du bekommst ein neues Rätsel.</p><div class="row"><button data-act="close" type="button">Neues Rätsel</button></div>`, next);
   S.level = b; save();
-  dialog(`<div class="wiz">💨</div><h2 class="wrong">Huch, falsch!</h2><p>Richtig wäre gewesen:</p>${solHTML()}<p>Der Boden wackelt … du fällst hinunter auf <b>Ebene ${b}</b>.</p><div class="row"><button data-act="close" type="button">Wieder hinaufklettern</button></div>`, next);
+  const kind = Math.floor(Math.random() * 3);
+  const TXT = [
+    ['🕳️', 'Rumms – eine Falltür!', `Unter dir hat sich eine Falltür geöffnet. Du bist hinuntergefallen bis auf <b>Ebene ${b}</b>.`],
+    ['💥', 'PUFF!', `Der Zauber ist schiefgegangen und hat dich durch den Turm geschleudert, hinunter auf <b>Ebene ${b}</b>.`],
+    ['👻', 'Buh!', `Das Turmgespenst hat dich erschreckt! Du bist die Treppe hinuntergerannt bis auf <b>Ebene ${b}</b>.`]][kind];
+  busy = true;
+  fallFx(kind, (L - 1) % 10, (b - 1) % 10).then(() => {
+    busy = false; shownLevel = b; drawTower();
+    dialog(`<div class="wiz">${TXT[0]}</div><h2 class="wrong">${TXT[1]}</h2><p>${TXT[2]}</p><p>Richtig wäre gewesen:</p>${solHTML()}<div class="row"><button data-act="close" type="button">Wieder hinaufklettern</button></div>`, next);
+  });
+}
+
+// ---------- Fall-Effekte: 0 Falltür, 1 Knall, 2 Weglaufen ----------
+const wait = ms => new Promise(r => setTimeout(r, ms));
+function fxAdd(svgTxt, ms) { const fx = $('fx'); if (!fx) return; const tmp = document.createElementNS('http://www.w3.org/2000/svg', 'g'); tmp.innerHTML = svgTxt; fx.appendChild(tmp); if (ms) setTimeout(() => tmp.remove(), ms); return tmp; }
+function say(x, y, t, ms = 1200) { const e = fxAdd(`<g class="say"><rect x="${x - 34}" y="${y - 20}" width="68" height="26" rx="10" fill="#fff" stroke="#2b241c" stroke-width="2"/><text x="${x}" y="${y - 2}" font-size="15" font-weight="800" text-anchor="middle" fill="#c0392b">${t}</text></g>`, ms); return e; }
+function dust(x, y) { fxAdd([-16, 0, 16].map((d, i) => `<circle class="dust" style="animation-delay:${i * 60}ms" cx="${x + d}" cy="${y - 4}" r="9" fill="#d8cfc0"/>`).join(''), 1000); }
+function shakeTower() { const t = document.querySelector('.towerbox'); t.classList.remove('tshake'); void t.offsetWidth; t.classList.add('tshake'); }
+async function fallFx(kind, from, to) {
+  const k = $('kid'); if (!k) return;
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const tb = document.querySelector('.towerbox').getBoundingClientRect();
+  if (tb.bottom < 80 || tb.top > innerHeight - 120) { document.querySelector('.towerbox').scrollIntoView({ behavior: 'smooth', block: 'center' }); await wait(500); }
+  k.classList.remove('fall'); k.style.transition = 'none';
+  const X = 168, y0 = FY(from) + 50, y1 = FY(to) + 50, n = from - to, T = (x, y, r = 0, sx = 1) => ({ transform: `translate(${x}px,${y}px) rotate(${r}deg) scaleX(${sx})` });
+  const run = (frames, opt) => k.animate(frames, Object.assign({ fill: 'forwards' }, opt)).finished;
+  if (kind === 0) { // Falltür
+    fxAdd(`<ellipse class="door" cx="${X}" cy="${y0 + 1}" rx="22" ry="6" fill="#120c06" stroke="#6b4a2b" stroke-width="2"/>`, 2600 + n * 160);
+    say(X - 40, y0 - 62, 'Huch?!', 900);
+    await run([T(X, y0), T(X, y0, -12), T(X, y0, 12), T(X, y0, -8), T(X, y0)], { duration: 650 });
+    say(X - 40, y0 - 40, 'Huiii!', 900 + n * 150);
+    await run([T(X, y0), T(X, y1, 360 * Math.max(1, Math.round(n / 2)))], { duration: 420 + n * 150, easing: 'cubic-bezier(.5,0,1,1)' });
+  } else if (kind === 1) { // Knall
+    fxAdd(`<g class="puff" style="transform-origin:${X}px ${y0 - 30}px"><polygon points="${[...Array(16)].map((_, i) => { const r = i % 2 ? 22 : 44, a = Math.PI / 8 * i; return (X + r * Math.cos(a)).toFixed(1) + ',' + (y0 - 30 + r * Math.sin(a)).toFixed(1); }).join(' ')}" fill="#ffc83d" stroke="#e2413b" stroke-width="3"/><text x="${X}" y="${y0 - 24}" font-size="17" font-weight="900" text-anchor="middle" fill="#c0392b">PUFF!</text></g>`, 1100);
+    shakeTower(); const r = k.getBoundingClientRect(); burst({ getBoundingClientRect: () => r }, 18, ['#ffc83d', '#e2413b', '#9aa5b4', '#fff3b0']);
+    await run([T(X, y0), T(X - 20, y0 - 40, -120), T(X - 30, y0 - 46, -200), T(X, y1, -720 - 180 * n), T(X, y1 - 16, -720 - 180 * n), T(X, y1, -720 - 180 * n)], { duration: 900 + n * 150, easing: 'ease-in', composite: 'replace' });
+    await run([T(X, y1, 0)], { duration: 1 });
+  } else { // Weglaufen
+    const g = fxAdd(`<text class="ghost" x="62" y="${y0 - 8}" font-size="38" text-anchor="middle">👻</text>`, 0);
+    say(70, y0 - 52, 'Buh!', 900); await wait(350);
+    say(X + 4, y0 - 72, 'Hilfe!', 900 + n * 260);
+    await run([T(X, y0), T(X, y0 - 14), T(X, y0)], { duration: 300 });
+    const fr = [T(X, y0, 0, 1)]; let x = X;
+    for (let i = 1; i <= n; i++) { const yy = FY(from - i) + 50, nx = i % 2 ? 72 : X; fr.push(T((x + nx) / 2, yy - 26 - 6, 0, nx < x ? -1 : 1), T(nx, yy, 0, nx < x ? -1 : 1)); x = nx; }
+    fr.push(T(X, y1, 0, 1));
+    const ga = g && g.firstChild.animate([{ transform: 'translate(0,0)', opacity: 1 }, { transform: `translate(40px,${Math.min(80, y1 - y0)}px)`, opacity: 0 }], { duration: 1200, fill: 'forwards' });
+    await run(fr, { duration: 300 + n * 260, easing: 'linear' });
+    if (g) g.remove();
+  }
+  shakeTower(); dust(X, y1); say(X - 40, y1 - 62, ['Autsch!', 'Uff!', 'Puh!'][kind], 1100);
+  await wait(900);
 }
 function next() { drawTower(); newPuzzle(); }
 $('goBtn').addEventListener('click', check);
