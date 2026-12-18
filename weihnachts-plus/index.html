@@ -106,7 +106,7 @@
     <p class="sub">Plus-Aufgaben im Zahlenraum bis 1000</p>
     <div class="card">
       <p class="story">Oh nein! Heiligabend ist bald und der Weihnachtsmann ist noch nicht fertig. Hilf den Wichteln in 7 Stationen!
-      In jeder Station hast du <b>1 Minute und 30 Sekunden</b> Zeit. Löse in dieser Zeit genug Aufgaben, dann geht es weiter.
+      In jeder Station hast du <b>2 Minuten</b> Zeit. Löse in dieser Zeit genug Aufgaben, dann geht es weiter.
       Wenn du dich verrechnest, kommt gleich eine neue Aufgabe. Wenn die Zeit abläuft, versuchst du die Station einfach noch einmal.</p>
     </div>
     <div class="levels" id="levels"></div>
@@ -119,7 +119,7 @@
       <div class="big" id="iIcon"></div>
       <h2 id="iTitle" style="margin:0 0 6px;font-size:28px"></h2>
       <p class="story" id="iText"></p>
-      <p class="story" style="margin-top:12px"><b>Ziel: <span id="iGoal"></span> richtige Aufgaben in 1:30 Minuten.</b><br>Beispiel: <span id="iEx"></span></p>
+      <p class="story" style="margin-top:12px"><b>Ziel: <span id="iGoal"></span> richtige Aufgaben in 2 Minuten.</b><br>Beispiel: <span id="iEx"></span></p>
       <div class="row">
         <button class="btn ghost" type="button" data-go="map">◀ Zurück</button>
         <button class="btn green" type="button" id="startBtn">Los geht's! ▶</button>
@@ -131,7 +131,7 @@
   <section class="screen" id="sGame">
     <div class="hud">
       <div class="title" id="gTitle"></div>
-      <div class="clock" id="clock">1:30</div>
+      <div class="clock" id="clock">2:00</div>
     </div>
     <div class="bar"><i id="timebar"></i></div>
     <div class="sack" id="sack"></div>
@@ -237,8 +237,8 @@
      text:'Die letzte Station! Hilf dem Weihnachtsmann, alle Geschenke rechtzeitig zu verteilen: Jetzt rechnest du mit zwei großen Zahlen.'}
   ];
   var GIFTS = ['🎁','🧸','🍭','🪀','🚂','🎄','⭐','🍬','🧦','🔔','🪁','🎈','🥨','🍪','⛄'];
-  var TIME = 90;
-  function medal(t){ return t<30?'gold3':(t<45?'gold2':(t<60?'gold':(t<75?'silver':'bronze'))); }
+  var TIME = 120;
+  function medal(t){ return t<45?'gold3':(t<60?'gold2':(t<75?'gold':(t<90?'silver':'bronze'))); }
   var MNAME={gold3:'3 goldene Sterne',gold2:'2 goldene Sterne',gold:'Goldener Stern',silver:'Silberner Stern',bronze:'Bronzener Stern'};
   function stars(m){ var n=m==='gold3'?3:(m==='gold2'?2:1); var c=m.replace(/\d/,''); return '<i class="st '+c+'">'+'★'.repeat(n)+'</i>'; }
   function fmtS(t){ var s=(Math.round(t*10)/10).toFixed(1).replace('.',','); return s+' Sekunden'; }
@@ -269,7 +269,7 @@
       var n=i+1, locked=isLocked(n), done=n<st.open || st.best[n]!=null;
       var b=document.createElement('button');
       b.type='button'; b.className='lvl'+(locked?' locked':'')+(locked&&n<=st.open?' gate':'')+(done?' done':'');
-      b.innerHTML='<span class="num">'+n+'</span><span class="ic">'+L.icon+'</span><span><b>'+L.name+'</b><small>'+L.goal+' Aufgaben in 1:30 Minuten'+
+      b.innerHTML='<span class="num">'+n+'</span><span class="ic">'+L.icon+'</span><span><b>'+L.name+'</b><small>'+L.goal+' Aufgaben in 2 Minuten'+
         (st.best[n]!=null?' · Bestzeit '+String(st.best[n]).replace('.',',')+' s':'')+'</small>'+
         (n===LEVELS.length?'<small class="need'+(goldCount()>=NEED?' ok':'')+'">'+(goldCount()>=NEED?'✅':'🔒')+' Nur mit mindestens '+NEED+' goldenen Sternen aus den anderen Stationen. <span class="have">Du hast '+goldCount()+' <i class="st gold">★</i></span></small>':'')+'</span>'+
         (st.best[n]!=null?'<span class="star" title="'+MNAME[medal(st.best[n])]+'">'+stars(medal(st.best[n]))+'</span>':'');
@@ -322,7 +322,7 @@
   function startLevel(n){
     cur=n; var L=LEVELS[n-1]; goal=L.goal; solved=0; wrong=0; lastKey='';
     $('gTitle').textContent=L.icon+' Station '+n+': '+L.name;
-    $('clock').textContent='1:30'; $('clock').classList.remove('low'); $('timebar').style.width='100%';
+    $('clock').textContent='2:00'; $('clock').classList.remove('low'); $('timebar').style.width='100%';
     drawSack(); setNote(''); $('qa').textContent='?'; $('qb').textContent='?'; typed=''; drawAns();
     show('sGame');
     var c=3, ov=$('count'), num=$('countNum');
@@ -377,7 +377,7 @@
     var t=Math.min(TIME, TIME-left()), used=Math.round(t*10)/10, L=LEVELS[cur-1], h='';
     var sek=fmtS(t), md=medal(t), prev=st.best[cur];
     var mHtml='<div class="medal">'+stars(md)+'</div><p style="font-size:24px;margin:0"><b>'+MNAME[md]+'!</b></p>'+
-      (md.indexOf('gold')===0?'':'<p style="font-size:16px;color:#4a566b">Für den '+(md==='bronze'?'silbernen Stern brauchst du unter 75':'goldenen Stern brauchst du unter 60')+' Sekunden.</p>')+
+      (md.indexOf('gold')===0?'':'<p style="font-size:16px;color:#4a566b">Für den '+(md==='bronze'?'silbernen Stern brauchst du unter 90':'goldenen Stern brauchst du unter 75')+' Sekunden.</p>')+
       (prev!=null && used<prev?'<p style="font-size:17px">🎉 Neue Bestzeit!</p>':'');
     if(won){
       if(prev==null || used<prev) st.best[cur]=used;
