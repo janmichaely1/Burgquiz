@@ -146,6 +146,16 @@ main{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;padding:0 clamp(1
 .pw span{display:inline-block;animation:letter .5s ease-out backwards,shine 2.4s ease-in-out infinite}
 @keyframes letter{0%{opacity:0;transform:translateY(-14px) scale(1.6)}100%{opacity:1;transform:none}}
 @keyframes shine{50%{text-shadow:0 0 12px #ffc83d}}
+.flydr{position:fixed;left:0;top:0;width:135px;height:98px;padding:0;border:0;background:none;z-index:15;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.flydr svg{width:100%;height:100%;overflow:visible}
+.dr{filter:drop-shadow(0 0 5px hsl(var(--h) 95% 70%));animation:drglow 1.8s ease-in-out infinite}
+@keyframes drglow{50%{filter:drop-shadow(0 0 11px hsl(var(--h) 95% 75%))}}
+.wing{transform-box:fill-box;transform-origin:50% 100%;animation:flap .42s ease-in-out infinite alternate}
+.wb{animation-delay:-.1s}
+@keyframes flap{to{transform:scaleY(.25)}}
+.trail{position:fixed;z-index:14;pointer-events:none;font-size:13px;text-shadow:0 0 6px currentColor;animation:trail .9s ease-out forwards}
+@keyframes trail{0%{transform:translate(-50%,-50%) scale(1);opacity:.95}100%{transform:translate(-50%,-50%) translateY(14px) scale(.3);opacity:0}}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:16;background:#123a3e;color:#fff;border:2px solid #ffc83d;border-radius:14px;padding:12px 20px;font-size:19px;font-weight:700;box-shadow:0 8px 30px #0008;animation:appear .4s ease-out;max-width:92vw;text-align:center}
 </style>
 <script>// Rätsel-Generatoren für den Rätselturm des Mathematicus
 // Jeder Generator g(d) liefert {t: Fragetext, img: HTML/SVG, o: [4 Antworten als HTML], a: Index der richtigen}
@@ -610,7 +620,7 @@ function drawTower() {
   if (z === 9) g += `<text x="120" y="92" font-size="40" text-anchor="middle">🧙</text>`;
   else g += `<text x="120" y="96" font-size="13" text-anchor="middle" fill="#d9cfee">noch ${9 - z} × 10 Ebenen</text>`;
   // Mauer
-  g += `<rect x="40" y="112" width="160" height="520" fill="url(#wall)"/>`;
+  g += `<g id="drBack"></g><rect x="40" y="112" width="160" height="520" fill="url(#wall)"/>`;
   for (let i = 0; i < 10; i++) {
     const y = FY(i), n = z * 10 + i + 1, done = i < cur, now = i === cur;
     for (let r = 0; r < 3; r++) for (let c = 0; c < 5; c++) { const x = 44 + c * 32 + (r % 2) * 16; if (x < 190) g += `<path d="M${x},${y + 6 + r * 16} q14,3 28,0" stroke="#00000030" fill="none"/>`; }
@@ -627,7 +637,9 @@ function drawTower() {
   g += `<line x1="236" y1="626" x2="236" y2="${py}" stroke="#ffc83d" stroke-width="8" stroke-linecap="round"/><circle cx="236" cy="${py}" r="8" fill="#ff5d73" stroke="#fff" stroke-width="2"/>`;
   // Lehrling
   g += `<g id="kid"><path d="M-14,0 L14,0 L8,-26 L-8,-26Z" fill="#3d7bd9" stroke="#1d3f78" stroke-width="2"/><circle cx="0" cy="-33" r="9" fill="#f6d2a8" stroke="#8a5a22" stroke-width="1.5"/><circle cx="-3" cy="-34" r="1.4" fill="#222"/><circle cx="3" cy="-34" r="1.4" fill="#222"/><path d="M-13,-39 L0,-66 L13,-39Z" fill="#ff5d73" stroke="#8c1d2a" stroke-width="2"/><circle class="hatstar" cx="1" cy="-50" r="3.5" fill="#ffc83d"/></g>`;
+  g += `<g id="drFront"></g>`;
   $('tower').innerHTML = g;
+  fillDragons();
   $('zoneTxt').innerHTML = `<b>${ZONES[z]}</b>Ebenen ${z * 10 + 1} bis ${z * 10 + 10}`;
   const k = $('kid'), from = zone(shownLevel) === z ? (shownLevel - 1) % 10 : cur;
   k.style.transform = `translate(168px,${FY(from) + 50}px)`;
@@ -638,6 +650,7 @@ function drawTower() {
 
 // ---------- Rätsel ----------
 function newPuzzle() {
+  if (S.level > (S.hi || 0)) { S.hi = S.level; save(); if (Math.random() < .01) setTimeout(spawnDragon, 1500 + Math.random() * 3000); }
   P = puzzleFor(S.level, recent); recent = [P.g, ...recent].slice(0, 3); sel = -1;
   const L = S.level, z = zone(L);
   $('lvlBadge').textContent = `Ebene ${L} von 100`;
@@ -715,7 +728,7 @@ function showMenu(msg = '') {
     const i = PW.indexOf(w);
     if (i < 0) { $('pwMsg').textContent = 'Dieses Zauberwort kennt der Turm nicht. Schau genau nach!'; return; }
     if (i === 9) { $('pwMsg').textContent = 'Das ist das Meisterwort! Du hast den ganzen Turm schon bezwungen.'; return; }
-    S = { level: (i + 1) * 10 + 1 }; shownLevel = S.level; save(); closeDlg(); next();
+    S = { level: (i + 1) * 10 + 1, hi: Math.max(S.hi || 0, (i + 1) * 10 + 1), dragons: S.dragons || [] }; shownLevel = S.level; save(); closeDlg(); next();
   });
 }
 function showWin() {
@@ -725,7 +738,7 @@ function showWin() {
 const act = {
   close: closeDlg,
   cont: () => { closeDlg(); next(); },
-  fresh: () => { S = { level: 1 }; shownLevel = 1; save(); closeDlg(); next(); },
+  fresh: () => { S = { level: 1, hi: S.hi || 0, dragons: S.dragons || [] }; shownLevel = 1; save(); closeDlg(); next(); },
 };
 $('menuBtn').addEventListener('click', () => showMenu());
 
@@ -743,6 +756,59 @@ function start(d) {
   shownLevel = S.level;
   drawTower(); newPuzzle(); showMenu();
 }
+// ---------- Drachen ----------
+const dragonSVG = h => `<g class="dr" style="--h:${h}"><path class="wing wb" d="M-6,-6 Q-12,-32 4,-36 Q4,-20 10,-7Z" fill="hsl(${h},60%,70%)" stroke="hsl(${h},55%,28%)" stroke-width="1.5"/><path d="M-14,2 Q-30,10 -38,-2" stroke="hsl(${h},70%,45%)" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M-38,-2 l-7,-4 l3,9Z" fill="#ffd25a" stroke="hsl(${h},55%,28%)" stroke-width="1"/><ellipse cx="0" cy="0" rx="16" ry="9" fill="hsl(${h},72%,50%)" stroke="hsl(${h},55%,28%)" stroke-width="1.5"/><ellipse cx="2" cy="4" rx="10" ry="4" fill="#ffe08a"/><path d="M-6,8 v6 M6,8 v6" stroke="hsl(${h},55%,28%)" stroke-width="3" stroke-linecap="round"/><path d="M11,-4 Q15,-11 19,-12" stroke="hsl(${h},72%,50%)" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M17,-18 l-3,-7 l6,4Z M21,-19 l0,-7 l4,5Z" fill="#ffd25a"/><circle cx="21" cy="-13" r="7" fill="hsl(${h},72%,50%)" stroke="hsl(${h},55%,28%)" stroke-width="1.5"/><path d="M26,-16 q8,1 9,4 q-4,3 -10,2Z" fill="hsl(${h},72%,50%)" stroke="hsl(${h},55%,28%)" stroke-width="1.2"/><circle cx="22" cy="-15" r="2.1" fill="#fff"/><circle cx="22.6" cy="-15" r="1.2" fill="#222"/><path class="wing wf" d="M-2,-6 Q0,-38 18,-40 Q14,-22 16,-6Z" fill="hsl(${h},70%,80%)" stroke="hsl(${h},55%,28%)" stroke-width="1.5"/></g>`;
+function fillDragons() {
+  const ds = S.dragons || [], mk = i => `<g class="orb" data-i="${i}">${dragonSVG(ds[i].h)}</g>`;
+  if (!$('drBack')) return;
+  $('drBack').innerHTML = ds.map((_, i) => mk(i)).join('');
+  $('drFront').innerHTML = ds.map((_, i) => mk(i)).join('');
+}
+function orbit(t) {
+  const ds = S.dragons || [], B = $('drBack'), F = $('drFront');
+  if (B && F && ds.length && B.children.length === ds.length) ds.forEach((d, i) => {
+    const a = t / 1000 * d.sp + d.ph, x = 120 + 108 * Math.cos(a), y = d.y + 18 * Math.sin(a) + 5 * Math.sin(t / 380 + i);
+    const front = Math.sin(a) > 0, f = -Math.sin(a) * d.sp > 0 ? 1 : -1, s = front ? .8 : .6; // f: Blickrichtung = Flugrichtung
+    const tr = `translate(${x.toFixed(1)},${y.toFixed(1)}) scale(${(f * s).toFixed(2)},${s})`;
+    const b = B.children[i], fr = F.children[i];
+    b.setAttribute('transform', tr); fr.setAttribute('transform', tr);
+    b.style.display = front ? 'none' : ''; fr.style.display = front ? '' : 'none';
+  });
+  requestAnimationFrame(orbit);
+}
+requestAnimationFrame(orbit);
+let flying = null;
+function spawnDragon() {
+  if (flying) return;
+  if ($('ov').classList.contains('on')) return setTimeout(spawnDragon, 800);
+  const h = Math.floor(Math.random() * 360), el = document.createElement('button');
+  el.type = 'button'; el.className = 'flydr'; el.setAttribute('aria-label', 'Ein kleiner Drache! Tippe ihn an.');
+  el.innerHTML = `<svg viewBox="-48 -44 90 64" xmlns="http://www.w3.org/2000/svg">${dragonSVG(h)}</svg>`;
+  document.body.appendChild(el);
+  const W = innerWidth, top = innerHeight * (.12 + Math.random() * .5), ltr = Math.random() < .5, fr = [];
+  for (let k = 0; k <= 14; k++) { const p = k / 14, x = ltr ? -130 + p * (W + 160) : W + 30 - p * (W + 160); fr.push({ transform: `translate(${x}px,${top + Math.sin(p * Math.PI * 3) * 45}px) scaleX(${ltr ? 1 : -1})` }); }
+  const anim = el.animate(fr, { duration: 7000, easing: 'linear' });
+  const trail = setInterval(() => { const r = el.getBoundingClientRect(), s = document.createElement('span'); s.className = 'trail'; s.textContent = '✦'; s.style.cssText = `left:${r.left + r.width / 2 + (ltr ? -30 : 30)}px;top:${r.top + r.height / 2}px;color:hsl(${h},90%,75%)`; document.body.appendChild(s); setTimeout(() => s.remove(), 900); }, 110);
+  const end = () => { clearInterval(trail); el.remove(); flying = null; };
+  anim.onfinish = end;
+  flying = el;
+  el.addEventListener('click', () => {
+    if (el.dataset.caught) return; el.dataset.caught = 1;
+    anim.pause(); clearInterval(trail); burst(el, 16, [`hsl(${h},90%,70%)`, '#ffc83d', '#fff3b0']);
+    const r = el.getBoundingClientRect(), t = $('tower').getBoundingClientRect();
+    const dx = t.left + t.width / 2 - (r.left + r.width / 2), dy = t.top + t.height * .4 - (r.top + r.height / 2);
+    el.style.left = r.left + 'px'; el.style.top = r.top + 'px'; anim.cancel(); el.style.transform = `scaleX(${ltr ? 1 : -1})`;
+    el.animate([{ transform: `translate(0,0) scaleX(${ltr ? 1 : -1})` }, { transform: `translate(${dx}px,${dy}px) scale(${dx > 0 ? .4 : -.4},.4)`, opacity: .4 }], { duration: 1100, easing: 'ease-in' }).onfinish = () => {
+      el.remove(); flying = null;
+      (S.dragons = S.dragons || []).push({ h, y: 150 + Math.random() * 420, sp: (.55 + Math.random() * .5) * (Math.random() < .5 ? 1 : -1), ph: Math.random() * 6.3 });
+      save(); fillDragons(); burst($('tower'), 14, [`hsl(${h},90%,70%)`, '#ffc83d']);
+      toast(`Der Drache fliegt jetzt um deinen Turm! (${S.dragons.length === 1 ? '1 Drache' : S.dragons.length + ' Drachen'})`);
+    };
+  });
+}
+function toast(t) { const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 3600); }
+window.raetselturmDrache = spawnDragon; // zum Testen
+
 window.claude?.hot?.snapshot(() => S);
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
 }
