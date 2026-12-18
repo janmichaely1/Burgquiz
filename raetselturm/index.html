@@ -994,7 +994,7 @@ function drawTower() {
 function newPuzzle() {
   if (S.level > (S.hi || 0)) { S.hi = S.level; save(); }
   // Überraschungen bei jedem Aufstieg, auch auf schon besuchten Ebenen (nicht nach Fallen oder Neuladen)
-  if (climbed) { climbed = false; if (Math.random() < .015) setTimeout(spawnDragon, 1500 + Math.random() * 3000); if (Math.random() < .05) setTimeout(findItem, 250); }
+  if (climbed) { climbed = false; if (Math.random() < .015) setTimeout(spawnDragon, 1500 + Math.random() * 3000); if (Math.random() < itemChance(S.level)) setTimeout(findItem, 250); }
   P = puzzleFor(S.level, recent); recent = [P.g, ...recent].slice(0, 3); sel = -1;
   const L = S.level, z = zone(L);
   $('lvlBadge').textContent = `Ebene ${L} von 100`;
@@ -1134,6 +1134,8 @@ async function fallFx(kind, from, to) {
   shakeTower(); dust(X, y1); say(X - 40, y1 - 62, ['Autsch!', 'Uff!', 'Puh!'][kind], 1100);
   await wait(900);
 }
+// Fundchance: 5 % auf Ebene 1–10, je 10 Ebenen +0,5 % (11–20: 5,5 %, 21–30: 6 % … 91–100: 9,5 %)
+const itemChance = L => .05 + .005 * Math.floor((L - 1) / 10);
 function next() { drawTower(); newPuzzle(); }
 $('goBtn').addEventListener('click', check);
 
