@@ -11,6 +11,7 @@ Spiele (jeweils direkter Link für die Kinder):
 - runden/ – Runden am Zahlenstrahl (Mathe)
 - malbild-1000/ – Malen nach Zahlen bis 1000 (Mathe)
 - labyrinth-1000/ – Zahlen-Labyrinth mit Kerker (Mathe)
+- raetselturm/ – Der Rätselturm des Mathematicus: 100 Knobelrätsel im Känguru-Stil (Mathe)
 
 Die Seite läuft über den Branch gh-pages. Das alte Repository „Burgquiz“ leitet nur noch hierher weiter.
 

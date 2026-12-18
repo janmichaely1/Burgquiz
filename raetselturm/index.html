@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Der Rätselturm des Mathematicus</title>
+<meta name="claude:search" content="Ein Mathe-Rätselspiel für Grundschulkinder der dritten Klasse: Man steigt in einem runden Zauberturm 100 Ebenen hinauf und löst auf jeder Ebene ein Rätsel im Stil des Känguru-Wettbewerbs, mit vier Antworten zum Antippen. Bei einem Fehler fällt man auf die Ebene 1, 11, 21 usw. zurück, alle zehn Ebenen gibt es ein Zauberwort zum Wiedereinstieg. Nächtliche Turm-Illustration mit Kerzenfenstern, kindgerechte Schrift.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Uncial+Antiqua&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--night:#0d2b2e;--night2:#123a3e;--stone:#c9bfae;--gold:#ffc83d;--rose:#ff5d73;--card:light-dark(#fffdf7,#1b2f31);--ink:light-dark(#1e2526,#f1ece2);--soft:light-dark(#5d6566,#b5bfbd);--line:light-dark(#e2dccd,#35504f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--night);color:var(--ink);font:18px/1.5 Andika,"Comic Sans MS",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2{font-family:"Uncial Antiqua",Georgia,serif;font-weight:400;line-height:1.1;margin:0}
+button{font:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:4px solid var(--gold);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:14px clamp(14px,3vw,28px);color:#f1ece2;background:radial-gradient(circle at 15% 0,#1d4f53 0,transparent 60%)}
+header h1{font-size:clamp(22px,3.6vw,36px);flex:1 1 280px}
+.lvl{background:var(--gold);color:#2a1d00;border-radius:999px;padding:6px 16px;font-weight:700;font-size:18px;white-space:nowrap}
+.hbtn{background:transparent;color:#f1ece2;border:2px solid #4d7470;border-radius:12px;padding:8px 14px;min-height:44px}
+</style>
+<header>
+  <h1>Der Rätselturm des Mathematicus</h1>
+  <span class="lvl" id="lvlBadge">Ebene 1 von 100</span>
+  <button class="hbtn" id="menuBtn" type="button">Zauberwort / Neustart</button>
+</header>
+
+<style>
+main{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;padding:0 clamp(12px,3vw,28px) 28px;max-width:1240px;margin:0 auto}
+@media(min-width:720px){main{grid-template-columns:minmax(0,300px) minmax(0,1fr);align-items:start}}
+.towerbox{position:relative;background:linear-gradient(#0a2224,#16393a);border-radius:22px;padding:10px 10px 0;overflow:hidden;box-shadow:inset 0 0 0 2px #24504f}
+#tower{display:block;width:100%;height:auto;max-height:78vh}
+@media(max-width:719px){#tower{max-height:300px}}
+.zone{color:#f1ece2;text-align:center;padding:8px 6px 12px;font-size:16px}
+.zone b{color:var(--gold);font-family:"Uncial Antiqua",serif;font-weight:400;font-size:20px;display:block}
+#kid{transition:transform 1s cubic-bezier(.3,1.4,.6,1)}
+#kid.fall{transition:transform .9s cubic-bezier(.6,0,.9,.6)}
+.win{animation:glow 2.4s ease-in-out infinite}
+@keyframes glow{50%{opacity:.55}}
+</style>
+<main>
+<section class="towerbox" aria-label="Der Turm">
+  <svg id="tower" viewBox="0 0 260 640" role="img" aria-label="Turm mit deiner Position"></svg>
+  <div class="zone" id="zoneTxt"></div>
+</section>
+
+<style>
+.card{background:var(--card);border-radius:22px;padding:clamp(16px,3vw,30px);box-shadow:0 10px 40px #0006;border-top:10px solid var(--rose)}
+.card .top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline;color:var(--soft);font-size:16px}
+.card h2{font-size:clamp(26px,3.4vw,36px);color:var(--ink);margin:4px 0 12px}
+.stars{color:#e3a600;letter-spacing:2px;font-size:20px}
+.qt{font-size:clamp(19px,2.2vw,22px);margin:0 0 14px;max-width:62ch}
+.img{display:flex;justify-content:center;margin:6px 0 18px}
+.img svg{max-width:100%;height:auto;max-height:240px}
+.seq{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.seq span{min-width:62px;padding:12px 10px;text-align:center;font-size:26px;font-weight:700;background:#e9d3ab;color:#2b1d0c;border:3px solid #6b4a2b;border-radius:12px}
+.seq span.q{background:#fff3c4;color:#c0392b;margin:0}
+.walk{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:center}
+.walk svg{width:260px}
+.rule{font-size:20px;font-weight:700}
+.mv{display:inline-block;background:#e9d3ab;color:#2b1d0c;border-radius:10px;padding:4px 10px;margin:3px;font-size:24px;white-space:nowrap}
+.cook{display:grid;gap:8px;width:100%;max-width:480px}
+.cook div{display:flex;align-items:center;gap:10px}.cook b{width:70px}
+.cook svg{height:34px;max-width:none}
+.frm{display:inline-block;font-size:24px;font-weight:700;letter-spacing:2px;white-space:nowrap}
+.answers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.ans{display:flex;align-items:center;gap:12px;min-height:76px;padding:12px 14px;border-radius:16px;border:3px solid var(--line);background:light-dark(#fff,#223a3c);color:var(--ink);font-size:clamp(20px,2.4vw,24px);font-weight:700;text-align:start;transition:transform .15s,border-color .15s}
+.ans .l{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--night2);color:#fff;font-size:20px}
+.ans svg{max-height:90px;width:auto;max-width:100%}
+.ans[aria-pressed=true]{border-color:var(--rose);background:light-dark(#ffeef0,#3b2a30);transform:scale(1.02)}
+.ans[aria-pressed=true] .l{background:var(--rose)}
+.go{margin-top:16px;width:100%;min-height:62px;border:0;border-radius:16px;background:var(--rose);color:#fff;font-size:24px;font-weight:700}
+.go:disabled{background:light-dark(#d7d1c4,#3a4c4b);color:light-dark(#857e70,#8a9896);cursor:default}
+</style>
+<section class="card" aria-live="polite">
+  <div class="top"><span id="floorName"></span><span class="stars" id="stars"></span></div>
+  <h2 id="title">Ebene 1</h2>
+  <p class="qt" id="qText"></p>
+  <div class="img" id="qImg"></div>
+  <div class="answers" id="answers"></div>
+  <button class="go" id="goBtn" type="button" disabled>Das ist meine Antwort!</button>
+</section>
+</main>
+
+<style>
+.ov{position:fixed;inset:0;background:#051416d9;display:none;place-items:center;padding:16px;z-index:9;overflow-y:auto}
+.ov.on{display:grid}
+.dlg{background:var(--card);color:var(--ink);border-radius:24px;max-width:560px;width:100%;padding:clamp(20px,4vw,34px);text-align:center;box-shadow:0 20px 60px #000a}
+.dlg h2{font-size:clamp(28px,4vw,38px);margin-bottom:10px}
+.dlg p{margin:8px 0 14px}
+.wiz{font-size:72px;line-height:1}
+.pw{display:inline-block;font-family:"Uncial Antiqua",serif;font-size:clamp(26px,5vw,36px);background:var(--night);color:var(--gold);padding:10px 22px;border-radius:14px;letter-spacing:2px;margin:6px 0 10px}
+.dlg .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:10px}
+.dlg button{min-height:56px;padding:10px 22px;border-radius:14px;border:0;background:var(--rose);color:#fff;font-size:21px;font-weight:700}
+.dlg button.sec{background:var(--night2)}
+.dlg input{font:inherit;font-size:22px;padding:10px 14px;border-radius:12px;border:3px solid var(--line);background:light-dark(#fff,#223a3c);color:var(--ink);width:min(100%,300px);text-transform:uppercase;text-align:center}
+.msg{min-height:1.5em;color:var(--rose);font-weight:700}
+.right{color:#1f8a4c}.wrong{color:#c0392b}
+.sol{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:3px solid #1f8a4c;border-radius:14px;padding:8px 14px;font-size:22px;font-weight:700;max-width:100%}
+.sol svg{max-height:80px;width:auto;max-width:100%}
+</style>
+<div class="ov" id="ov" role="dialog" aria-modal="true"><div class="dlg" id="dlg"></div></div>
+
+<script>// Rätsel-Generatoren für den Rätselturm des Mathematicus
+// Jeder Generator g(d) liefert {t: Fragetext, img: HTML/SVG, o: [4 Antworten als HTML], a: Index der richtigen}
+// d = Schwierigkeit 1, 2 oder 3. Alle Zahlen werden zufällig gewählt, so entsteht bei jedem Versuch eine neue Variante.
+
+const ri = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const shuf = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const KIDS = ['Lena', 'Mats', 'Emil', 'Mia', 'Noah', 'Ida', 'Paul', 'Lotta', 'Finn', 'Ella', 'Ben', 'Hanna', 'Aylin', 'Jonas', 'Elif', 'Tom', 'Leni', 'Can'];
+const kid = () => pick(KIDS);
+const kids = n => shuf(KIDS).slice(0, n);
+const DAYS = ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag'];
+
+// Antworten zusammenstellen: richtige + bis zu 3 passende Ablenker
+function mk(t, img, correct, cands, fmt = x => String(x)) {
+  const set = [correct], k = x => fmt(x);
+  const ok = c => c != null && !(typeof c === 'number' && (c < 0 || !Number.isInteger(c))) && !set.some(s => k(s) === k(c));
+  for (const c of shuf(cands)) { if (set.length >= 4) break; if (ok(c)) set.push(c); }
+  for (let d = 1; set.length < 4 && typeof correct === 'number'; d++)
+    for (const c of [correct + d, correct - d]) if (set.length < 4 && ok(c)) set.push(c);
+  const o = shuf(set);
+  return { t, img, o: o.map(fmt), a: o.findIndex(x => k(x) === k(correct)) };
+}
+// Bild-Antworten: richtige SVG + 3 verschiedene Ablenker
+function mkPic(t, img, correct, wrong) {
+  const o = shuf([{ s: correct, c: 1 }, ...wrong.slice(0, 3).map(s => ({ s, c: 0 }))]);
+  return { t, img, o: o.map(x => x.s), a: o.findIndex(x => x.c) };
+}
+const svg = (w, h, inner) => `<svg viewBox="0 0 ${w} ${h}" role="img" xmlns="http://www.w3.org/2000/svg">${inner}</svg>`;
+
+// ---------- Symbole ----------
+const IC = {
+  star: (x, y, s) => { let p = []; for (let i = 0; i < 10; i++) { const r = i % 2 ? s * .22 : s * .5, a = Math.PI / 5 * i - Math.PI / 2; p.push((x + r * Math.cos(a)).toFixed(1) + ',' + (y + r * Math.sin(a)).toFixed(1)); } return `<polygon points="${p.join(' ')}" fill="#f5b800" stroke="#9a6a00" stroke-width="1.5"/>`; },
+  moon: (x, y, s) => { const r = s * .45; return `<path d="M${x + r * .3},${y - r} A${r},${r} 0 1 0 ${x + r * .3},${y + r} A${r * .75},${r * .9} 0 1 1 ${x + r * .3},${y - r}Z" fill="#7fb3ff" stroke="#2e5fa8" stroke-width="1.5"/>`; },
+  apple: (x, y, s) => `<circle cx="${x}" cy="${y + s * .05}" r="${s * .38}" fill="#e2413b" stroke="#8c1d18" stroke-width="1.5"/><path d="M${x},${y - s * .3} q${s * .05},-${s * .15} ${s * .15},-${s * .18}" stroke="#5b3a1a" stroke-width="2.5" fill="none"/><ellipse cx="${x - s * .12}" cy="${y - s * .38}" rx="${s * .1}" ry="${s * .05}" fill="#3c9a3c"/>`,
+  pumpkin: (x, y, s) => `<ellipse cx="${x}" cy="${y + s * .05}" rx="${s * .48}" ry="${s * .36}" fill="#f28c1e" stroke="#9a4f05" stroke-width="1.5"/><path d="M${x},${y - s * .3} v${s * .7} M${x - s * .24},${y - s * .26} q-${s * .1},${s * .3} 0,${s * .62} M${x + s * .24},${y - s * .26} q${s * .1},${s * .3} 0,${s * .62}" stroke="#9a4f05" fill="none" stroke-width="1.3"/><rect x="${x - s * .05}" y="${y - s * .46}" width="${s * .1}" height="${s * .16}" fill="#4f7a2a"/>`,
+  ball: (x, y, s) => `<circle cx="${x}" cy="${y}" r="${s * .4}" fill="#3d7bd9" stroke="#1d3f78" stroke-width="1.5"/><circle cx="${x - s * .13}" cy="${y - s * .13}" r="${s * .1}" fill="#bcd6ff"/>`,
+  cube: (x, y, s) => { const h = s * .38; return `<rect x="${x - h}" y="${y - h + s * .1}" width="${2 * h}" height="${2 * h - s * .1}" fill="#36a46b" stroke="#17583a" stroke-width="1.5"/><path d="M${x - h},${y - h + s * .1} l${s * .14},-${s * .14} h${2 * h} l-${s * .14},${s * .14}Z M${x + h},${y - h + s * .1} l${s * .14},-${s * .14} v${2 * h - s * .1} l-${s * .14},${s * .14}Z" fill="#5fc78f" stroke="#17583a" stroke-width="1.5"/>`; },
+  cookie: (x, y, s) => `<circle cx="${x}" cy="${y}" r="${s * .42}" fill="#d9a25f" stroke="#8a5a22" stroke-width="1.5"/><circle cx="${x - s * .15}" cy="${y - s * .1}" r="${s * .06}" fill="#5a3412"/><circle cx="${x + s * .12}" cy="${y + s * .12}" r="${s * .06}" fill="#5a3412"/><circle cx="${x + s * .1}" cy="${y - s * .17}" r="${s * .05}" fill="#5a3412"/>`,
+};
+const POT = { rot: '#e2413b', blau: '#3d7bd9', gelb: '#f5c400', grün: '#36a46b', lila: '#9a5bd1' };
+const potion = (x, y, s, c) => `<path d="M${x - s * .12},${y - s * .5} h${s * .24} v${s * .25} l${s * .26},${s * .35} a${s * .1},${s * .1} 0 0 1 -${s * .08},${s * .4} h-${s * .6} a${s * .1},${s * .1} 0 0 1 -${s * .08},-${s * .4} l${s * .26},-${s * .35}Z" fill="${POT[c]}" stroke="#333" stroke-width="2"/><rect x="${x - s * .15}" y="${y - s * .62}" width="${s * .3}" height="${s * .13}" rx="3" fill="#8a5a22"/>`;
+
+function dieSVG(x, y, s, n) {
+  const P = { 1: [[0, 0]], 2: [[-1, -1], [1, 1]], 3: [[-1, -1], [0, 0], [1, 1]], 4: [[-1, -1], [1, -1], [-1, 1], [1, 1]], 5: [[-1, -1], [1, -1], [0, 0], [-1, 1], [1, 1]], 6: [[-1, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [1, 1]] };
+  let r = `<rect x="${x}" y="${y}" width="${s}" height="${s}" rx="${s * .18}" fill="#fff" stroke="#333" stroke-width="2.5"/>`;
+  if (n === '?') return r + `<text x="${x + s / 2}" y="${y + s * .68}" font-size="${s * .55}" text-anchor="middle" font-weight="700" fill="#c0392b">?</text>`;
+  for (const [a, b] of P[n]) r += `<circle cx="${x + s / 2 + a * s * .26}" cy="${y + s / 2 + b * s * .26}" r="${s * .09}" fill="#222"/>`;
+  return r;
+}
+function balanceG(ox, L, R) { // eine Waage im Gleichgewicht, Breite 300
+  const row = (items, cx) => { const n = items.length, s = n > 4 ? 26 : 34; return items.map((it, i) => IC[it](cx + (i - (n - 1) / 2) * s * 1.05, 62, s)).join(''); };
+  return `<g transform="translate(${ox},0)"><path d="M150,80 L150,150 M115,152 h70" stroke="#6b4a2b" stroke-width="7" stroke-linecap="round"/><path d="M30,80 h240" stroke="#6b4a2b" stroke-width="6" stroke-linecap="round"/><circle cx="150" cy="80" r="7" fill="#6b4a2b"/><path d="M5,80 h120 l-12,14 h-96Z M175,80 h120 l-12,14 h-96Z" fill="#b98a4f" stroke="#6b4a2b" stroke-width="2"/>${row(L, 65)}${row(R, 235)}</g>`;
+}
+const balances = list => svg(310 * list.length, 160, list.map((b, i) => balanceG(i * 310, b[0], b[1])).join(''));
+const boxes = arr => `<div class="seq">${arr.map(v => `<span${v === '?' ? ' class="q"' : ''}>${v}</span>`).join('')}</div>`;
+
+// ================= Stufe A: 3-Punkte-Rätsel (Ebenen 1–30) =================
+const G = {};
+
+G.dice = d => {
+  const n = d === 1 ? 4 : 5, a = ri(1, 6), b = ri(1, 6), x = ri(1, 6), S = a + b + (n - 2) * x;
+  const dice = [a, b, ...Array(n - 2).fill('?')];
+  const img = svg(n * 70, 70, dice.map((v, i) => dieSVG(i * 70 + 5, 5, 60, v)).join(''));
+  return mk(`${kid()} würfelt mit ${n} Zauberwürfeln. Zusammen zeigen sie <b>${S} Augen</b>. Die anderen ${n - 2} Würfel zeigen alle dieselbe Augenzahl. Welche?`, img, x, [1, 2, 3, 4, 5, 6]);
+};
+
+G.count = d => {
+  const s = ri(6, 10), m = ri(2, s - 2), cells = shuf([...Array(30).keys()]).slice(0, s + m);
+  const img = svg(330, 160, cells.map((c, i) => (i < s ? IC.star : IC.moon)(25 + (c % 10) * 31 + ri(-4, 4), 25 + Math.floor(c / 10) * 50 + ri(-6, 6), 30)).join(''));
+  if (d === 1) return mk('Mathematicus hat Sterne und Monde an die Turmdecke gezaubert. Wie viele Sterne sind es <b>mehr</b> als Monde?', img, s - m, [s, m, s + m, s - m + 1, s - m - 1]);
+  if (d === 2) return mk('An der Turmdecke leuchten Sterne und Monde. Wie viele sind es <b>zusammen</b>?', img, s + m, [s + m + 1, s + m - 1, s + m + 2, s - m]);
+  const ps = 2, pm = 3;
+  return mk(`Für jeden Stern gibt es ${ps} Zauberpunkte, für jeden Mond ${pm} Zauberpunkte. Wie viele Zauberpunkte gibt es für alle zusammen?`, img, s * ps + m * pm, [s * pm + m * ps, (s + m) * 2, (s + m) * 3, s * ps + m * pm + 1]);
+};
+
+function clockSVG(h, m) {
+  let t = '';
+  for (let i = 1; i <= 12; i++) { const a = i * Math.PI / 6; t += `<text x="${80 + 52 * Math.sin(a)}" y="${86 - 52 * Math.cos(a)}" font-size="15" text-anchor="middle" font-weight="700" fill="#333">${i}</text>`; }
+  for (let i = 0; i < 60; i++) { const a = i * Math.PI / 30, r1 = i % 5 ? 66 : 62; t += `<line x1="${80 + r1 * Math.sin(a)}" y1="${80 - r1 * Math.cos(a)}" x2="${80 + 70 * Math.sin(a)}" y2="${80 - 70 * Math.cos(a)}" stroke="#333" stroke-width="${i % 5 ? 1 : 2.5}"/>`; }
+  const ha = ((h % 12) + m / 60) * 30, ma = m * 6;
+  return svg(160, 160, `<circle cx="80" cy="80" r="74" fill="#fff" stroke="#6b4a2b" stroke-width="6"/>${t}<line x1="80" y1="80" x2="${80 + 34 * Math.sin(ha * Math.PI / 180)}" y2="${80 - 34 * Math.cos(ha * Math.PI / 180)}" stroke="#222" stroke-width="6" stroke-linecap="round"/><line x1="80" y1="80" x2="${80 + 55 * Math.sin(ma * Math.PI / 180)}" y2="${80 - 55 * Math.cos(ma * Math.PI / 180)}" stroke="#c0392b" stroke-width="3.5" stroke-linecap="round"/><circle cx="80" cy="80" r="5" fill="#222"/>`);
+}
+const hm = x => `${Math.floor(x / 60)}:${String(x % 60).padStart(2, '0')} Uhr`;
+G.clock = d => {
+  const pm = Math.random() < .5, h = pm ? ri(13, 17) : ri(8, 11);
+  const m = d === 1 ? pick([0, 30]) : d === 2 ? pick([0, 15, 30, 45]) : pick([5, 10, 20, 25, 35, 40, 50, 55]);
+  const dur = d === 1 ? pick([30, 60, 120]) : d === 2 ? pick([45, 75, 90, 105]) : pick([85, 95, 125, 140, 155]);
+  const st = h * 60 + m, e = st + dur;
+  const durTxt = dur < 60 ? `${dur} Minuten` : dur % 60 ? `${Math.floor(dur / 60)} Stunde${dur >= 120 ? 'n' : ''} und ${dur % 60} Minuten` : `${dur / 60} Stunde${dur >= 120 ? 'n' : ''}`;
+  return mk(`Es ist ${pm ? 'Nachmittag' : 'Vormittag'}. Die Uhr zeigt, wann Mathematicus den Zaubertrank aufsetzt. Der Trank muss <b>${durTxt}</b> kochen. Wann ist er fertig?`, clockSVG(h, m), e, [e + 15, e - 15, e + 60, e - 60, e + 30, e + 5], hm);
+};
+
+G.seq = d => {
+  let arr, ans, pos;
+  if (d === 1) { const a = ri(1, 20), k = ri(2, 10); arr = [0, 1, 2, 3, 4].map(i => a + i * k); pos = 4; }
+  else if (d === 2) { const k = ri(3, 9), a = ri(40, 90); arr = [0, 1, 2, 3, 4].map(i => a - i * k); pos = ri(1, 3); }
+  else if (Math.random() < .5) { const a = ri(1, 10), s = ri(1, 3); arr = [a]; for (let i = 1; i < 6; i++) arr.push(arr[i - 1] + s + i - 1); pos = 5; }
+  else { const a = ri(10, 30), u = ri(5, 9), w = ri(2, u - 1); arr = [a]; for (let i = 1; i < 6; i++) arr.push(arr[i - 1] + (i % 2 ? u : -w)); pos = ri(3, 5); }
+  ans = arr[pos]; const shown = arr.map((v, i) => i === pos ? '?' : v);
+  return mk('Auf den Stufen stehen Zahlen nach einer Regel. Welche Zahl gehört an die Stelle des Fragezeichens?', boxes(shown), ans, [ans + 1, ans - 1, ans + 2, ans - 2, ans + 10, ans - 10]);
+};
+
+G.week = d => {
+  const t = ri(0, 6);
+  if (d === 1) { const n = ri(2, 5), a = (t + n) % 7; return mk(`Heute ist <b>${DAYS[t]}</b>. Welcher Wochentag ist in ${n} Tagen?`, '', DAYS[a], [DAYS[(a + 1) % 7], DAYS[(a + 6) % 7], DAYS[(a + 2) % 7], DAYS[t]]); }
+  if (d === 2) { const n = ri(8, 13), back = Math.random() < .4, a = ((back ? t - n : t + n) % 7 + 7) % 7; return mk(`Heute ist <b>${DAYS[t]}</b>. Welcher Wochentag war ${back ? 'vor' : 'ist in'} ${n} Tagen${back ? '' : ''}?`, '', DAYS[a], [DAYS[(a + 1) % 7], DAYS[(a + 6) % 7], DAYS[(a + 2) % 7], DAYS[(a + 5) % 7]]); }
+  const mon = pick(['März', 'Mai', 'Juni', 'Oktober']), d1 = ri(1, 9), d2 = d1 + ri(12, 20), a = (t + d2 - d1) % 7;
+  return mk(`Der ${d1}. ${mon} ist ein <b>${DAYS[t]}</b>. Welcher Wochentag ist der ${d2}. ${mon}?`, '', DAYS[a], [DAYS[(a + 1) % 7], DAYS[(a + 6) % 7], DAYS[(a + 2) % 7], DAYS[(a + 5) % 7]]);
+};
+
+G.swap = d => {
+  const cols = shuf(Object.keys(POT)).slice(0, 4), row = o => svg(260, 80, o.map((c, i) => potion(35 + i * 63, 46, 62, c)).join(''));
+  let cur = cols.slice(); const steps = [], states = [cur.slice()];
+  const n = d === 1 ? 2 : 3;
+  for (let i = 0; i < n; i++) {
+    if (d >= 2 && i === n - 1 && Math.random() < .6) { [cur[0], cur[3]] = [cur[3], cur[0]]; steps.push({ k: 'lr', t: 'die Flaschen ganz links und ganz rechts' }); }
+    else { const ADJ = { rot: 'roten', blau: 'blauen', gelb: 'gelben', grün: 'grünen', lila: 'lila' }; let a, b, k; do { [a, b] = shuf(cur).slice(0, 2); k = [a, b].sort().join(); } while (steps.some(x => x.k === k)); const ia = cur.indexOf(a), ib = cur.indexOf(b); [cur[ia], cur[ib]] = [cur[ib], cur[ia]]; steps.push({ k, t: `den ${ADJ[a]} und den ${ADJ[b]} Trank` }); }
+    states.push(cur.slice());
+  }
+  const key = o => o.join(), right = key(cur), wrong = [];
+  const cand = [...states.slice(0, -1)];
+  while (cand.length < 12) cand.push(shuf(cols));
+  for (const c of cand) if (key(c) !== right && !wrong.some(w => key(w) === key(c))) wrong.push(c);
+  const txt = steps.map((s, i) => (i === 0 ? 'Zuerst' : i === steps.length - 1 ? 'Zum Schluss' : 'Dann') + ' tauscht er ' + s.t + '.').join(' ');
+  return mkPic(`So stehen die Zaubertränke im Regal. ${txt} Wie stehen die Tränke jetzt?`, row(cols), row(cur), wrong.slice(0, 3).map(row));
+};
+
+G.walk = d => {
+  const N = 6, nm = d === 1 ? 2 : d === 2 ? 3 : 4, DIR = { r: [1, 0, '→'], l: [-1, 0, '←'], o: [0, -1, '↑'], u: [0, 1, '↓'] };
+  let sx, sy, moves, x, y;
+  for (; ;) {
+    sx = ri(0, N - 1); sy = ri(0, N - 1); x = sx; y = sy; moves = []; let ok = true, last = '';
+    for (let i = 0; i < nm; i++) { const k = pick(Object.keys(DIR).filter(z => z !== last)), s = ri(1, 3); x += DIR[k][0] * s; y += DIR[k][1] * s; if (x < 0 || y < 0 || x >= N || y >= N) { ok = false; break; } moves.push([k, s]); last = k; }
+    if (ok && (x !== sx || y !== sy)) break;
+  }
+  // Ablenker: eine Richtung vertauscht
+  const ends = [[x, y]], opp = { r: 'l', l: 'r', o: 'u', u: 'o' };
+  for (let j = 0; j < 20 && ends.length < 4; j++) {
+    let a = sx, b = sy; const m = ri(0, moves.length - 1);
+    moves.forEach(([k, s], i) => { const kk = i === m ? (Math.random() < .5 ? opp[k] : pick(['r', 'l', 'o', 'u'])) : k; const ss = i === m && Math.random() < .5 ? s + 1 : s; a += DIR[kk][0] * ss; b += DIR[kk][1] * ss; });
+    if (a >= 0 && b >= 0 && a < N && b < N && !(a === sx && b === sy) && !ends.some(e => e[0] === a && e[1] === b)) ends.push([a, b]);
+  }
+  for (let j = 0; ends.length < 4; j++) { const a = ri(0, N - 1), b = ri(0, N - 1); if (!(a === sx && b === sy) && !ends.some(e => e[0] === a && e[1] === b)) ends.push([a, b]); }
+  const lab = shuf(['1', '2', '3', '4']), c = 40;
+  let g = '';
+  for (let i = 0; i <= N; i++) g += `<line x1="${i * c + 2}" y1="2" x2="${i * c + 2}" y2="${N * c + 2}" stroke="#9c8a6e"/><line x1="2" y1="${i * c + 2}" x2="${N * c + 2}" y2="${i * c + 2}" stroke="#9c8a6e"/>`;
+  g += `<text x="${sx * c + 22}" y="${sy * c + 32}" font-size="28" text-anchor="middle">🦉</text>`;
+  ends.forEach((e, i) => g += `<circle cx="${e[0] * c + 22}" cy="${e[1] * c + 22}" r="15" fill="#fff3c4" stroke="#c98d00" stroke-width="2"/><text x="${e[0] * c + 22}" y="${e[1] * c + 29}" font-size="19" font-weight="800" text-anchor="middle" fill="#333">${lab[i]}</text>`);
+  const rule = moves.map(([k, s]) => `<span class="mv">${s} ${DIR[k][2]}</span>`).join(' ');
+  const img = `<div class="walk">${svg(N * c + 4, N * c + 4, g)}<div class="rule">Regel: ${rule}</div></div>`;
+  return mk(`Die Eule fliegt von ihrem Platz nach der Regel (1 Pfeil = 1 Feld). Auf welchem Feld landet sie?`, img, lab[0], lab.slice(1), v => 'Feld ' + v);
+};
+
+G.legs = d => {
+  const h = ri(2, 6), c = ri(1, 5);
+  if (d === 1) return mk(`Im Turmgarten leben ${h} Hühner und ${c} Katzen. Wie viele Beine haben alle Tiere zusammen?`, '', h * 2 + c * 4, [(h + c) * 2, (h + c) * 4, h * 4 + c * 2, h * 2 + c * 4 + 2]);
+  const s = ri(1, 3);
+  return mk(`Im Turmgarten leben ${h} Hühner, ${c} Katzen und ${s} Spinne${s > 1 ? 'n' : ''}. Eine Spinne hat 8 Beine. Wie viele Beine sind es zusammen?`, '', h * 2 + c * 4 + s * 8, [h * 2 + c * 4 + s * 6, (h + c + s) * 4, h * 2 + c * 4 + s * 4, h * 2 + c * 4 + s * 8 + 2]);
+};
+
+G.share = d => {
+  const n = ri(2, 6), k = ri(3, 9), name = kid();
+  if (d === 1) return mk(`Mathematicus verteilt ${n * k} Zauberbohnen gerecht an ${n} Lehrlinge. Wie viele Bohnen bekommt jeder?`, '', k, [k + 1, k - 1, n, n * k - n, k + 2]);
+  if (d === 2) { const b = ri(2, 6); return mk(`${name} hat ${n * k + b} Zauberbohnen. ${b} Bohnen behält ${name} selbst. Den Rest verteilt ${name} gerecht an ${n} Freunde. Wie viele bekommt jeder Freund?`, '', k, [k + 1, k - 1, Math.floor((n * k + b) / n) === k ? k + 2 : Math.floor((n * k + b) / n), k + b]); }
+  const r = ri(1, n - 1 || 1), N = n * k + r;
+  return mk(`${N} Zauberbohnen werden an ${n} Lehrlinge verteilt. Jeder bekommt gleich viele, so viele wie möglich. Wie viele Bohnen bleiben übrig?`, '', r, [r + 1, r - 1, k, n - r, 0]);
+};
+
+G.balance = d => {
+  const k = ri(2, 4), p = ri(2, d === 1 ? 3 : 4), q = d === 1 ? 0 : ri(1, 3);
+  const img = balances([[['pumpkin'], Array(k).fill('apple')]]);
+  const ans = p * k + q;
+  return mk(`Die Waage ist im Gleichgewicht. Wie viele Äpfel wiegen so viel wie ${p} Kürbisse${q ? ` und ${q} Apfel${q > 1 ? '' : ''}` : ''}?`.replace(' und 1 Apfel', ' und 1 Apfel'), img, ans, [p + k + q, p * k, (p + q) * k, ans + 1, ans - 1]);
+};
+
+function blocksSVG(cols, miss) { // cols: Höhen, miss: Löcher als gestrichelt bis max
+  const H = Math.max(...cols, miss ? Math.max(...cols) : 0), s = 30; let g = '';
+  cols.forEach((h, i) => {
+    for (let j = 0; j < H; j++) {
+      const x = 4 + i * s, y = 4 + (H - 1 - j) * s;
+      if (j < h) g += `<rect x="${x}" y="${y}" width="${s}" height="${s}" fill="#c9a26b" stroke="#6b4a2b" stroke-width="2"/>`;
+      else if (miss) g += `<rect x="${x + 2}" y="${y + 2}" width="${s - 4}" height="${s - 4}" fill="none" stroke="#9c8a6e" stroke-dasharray="4 3"/>`;
+    }
+  });
+  return svg(cols.length * s + 8, H * s + 8, g);
+}
+G.stairs = d => {
+  const n = ri(3, d === 1 ? 5 : 6);
+  if (d === 1) { const cols = [...Array(n)].map((_, i) => i + 1), ans = n * (n + 1) / 2; return mk('Die Treppe zum nächsten Stockwerk ist aus Steinblöcken gebaut. Wie viele Blöcke sind es?', blocksSVG(cols), ans, [ans + 1, ans - 1, n * n, ans + n]); }
+  if (d === 2) { const cols = [...Array(2 * n - 1)].map((_, i) => n - Math.abs(n - 1 - i)), ans = n * n; return mk('Über den Turmgraben führt diese Steinbrücke. Wie viele Blöcke sind es?', blocksSVG(cols), ans, [ans + 1, ans - 1, ans + n, ans - n]); }
+  const w = ri(4, 6), cols = [...Array(w)].map(() => ri(1, 4)), H = Math.max(...cols), ans = w * H - cols.reduce((a, b) => a + b, 0);
+  return mk('Wie viele Blöcke fehlen noch, damit die Mauer überall gleich hoch ist?', blocksSVG(cols, true), ans, [ans + 1, ans - 1, w * H, ans + 2]);
+};
+
+G.bigres = d => {
+  const dg = shuf([0, 1, 2, 3, 4, 5, 6, 7, 8, 9]).slice(0, 4), mn = Math.min(...dg);
+  const others = dg.filter(x => x !== mn), good = [...shuf(others), mn];
+  const wrong = []; while (wrong.length < 3) { const o = shuf(dg); if (o[3] !== mn && !wrong.some(w => w.join() === o.join())) wrong.push(o); }
+  const f = o => o.join(', ');
+  const p = { t: `${kid()} schreibt die Ziffern ${dg.join(', ')} in dieser Reihenfolge in die Kästchen: <span class="frm">▢ + ▢ + ▢ − ▢</span>. Bei welcher Reihenfolge kommt das <b>größte</b> Ergebnis heraus?`, img: '' };
+  return mk(p.t, '', f(good), wrong.map(f));
+};
+
+G.sym = d => {
+  const n = d === 1 ? 4 : 5, h = Math.ceil(n / 2), C = ['#3d7bd9', '#f5b800'];
+  const make = () => { const g = []; for (let y = 0; y < n; y++) { const r = []; for (let x = 0; x < h; x++) r.push(Math.random() < .45 ? 1 : 0); g.push([...r, ...r.slice(0, n - h).reverse()]); } return g; };
+  const isSym = g => g.every(r => r.every((v, x) => v === r[n - 1 - x]));
+  const draw = g => svg(n * 22 + 8, n * 22 + 8, `<rect x="1" y="1" width="${n * 22 + 6}" height="${n * 22 + 6}" rx="6" fill="#6b4a2b"/>` + g.map((r, y) => r.map((v, x) => `<rect x="${4 + x * 22}" y="${4 + y * 22}" width="20" height="20" fill="${v ? C[0] : '#fff8e6'}"/>`).join('')).join(''));
+  let right; do right = make(); while (right.flat().filter(Boolean).length < 4);
+  const wrong = [];
+  while (wrong.length < 3) { const g = right.map(r => r.slice()); const y = ri(0, n - 1), x = ri(0, n - 1); if (x === n - 1 - x) continue; g[y][x] ^= 1; if (d > 1 && Math.random() < .5) { const y2 = ri(0, n - 1), x2 = ri(0, n - 1); g[y2][x2] ^= 1; } if (!isSym(g) && !wrong.some(w => w.flat().join() === g.flat().join())) wrong.push(g); }
+  return mkPic('Mathematicus sucht das Zauberfenster, das im Spiegel genau gleich aussieht: die linke Hälfte ist das Spiegelbild der rechten. Welches ist es?', '', draw(right), wrong.map(draw));
+};
+
+G.coins = d => {
+  if (d === 1) { const k = ri(3, 5), t = ri(2, 4), c = ri(1, 4), ans = t * k + c; return mk(`Ein Goldtaler ist so viel wert wie ${k} Kupfermünzen. Wie viele Kupfermünzen sind ${t} Goldtaler und ${c} Kupfermünzen wert?`, '', ans, [t + k + c, t * k, (t + c) * k, ans + 1]); }
+  const s = ri(2, 4), g = ri(2, 3), G_ = ri(1, 3), S = ri(1, 3), K = ri(0, 4), ans = G_ * g * s + S * s + K;
+  return mk(`1 Silbermünze ist ${s} Kupfermünzen wert. 1 Goldmünze ist ${g} Silbermünzen wert. Wie viele Kupfermünzen sind ${G_} Gold-, ${S} Silber- und ${K} Kupfermünzen wert?`, '', ans, [G_ * g + S * s + K, (G_ + S) * s + K, ans + s, ans - s, G_ + S + K]);
+};
+
+// ================= Stufe B: 4-Punkte-Rätsel (Ebenen 31–60) =================
+G.cookies = d => {
+  const ns = kids(3), F = ri(d === 1 ? 5 : 7, d === 1 ? 7 : 11), have = ns.map(() => ri(1, F - 1)), R = 3 * F - have.reduce((a, b) => a + b, 0);
+  if (R < 3) return G.cookies(d);
+  const img = `<div class="cook">${ns.map((n, i) => `<div><b>${n}</b>${svg(have[i] * 30 + 4, 34, [...Array(have[i])].map((_, j) => IC.cookie(17 + j * 30, 17, 30)).join(''))}</div>`).join('')}</div>`;
+  const ans = F - have[0];
+  return mk(`${ns.join(', ').replace(/, ([^,]*)$/, ' und $1')} haben schon Kekse bekommen (siehe Bild). Jetzt werden die übrigen <b>${R} Kekse</b> so verteilt, dass am Ende alle drei gleich viele haben. Wie viele der ${R} Kekse bekommt ${ns[0]}?`, img, ans, [F, R / 3 | 0, ans + 1, ans - 1, F - have[1]]);
+};
+
+G.double = d => {
+  const n = ri(4, 7), x = ri(3, 9) * (d === 1 ? 5 : 10), f = d === 3 ? 3 : 2, T = (n - 1 + f) * x;
+  const ans = f * x;
+  return mk(`Mathematicus füttert seine ${n} Drachenbabys mit genau ${T} Gramm Feuerbeeren. Das kleinste Drachenbaby muss noch wachsen. Es bekommt ${f === 2 ? 'doppelt' : 'dreimal'} so viel wie jedes andere. Wie viel Gramm bekommt das kleinste?`, '', ans, [x, Math.round(T / n), ans + x, Math.round(2 * T / n)], v => v + ' g');
+};
+
+G.combo = d => {
+  if (d === 1) { const h = ri(2, 4), c = ri(2, 4); return mk(`Ein Zauberlehrling hat ${h} verschiedene Hüte und ${c} verschiedene Umhänge. Er zieht immer einen Hut und einen Umhang an. Wie viele verschiedene Kombinationen gibt es?`, '', h * c, [h + c, h * c + 1, h * c - 1, 2 * (h + c)]); }
+  if (d === 2) { const h = 2, c = ri(2, 3), w = ri(2, 3); return mk(`Ein Lehrling hat ${h} Hüte, ${c} Umhänge und ${w} Zauberstäbe, alle verschieden. Er nimmt immer einen Hut, einen Umhang und einen Zauberstab. Wie viele verschiedene Möglichkeiten gibt es?`, '', h * c * w, [h + c + w, h * c + w, h * c * w + 2, h * c * w - 2]); }
+  const n = ri(4, 6), ans = n * (n - 1) / 2, f = ['rot', 'gelb', 'blau', 'weiß', 'lila', 'orange'].slice(0, n);
+  return mk(`Im Turmgarten blühen ${n} Zauberblumen: ${f.join(', ')}. Mathematicus pflückt genau 2 verschiedene für einen Strauß. Wie viele verschiedene Sträuße sind möglich?`, '', ans, [n * (n - 1), n, ans + 1, ans - 1, 2 * n]);
+};
+
+G.magic = d => {
+  let M = [[2, 7, 6], [9, 5, 1], [4, 3, 8]]; const o = d === 1 ? 0 : ri(1, 10);
+  for (let r = ri(0, 3); r > 0; r--) M = M[0].map((_, i) => M.map(row => row[i]).reverse());
+  if (Math.random() < .5) M = M.map(r => r.slice().reverse());
+  M = M.map(r => r.map(v => v + o));
+  const cells = shuf([...Array(9).keys()]), q = cells[0], hide = d === 3 ? cells.slice(1, 3) : d === 2 ? cells.slice(1, 2) : [];
+  const ans = M[Math.floor(q / 3)][q % 3], S = 15 + 3 * o;
+  const g = M.flat().map((v, i) => `<rect x="${4 + (i % 3) * 52}" y="${4 + Math.floor(i / 3) * 52}" width="50" height="50" rx="6" fill="${i === q ? '#fff3c4' : '#fff'}" stroke="#6b4a2b" stroke-width="2.5"/><text x="${29 + (i % 3) * 52}" y="${38 + Math.floor(i / 3) * 52}" font-size="24" font-weight="800" text-anchor="middle" fill="${i === q ? '#c0392b' : '#333'}">${i === q ? '?' : hide.includes(i) ? '' : v}</text>`).join('');
+  return mk(`Das ist ein Zauberquadrat: In jeder Zeile, jeder Spalte und in beiden Diagonalen ist die Summe gleich${d === 1 ? ` (immer ${S})` : ''}. Welche Zahl gehört in das Feld mit dem Fragezeichen?`, svg(162, 162, g), ans, [ans + 1, ans - 1, ans + 2, ans - 2, S - ans]);
+};
+
+G.digitcount = d => {
+  const N = d === 1 ? ri(20, 35) : d === 2 ? ri(36, 70) : ri(90, 120), z = ri(1, 9);
+  let c = 0; for (let i = 1; i <= N; i++) c += String(i).split('').filter(x => x === String(z)).length;
+  let c2 = 0; for (let i = 1; i <= N; i++) if (String(i).includes(String(z))) c2++;
+  return mk(`Mathematicus nummeriert die Stufen seines Turms von 1 bis ${N}. Wie oft schreibt er dabei die Ziffer <b>${z}</b>?`, '', c, [c2, c + 1, c - 1, c + 2, Math.floor(N / 10)]);
+};
+
+G.ages = d => {
+  const a = ri(3, 12), b = ri(2, 9), k = ri(2, 6);
+  if (d === 1) return mk(`Die Eule von Mathematicus ist ${a} Jahre alt, sein Kater ist ${b} Jahre alt. Wie alt sind beide <b>zusammen</b> in ${k} Jahren?`, '', a + b + 2 * k, [a + b + k, a + b, a + b + 2 * k + 1, a + b + 3 * k]);
+  const s = ri(6, 10), m = ri(25, 40);
+  const n = kid();
+  return mk(`${n} ist heute ${s} Jahre alt, die Mutter ist ${m}. Wie alt ist die Mutter, wenn ${n} ${s + k} Jahre alt ist?`, '', m + k, [m, m + s + k, m + k + 1, m + k - 1, m - k]);
+};
+
+G.twoScales = d => {
+  const s = ri(2, 3), t = ri(1, 2), ans = s + t;
+  if (d === 1) {
+    const img = balances([[['star'], Array(s).fill('ball')], [['cube'], ['star', ...Array(t).fill('ball')]]]);
+    return mk('Beide Waagen sind im Gleichgewicht. Wie viele Kugeln wiegen so viel wie <b>ein Würfel</b>?', img, ans, [s, t + 1, s * t, ans + 1, s + 2 * t]);
+  }
+  const u = ri(2, 3), img = balances([[['star'], Array(s).fill('ball')], [['cube'], Array(u).fill('star')]]);
+  return mk('Beide Waagen sind im Gleichgewicht. Wie viele Kugeln wiegen so viel wie <b>ein Würfel</b>?', img, s * u, [s + u, s * u + 1, s * u - 1, u, s * u + s]);
+};
+
+G.handshake = d => {
+  const n = ri(3, d === 1 ? 5 : 7);
+  if (d < 3) return mk(`${n} Zauberlehrlinge treffen sich. Jeder gibt jedem anderen genau einmal die Hand. Wie oft werden Hände geschüttelt?`, '', n * (n - 1) / 2, [n * (n - 1), n, n * n, n * (n - 1) / 2 + 1]);
+  return mk(`${n} Zauberlehrlinge schicken sich Eulenpost: Jeder schickt jedem anderen genau einen Brief. Wie viele Briefe sind es zusammen?`, '', n * (n - 1), [n * (n - 1) / 2, n * n, n, n * (n - 1) + 1]);
+};
+
+G.fence = d => {
+  const s = ri(2, 5), k = ri(4, 9), L = s * k;
+  if (d === 1) return mk(`Ein gerader Zaun ist ${L} Meter lang. Am Anfang, am Ende und alle ${s} Meter steht ein Pfosten. Wie viele Pfosten sind es?`, '', k + 1, [k, k + 2, L, k - 1]);
+  return mk(`Rund um den <b>kreisrunden</b> Turm führt ein Zaun, ${L} Meter lang. Alle ${s} Meter steht ein Pfosten. Wie viele Pfosten sind es?`, '', k, [k + 1, k - 1, L, k + 2]);
+};
+
+G.squares = d => {
+  const opts = d === 1 ? [[2, 2], [2, 3]] : d === 2 ? [[3, 3], [2, 4], [2, 3]] : [[3, 4], [4, 4], [3, 3]];
+  const [r, c] = pick(opts); let ans = 0; for (let k = 1; k <= Math.min(r, c); k++) ans += (r - k + 1) * (c - k + 1);
+  let g = ''; const s = 40;
+  for (let i = 0; i <= r; i++) g += `<line x1="4" y1="${4 + i * s}" x2="${4 + c * s}" y2="${4 + i * s}" stroke="#6b4a2b" stroke-width="3"/>`;
+  for (let j = 0; j <= c; j++) g += `<line x1="${4 + j * s}" y1="4" x2="${4 + j * s}" y2="${4 + r * s}" stroke="#6b4a2b" stroke-width="3"/>`;
+  return mk('Das ist ein Fenstergitter im Turm. Wie viele <b>Quadrate</b> (große und kleine) kannst du darin finden?', svg(c * s + 8, r * s + 8, g), ans, [r * c, r * c + 1, ans + 1, ans - 1, ans + 2]);
+};
+
+G.bigodd = d => {
+  let dg; do dg = shuf([0, 1, 2, 3, 4, 5, 6, 7, 8, 9]).slice(0, 3); while (!dg.some(x => x % 2) || !dg.some(x => x % 2 === 0));
+  const perms = []; for (const a of dg) for (const b of dg) for (const c of dg) if (a !== b && b !== c && a !== c && a) perms.push(a * 100 + b * 10 + c);
+  const odd = d < 3, cand = perms.filter(x => odd ? x % 2 : x % 2 === 0); if (!cand.length) return G.bigodd(d);
+  const ans = odd ? Math.max(...cand) : Math.min(...cand);
+  return mk(`Mit den Ziffernkarten <b>${dg.join(', ')}</b> legt ${kid()} dreistellige Zahlen. Jede Karte wird genau einmal benutzt. Welche ist die <b>${odd ? 'größte ungerade' : 'kleinste gerade'}</b> Zahl?`, '', ans, perms.filter(x => x !== ans));
+};
+
+// ================= Stufe C: 5-Punkte-Rätsel (Ebenen 61–100) =================
+const PETS = [['Eule', 'die Eule'], ['Katze', 'die Katze'], ['Kröte', 'die Kröte'], ['Rabe', 'den Raben'], ['Drache', 'den Drachen']];
+G.logic = d => {
+  const ns = kids(4), pets = shuf(PETS).slice(0, 4), sec = shuf([0, 1, 2, 3]);
+  const perms = []; (function p(a, r) { if (!r.length) perms.push(a); r.forEach((x, i) => p([...a, x], r.filter((_, j) => j !== i))); })([], [0, 1, 2, 3]);
+  const clues = []; let cand = perms;
+  const allClues = []; for (let k = 0; k < 4; k++) for (let p = 0; p < 4; p++) allClues.push({ k, p, pos: sec[k] === p });
+  const usePos = d === 1 ? 1 : 0;
+  let posUsed = 0;
+  for (const c of shuf(allClues)) {
+    if (cand.length === 1) break;
+    if (c.pos && posUsed >= usePos) continue;
+    const nc = cand.filter(pm => c.pos ? pm[c.k] === c.p : pm[c.k] !== c.p);
+    if (nc.length < cand.length) { clues.push(c); cand = nc; if (c.pos) posUsed++; }
+  }
+  if (cand.length !== 1 || clues.length > 6) return G.logic(d);
+  const ask = ri(0, 3), owner = sec.indexOf(ask);
+  const txt = shuf(clues).map(c => `${ns[c.k]} hat ${c.pos ? '' : 'nicht '}${pets[c.p][1]}.`).join(' ');
+  return mk(`${ns.join(', ').replace(/, ([^,]*)$/, ' und $1')} haben je ein Zaubertier: ${pets.map(p => p[0]).join(', ')}. Jedes Tier gehört genau einem Kind. ${txt} <b>Wer hat ${pets[ask][1]}?</b>`, '', ns[owner], ns.filter((_, i) => i !== owner));
+};
+
+G.buttons = d => {
+  for (; ;) {
+    const k = ri(3, d === 3 ? 9 : 6), b = ri(2, 5), r = ri(b + 1, k * b - 1), T = b + k * b + r;
+    if (T > 60) continue;
+    const sols = []; for (let bb = 1; bb * (k + 1) < T; bb++) { const rr = T - bb * (k + 1); if (rr > bb && rr < k * bb) sols.push(rr); }
+    if (sols.length === 1) return mk(`In der Zauberkiste liegen ${T} Knöpfe: weiße, rote und blaue. Weiße gibt es ${k}-mal so viele wie blaue. Rote gibt es mehr als blaue, aber weniger als weiße. Wie viele <b>rote</b> Knöpfe sind es?`, '', r, [b, k * b, r + k + 1, Math.abs(r - k - 1), r + 1]);
+  }
+};
+
+G.scales3 = d => {
+  const N = ['ball', 'cube', 'star'], nm = { ball: 'Kugel', cube: 'Würfel', star: 'Stern' };
+  for (let tries = 0; tries < 500; tries++) {
+    const w = { ball: ri(1, 5), cube: ri(1, 5), star: ri(1, 5) }, eqs = [];
+    for (let e = 0; e < 40 && eqs.length < (d === 3 ? 3 : 2); e++) {
+      const L = [...Array(ri(1, 2))].map(() => pick(N)), R = [...Array(ri(1, 3))].map(() => pick(N));
+      const sum = a => a.reduce((s, x) => s + w[x], 0);
+      if (sum(L) !== sum(R) || L.some(x => R.includes(x)) || L.length + R.length < 3) continue;
+      eqs.push([L, R]);
+    }
+    if (eqs.length < 2) continue;
+    const vals = new Set(); let count = 0;
+    for (let a = 1; a <= 5; a++) for (let b = 1; b <= 5; b++) for (let c = 1; c <= 5; c++) { const ww = { ball: a, cube: b, star: c }; if (eqs.every(([L, R]) => L.reduce((s, x) => s + ww[x], 0) === R.reduce((s, x) => s + ww[x], 0))) { vals.add(b); count++; } }
+    if (vals.size !== 1 || !eqs.flat(2).includes('cube')) continue;
+    return mk(`Der Wächter der Turmspitze sagt: „Jedes Ding wiegt 1, 2, 3, 4 oder 5 kg. Dinge mit gleicher Form sind gleich schwer. Alle Waagen sind im Gleichgewicht.“ Wie viel wiegt ein <b>Würfel</b>?`, balances(eqs), w.cube, [1, 2, 3, 4, 5], v => v + ' kg');
+  }
+  return G.twoScales(3);
+};
+
+G.think = d => {
+  const x = ri(3, 15);
+  if (d === 1) { const a = ri(3, 12), r = 2 * x + a; return mk(`Mathematicus denkt sich eine Zahl. Er verdoppelt sie und zählt ${a} dazu. Heraus kommt ${r}. Welche Zahl hat er sich gedacht?`, '', x, [r - a, (r + a) / 2, x + 1, x - 1, r / 2 | 0]); }
+  const m = ri(3, 5), a = ri(2, 9), r = x * m - a;
+  if (r <= 0) return G.think(d);
+  const b = d === 3 ? ri(2, 5) : 0, rr = d === 3 ? (r + b) : r;
+  return mk(`Ich denke mir eine Zahl. Ich nehme sie mal ${m} und ziehe ${a} ab${d === 3 ? `. Dann zähle ich ${b} dazu` : ''}. Heraus kommt ${rr}. Welche Zahl habe ich mir gedacht?`, '', x, [x + 1, x - 1, Math.round((rr - a) / m), x + 2, rr - m]);
+};
+
+function wallSVG(rows) { // rows[0] = unten
+  const n = rows[0].length, w = 54, h = 40; let g = '';
+  rows.forEach((r, j) => r.forEach((v, i) => { const x = 4 + j * w / 2 + i * w, y = 4 + (n - 1 - j) * h; g += `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${v === '?' ? '#fff3c4' : '#e9d3ab'}" stroke="#6b4a2b" stroke-width="2.5"/><text x="${x + w / 2}" y="${y + 27}" font-size="19" font-weight="800" text-anchor="middle" fill="${v === '?' ? '#c0392b' : '#333'}">${v}</text>`; }));
+  return svg(n * w + 8, n * h + 8, g);
+}
+G.wall = d => {
+  const n = d === 1 ? 3 : 4, b = [...Array(n)].map(() => ri(1, d === 1 ? 9 : 12)), rows = [b];
+  while (rows.at(-1).length > 1) { const p = rows.at(-1); rows.push(p.slice(1).map((v, i) => v + p[i])); }
+  const show = rows.map(r => r.map(v => v));
+  let ans;
+  if (d < 3) { ans = rows.at(-1)[0]; show.at(-1)[0] = '?'; for (let j = 1; j < n - 1; j++) show[j] = show[j].map(() => ''); }
+  else { const k = ri(1, n - 2); ans = b[k]; for (let j = 1; j < n - 1; j++) show[j] = show[j].map(() => ''); show[0][k] = '?'; }
+  const txt = d < 3 ? 'In dieser Rechenmauer ist jeder Stein die Summe der beiden Steine darunter. Welche Zahl steht ganz oben?' : 'In dieser Rechenmauer ist jeder Stein die Summe der beiden Steine darunter. Welche Zahl gehört auf den Stein mit dem Fragezeichen?';
+  return mk(txt, wallSVG(show), ans, [ans + 1, ans - 1, ans + 2, ans - 2, ans * 2]);
+};
+
+G.quersumme = d => {
+  const q = ri(3, d === 1 ? 7 : 12); let c = 0; for (let i = 10; i <= 99; i++) if (Math.floor(i / 10) + i % 10 === q) c++;
+  return mk(`Bei der Zahl 23 ergibt 2 + 3 die <b>Quersumme</b> 5. Wie viele zweistellige Zahlen haben die Quersumme ${q}?`, '', c, [c + 1, c - 1, q, q + 1, c + 2]);
+};
+
+G.snail = d => {
+  for (; ;) {
+    const u = ri(3, 6), v = ri(1, u - 1), H = ri(u + 3, 20), ans = Math.ceil((H - u) / (u - v)) + 1;
+    if (ans > 9) continue;
+    return mk(`Eine Zauberschnecke will die ${H} Meter hohe Turmmauer hinauf. Jeden Tag kriecht sie ${u} Meter nach oben, jede Nacht rutscht sie ${v} Meter${v > 1 ? '' : ''} hinunter. Am Morgen des ersten Tages startet sie ganz unten. An welchem Tag kommt sie oben an?`.replace('1 Meter hinunter', '1 Meter hinunter'), '', ans, [Math.ceil(H / (u - v)), ans + 1, ans - 1, Math.ceil(H / u)], v => v + '. Tag');
+  }
+};
+
+G.coinways = d => {
+  const T = ri(10, d === 1 ? 16 : 24), m = d === 3 ? [1, 2, 5] : [2, 5];
+  let c = 0; for (let a = 0; a * 5 <= T; a++) for (let b = 0; b * 2 + a * 5 <= T; b++) { const rest = T - a * 5 - b * 2; if (m.includes(1) || rest === 0) c++; }
+  if (c < 2) return G.coinways(d);
+  return mk(`Im Zauberladen kostet ein Trank ${T} Taler. ${kid()} hat genug Münzen zu ${m.join(', ').replace(/, ([^,]*)$/, ' und $1')} Talern dabei und will genau bezahlen. Wie viele verschiedene Möglichkeiten gibt es, welche Münzen auf den Tisch kommen?`, '', c, [c + 1, c - 1, c + 2, c * 2]);
+};
+
+G.legsRev = d => {
+  const h = ri(2, 9), c = ri(2, 8), H = h + c, L = 2 * h + 4 * c;
+  return mk(`Im Turmhof laufen Hühner und Katzen herum. Zusammen haben sie <b>${H} Köpfe</b> und <b>${L} Beine</b>. Wie viele <b>Katzen</b> sind es?`, '', c, [h, c + 1, c - 1, L / 4 | 0]);
+};
+
+G.ageMult = d => {
+  if (d === 1) { const s = ri(4, 12), k = ri(2, 4), S = s * (k + 1); return mk(`Mathematicus' Kater ist ${k}-mal so alt wie sein Kätzchen. Zusammen sind sie ${S} Jahre alt. Wie alt ist das Kätzchen?`, '', s, [S / k | 0, s * k, s + 1, s - 1, S - s]); }
+  const a = ri(3, 12), y = a; return mk(`${kid()} sagt: „In ${y} Jahren bin ich doppelt so alt wie heute.“ Wie alt ist das Kind heute?`, '', a, [a * 2, a + 1, a - 1, a * 3]);
+};
+
+G.seq2 = d => {
+  let arr, pos;
+  if (Math.random() < .5) { arr = [ri(1, 3), ri(2, 4)]; for (let i = 2; i < 7; i++) arr.push(arr[i - 1] + arr[i - 2]); pos = 6; }
+  else { const a = ri(1, 3), f = 2; arr = [a]; for (let i = 1; i < 6; i++) arr.push(arr[i - 1] * f + (d === 3 ? 1 : 0)); pos = 5; }
+  const ans = arr[pos], shown = arr.slice(0, pos + 1).map((v, i) => i === pos ? '?' : v);
+  return mk('Die Zahlen auf den Zaubersteinen folgen einer Regel. Welche Zahl gehört an die Stelle des Fragezeichens?', boxes(shown), ans, [ans + 1, ans - 1, ans + 2, arr[pos - 1] + (arr[pos - 1] - arr[pos - 2]), ans * 2]);
+};
+
+// ---------- Ebenen zuordnen ----------
+const TA = ['dice', 'count', 'clock', 'seq', 'week', 'swap', 'walk', 'legs', 'share', 'balance', 'stairs', 'sym', 'coins'];
+const TB = ['cookies', 'double', 'combo', 'magic', 'digitcount', 'ages', 'twoScales', 'handshake', 'fence', 'squares', 'bigodd'];
+const TC = ['logic', 'buttons', 'scales3', 'think', 'wall', 'quersumme', 'snail', 'coinways', 'legsRev', 'ageMult', 'seq2'];
+function poolFor(L) {
+  if (L <= 20) return TA.map(g => [g, 1]);
+  if (L <= 30) return [...TA.map(g => [g, 2]), ['bigres', 1]];
+  if (L <= 45) return [...TB.map(g => [g, 1]), ...['clock', 'seq', 'week', 'swap', 'walk', 'share', 'stairs', 'sym', 'bigres'].map(g => [g, 3])];
+  if (L <= 60) return TB.map(g => [g, 2]);
+  if (L <= 80) return [...TC.map(g => [g, 1]), ...TB.map(g => [g, 3])];
+  if (L <= 90) return TC.map(g => [g, 2]);
+  return TC.map(g => [g, 3]);
+}
+function puzzleFor(L, avoid) {
+  const pool = poolFor(L).filter(([g]) => !avoid || !avoid.includes(g));
+  const [g, d] = pick(pool);
+  const p = G[g](d); p.g = g; return p;
+}
+
+</script>
+<script>{
+const PW = ['ZAUBERSTAB', 'EULENFEDER', 'STERNENSTAUB', 'MONDLICHT', 'DRACHENEI', 'ZAHLENKRISTALL', 'FUNKENREGEN', 'KOMETENSCHWEIF', 'WOLKENSCHLOSS', 'MEISTERZAUBERER'];
+const ZONES = ['Kerzenkeller', 'Eulenstube', 'Alte Bücherei', 'Trankküche', 'Sternwarte', 'Spiegelsaal', 'Drachenhort', 'Kristallhalle', 'Wolkengang', 'Turmspitze'];
+const KEY = 'raetselturm-mathematicus-v1';
+const $ = id => document.getElementById(id);
+const base = L => Math.floor((L - 1) / 10) * 10 + 1;
+const zone = L => Math.floor((L - 1) / 10);
+let S = { level: 1 }, P = null, sel = -1, recent = [], shownLevel = 1;
+
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } };
+const load = () => { try { const v = JSON.parse(localStorage.getItem(KEY)); if (v && v.level >= 1 && v.level <= 100) return v; } catch (e) { } return null; };
+
+// ---------- Turm zeichnen ----------
+const FY = i => 112 + (9 - i) * 52; // Oberkante von Stockwerk i (0 = unterstes der Zone)
+function drawTower() {
+  const L = S.level, z = zone(L), cur = (L - 1) % 10;
+  let g = `<defs><linearGradient id="wall" x1="0" x2="1"><stop offset="0" stop-color="#5a5247"/><stop offset=".35" stop-color="#b5a993"/><stop offset=".55" stop-color="#c9bfae"/><stop offset="1" stop-color="#4a433a"/></linearGradient><radialGradient id="lit"><stop offset="0" stop-color="#fff3b0"/><stop offset="1" stop-color="#ffb300"/></radialGradient></defs>`;
+  // Sterne
+  for (let i = 0; i < 18; i++) g += `<circle cx="${(i * 53) % 250 + 5}" cy="${(i * 37) % 90 + 6}" r="${i % 3 ? 1.2 : 2}" fill="#fff" opacity=".7"/>`;
+  // Dach
+  g += `<path d="M28,114 L120,10 L212,114Z" fill="#3a2a4f" stroke="#1d1428" stroke-width="3"/><path d="M120,10 L212,114 L150,114Z" fill="#2a1e3a"/><circle cx="120" cy="10" r="6" fill="#ffc83d"/>`;
+  if (z === 9) g += `<text x="120" y="92" font-size="40" text-anchor="middle">🧙</text>`;
+  else g += `<text x="120" y="96" font-size="13" text-anchor="middle" fill="#d9cfee">noch ${9 - z} × 10 Ebenen</text>`;
+  // Mauer
+  g += `<rect x="40" y="112" width="160" height="520" fill="url(#wall)"/>`;
+  for (let i = 0; i < 10; i++) {
+    const y = FY(i), n = z * 10 + i + 1, done = i < cur, now = i === cur;
+    for (let r = 0; r < 3; r++) for (let c = 0; c < 5; c++) { const x = 44 + c * 32 + (r % 2) * 16; if (x < 190) g += `<path d="M${x},${y + 6 + r * 16} q14,3 28,0" stroke="#00000030" fill="none"/>`; }
+    const wx = i % 2 ? 140 : 100;
+    g += `<path d="M${wx - 13},${y + 44} v-22 a13,13 0 0 1 26,0 v22Z" fill="${now ? '#ff5d73' : done ? 'url(#lit)' : '#1b2b2d'}" stroke="#3b3026" stroke-width="3"${now ? ' class="win"' : ''}/>`;
+    g += `<text x="56" y="${y + 32}" font-size="15" font-weight="700" fill="${now ? '#fff' : '#2b241c'}" ${now ? 'stroke="#2b241c" stroke-width=".6"' : ''}>${n}</text>`;
+    g += `<path d="M40,${y + 52} Q120,${y + 64} 200,${y + 52}" stroke="#3b3026" stroke-width="3" fill="none"/>`;
+  }
+  g += `<path d="M0,632 Q130,620 260,632 V640 H0Z" fill="#2f6b3a"/>`;
+  // Fortschrittsleiste 1–100
+  g += `<line x1="236" y1="30" x2="236" y2="626" stroke="#2c5a58" stroke-width="8" stroke-linecap="round"/>`;
+  for (let k = 0; k <= 10; k++) { const y = 626 - k * 59.6; g += `<line x1="228" y1="${y}" x2="244" y2="${y}" stroke="#5f8e8a" stroke-width="2"/>`; }
+  const py = 626 - (L - 1) / 99 * 596;
+  g += `<line x1="236" y1="626" x2="236" y2="${py}" stroke="#ffc83d" stroke-width="8" stroke-linecap="round"/><circle cx="236" cy="${py}" r="8" fill="#ff5d73" stroke="#fff" stroke-width="2"/>`;
+  // Lehrling
+  g += `<g id="kid"><path d="M-14,0 L14,0 L8,-26 L-8,-26Z" fill="#3d7bd9" stroke="#1d3f78" stroke-width="2"/><circle cx="0" cy="-33" r="9" fill="#f6d2a8" stroke="#8a5a22" stroke-width="1.5"/><circle cx="-3" cy="-34" r="1.4" fill="#222"/><circle cx="3" cy="-34" r="1.4" fill="#222"/><path d="M-13,-39 L0,-66 L13,-39Z" fill="#ff5d73" stroke="#8c1d2a" stroke-width="2"/><circle cx="1" cy="-50" r="3" fill="#ffc83d"/></g>`;
+  $('tower').innerHTML = g;
+  $('zoneTxt').innerHTML = `<b>${ZONES[z]}</b>Ebenen ${z * 10 + 1} bis ${z * 10 + 10}`;
+  const k = $('kid'), from = zone(shownLevel) === z ? (shownLevel - 1) % 10 : cur;
+  k.style.transform = `translate(168px,${FY(from) + 50}px)`;
+  k.getBoundingClientRect();
+  requestAnimationFrame(() => { k.classList.toggle('fall', from > cur); k.style.transform = `translate(168px,${FY(cur) + 50}px)`; });
+  shownLevel = L;
+}
+
+// ---------- Rätsel ----------
+function newPuzzle() {
+  P = puzzleFor(S.level, recent); recent = [P.g, ...recent].slice(0, 3); sel = -1;
+  const L = S.level, z = zone(L);
+  $('lvlBadge').textContent = `Ebene ${L} von 100`;
+  $('title').textContent = `Rätsel der Ebene ${L}`;
+  $('floorName').textContent = ZONES[z];
+  const st = L <= 30 ? 1 : L <= 60 ? 2 : 3;
+  $('stars').textContent = '★'.repeat(st); $('stars').setAttribute('aria-label', ['leicht', 'mittel', 'schwer'][st - 1]);
+  $('qText').innerHTML = P.t; $('qImg').innerHTML = P.img;
+  $('answers').innerHTML = P.o.map((o, i) => `<button class="ans" type="button" aria-pressed="false" data-i="${i}"><span class="l">${'ABCD'[i]}</span><span>${o}</span></button>`).join('');
+  $('goBtn').disabled = true;
+}
+function choose(i) {
+  sel = i;
+  document.querySelectorAll('.ans').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.i === i)));
+  $('goBtn').disabled = false;
+}
+$('answers').addEventListener('click', e => { const b = e.target.closest('.ans'); if (b) choose(+b.dataset.i); });
+
+// ---------- Dialoge ----------
+let onClose = null;
+function dialog(html, close) {
+  $('dlg').innerHTML = html; onClose = close; $('ov').classList.add('on');
+  const f = $('dlg').querySelector('input,button'); if (f) f.focus();
+}
+function closeDlg() { $('ov').classList.remove('on'); const f = onClose; onClose = null; if (f) f(); }
+$('dlg').addEventListener('click', e => { const b = e.target.closest('button[data-act]'); if (b) act[b.dataset.act](); });
+
+const solHTML = () => `<div class="sol"><span>${'ABCD'[P.a]}:</span> ${P.o[P.a]}</div>`;
+function check() {
+  if (sel < 0 || $('ov').classList.contains('on')) return;
+  const L = S.level;
+  if (sel === P.a) {
+    if (L === 100) { S.won = true; save(); return showWin(); }
+    S.level = L + 1; save();
+    if (L % 10 === 0) return dialog(`<div class="wiz">🧙</div><h2 class="right">Großartig!</h2><p>Du hast die Ebene ${L} geschafft. Mathematicus flüstert dir ein Zauberwort zu:</p><div class="pw">${PW[L / 10 - 1]}</div><p><b>Schreib es dir gut auf!</b> Mit diesem Zauberwort kannst du später direkt auf Ebene ${L + 1} weiterspielen.</p><div class="row"><button data-act="close" type="button">Weiter zu Ebene ${L + 1}</button></div>`, next);
+    return dialog(`<div class="wiz">⭐</div><h2 class="right">Richtig!</h2><p>Du steigst hinauf auf Ebene ${L + 1}.</p><div class="row"><button data-act="close" type="button">Weiter hinauf</button></div>`, next);
+  }
+  const b = base(L);
+  if (L === b) return dialog(`<div class="wiz">🦉</div><h2 class="wrong">Leider nicht richtig.</h2><p>Richtig wäre gewesen:</p>${solHTML()}<p>Auf Ebene ${L} fällst du nicht hinunter. Du bekommst ein neues Rätsel.</p><div class="row"><button data-act="close" type="button">Neues Rätsel</button></div>`, next);
+  S.level = b; save();
+  dialog(`<div class="wiz">💨</div><h2 class="wrong">Huch, falsch!</h2><p>Richtig wäre gewesen:</p>${solHTML()}<p>Der Boden wackelt … du fällst hinunter auf <b>Ebene ${b}</b>.</p><div class="row"><button data-act="close" type="button">Wieder hinaufklettern</button></div>`, next);
+}
+function next() { drawTower(); newPuzzle(); }
+$('goBtn').addEventListener('click', check);
+
+function showMenu(msg = '') {
+  const L = S.level;
+  dialog(`<div class="wiz">🧙</div><h2>Willkommen im Turm!</h2>
+<p>Ich bin <b>Mathematicus</b>, der alte Zauberer. Ich wohne ganz oben in meinem riesigen, kreisrunden Turm. Er hat 100 Ebenen, und auf jeder wartet ein Rätsel.</p>
+<p>Wählst du eine falsche Antwort, fällst du hinunter auf die Ebene 1, 11, 21, 31 … die direkt unter dir liegt. Auf diesen Ebenen selbst fällst du nicht. Alle 10 Ebenen verrate ich dir ein <b>Zauberwort</b>.</p>
+<div class="row">${L > 1 && !S.won ? `<button data-act="cont" type="button">Weiterspielen auf Ebene ${L}</button>` : ''}<button data-act="fresh" type="button" class="${L > 1 && !S.won ? 'sec' : ''}">Ganz unten beginnen</button></div>
+<form id="pwForm" class="row" autocomplete="off"><input id="pwIn" aria-label="Zauberwort" placeholder="Zauberwort" autocapitalize="characters" spellcheck="false"><button type="submit" class="sec">Mit Zauberwort starten</button></form>
+<p class="msg" id="pwMsg">${msg}</p>`, null);
+  $('pwForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const w = $('pwIn').value.trim().toUpperCase().replace(/\s+/g, '').replace(/Ä/g, 'AE').replace(/Ö/g, 'OE').replace(/Ü/g, 'UE');
+    const i = PW.indexOf(w);
+    if (i < 0) { $('pwMsg').textContent = 'Dieses Zauberwort kennt der Turm nicht. Schau genau nach!'; return; }
+    if (i === 9) { $('pwMsg').textContent = 'Das ist das Meisterwort! Du hast den ganzen Turm schon bezwungen.'; return; }
+    S = { level: (i + 1) * 10 + 1 }; shownLevel = S.level; save(); closeDlg(); next();
+  });
+}
+function showWin() {
+  dialog(`<div class="wiz">🧙✨</div><h2 class="right">Du hast es geschafft!</h2><p>Du stehst ganz oben auf der Turmspitze bei Mathematicus. Alle 100 Rätsel hast du gelöst. Hier ist mein geheimes Meisterwort:</p><div class="pw">${PW[9]}</div><p>Zeig es deiner Lehrerin oder deinem Lehrer!</p><div class="row"><button data-act="fresh" type="button">Noch einmal von vorn</button></div>`, null);
+}
+const act = {
+  close: closeDlg,
+  cont: () => { closeDlg(); next(); },
+  fresh: () => { S = { level: 1 }; shownLevel = 1; save(); closeDlg(); next(); },
+};
+$('menuBtn').addEventListener('click', () => showMenu());
+
+addEventListener('keydown', e => {
+  if ($('ov').classList.contains('on')) { if (e.key === 'Escape' && onClose) closeDlg(); return; }
+  if (e.target.tagName === 'INPUT') return;
+  const i = '1234'.indexOf(e.key) >= 0 ? '1234'.indexOf(e.key) : 'abcd'.indexOf(e.key.toLowerCase());
+  if (i >= 0 && e.key.length === 1) choose(i);
+  else if (e.key === 'Enter' && sel >= 0 && !e.target.closest('.ans')) check();
+});
+
+function start(d) {
+  const v = d && d.level ? d : load();
+  if (v) S = v;
+  shownLevel = S.level;
+  drawTower(); newPuzzle(); showMenu();
+}
+window.claude?.hot?.snapshot(() => S);
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+}
+</script>
+</body>
+</html>
