@@ -167,6 +167,8 @@ main{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;padding:0 clamp(1
 @keyframes ghostin{from{transform:translateX(-30px);opacity:0}}
 .towerbox.tshake{animation:tshake .5s ease-in-out}
 @keyframes tshake{20%,60%{transform:translate(-5px,3px)}40%,80%{transform:translate(5px,-3px)}}
+.newkid{width:170px;height:auto;display:block;margin:0 auto 4px;animation:wizpop .6s cubic-bezier(.3,1.6,.6,1);filter:drop-shadow(0 0 14px #ffc83d)}
+.cnt{color:var(--soft);font-size:16px}
 .scales{display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:center}.scales svg{width:min(100%,300px)}
 .eqs{display:grid;gap:8px;justify-items:center}
 .eq{display:flex;align-items:center;gap:6px;font-size:28px}.eq svg{width:44px;height:44px}
@@ -806,6 +808,63 @@ function puzzleFor(L, avoid) {
 }
 
 </script>
+<script>// ---------- 30 Fantasy-Gegenstände für den Lehrling ----------
+// Koordinaten wie die Spielfigur: Füße bei y = 0, Kopf bei y = -33, Hut ab y = -39.
+// slot: hat (Kopf) · cloak (Umhang) · shoes (Schuhe, nur 1 Paar) · staff (Stab, in der Hand) · amulet (Hals)
+// g: Geschlecht des Namens (m/f/n) für „einen/eine/ein“ und „den/die/das“
+const ST = (x, y, r, c = '#ffd84d') => { let p = []; for (let i = 0; i < 10; i++) { const rr = i % 2 ? r * .45 : r, a = Math.PI / 5 * i - Math.PI / 2; p.push((x + rr * Math.cos(a)).toFixed(1) + ',' + (y + rr * Math.sin(a)).toFixed(1)); } return `<polygon points="${p.join(' ')}" fill="${c}"/>`; };
+const SHOE = (f) => f(-6) + f(6);
+const STAFF = (top, col = '#7a4f2a', len = -54, w = 3) => `<line x1="17" y1="4" x2="17" y2="${len}" stroke="${col}" stroke-width="${w}" stroke-linecap="round"/>${top}`;
+const CLOAK = (fill, extra = '') => `<path d="M-8,-27 Q-25,-8 -22,3 L22,3 Q25,-8 8,-27Z" fill="${fill}" stroke="#00000055" stroke-width="1.2"/>${extra}`;
+
+const ITEMS = [
+  // Hüte
+  { id: 'h1', slot: 'hat', g: 'm', n: 'Sternenhut', d: 'Auf ihm leuchten kleine Sterne wie am Nachthimmel.', s: `<ellipse cx="0" cy="-39" rx="16" ry="3.5" fill="#1d2b6b"/><path d="M-11,-40 L2,-74 L11,-40Z" fill="#1d2b6b"/>${ST(-3, -48, 2.6)}${ST(4, -57, 2.2)}${ST(1, -67, 2)}` },
+  { id: 'h2', slot: 'hat', g: 'm', n: 'Hexenhut mit Silberschnalle', d: 'Ein echter Hexenhut mit krummer Spitze.', s: `<ellipse cx="0" cy="-39" rx="20" ry="4" fill="#222"/><path d="M-10,-40 Q-5,-58 9,-75 Q4,-58 10,-40Z" fill="#222"/><rect x="-10" y="-46" width="20" height="5" fill="#7d3cb5"/><rect x="-3" y="-47" width="6" height="7" fill="none" stroke="#e8e8e8" stroke-width="1.6"/>` },
+  { id: 'h3', slot: 'hat', g: 'm', n: 'Mondhut', d: 'Eine silberne Mondsichel schimmert darauf.', s: `<ellipse cx="0" cy="-39" rx="15" ry="3.5" fill="#6a2fa0"/><path d="M-11,-40 L0,-72 L11,-40Z" fill="#6a2fa0"/><path d="M2,-60 a7,7 0 1 0 0,12 a5,6 0 1 1 0,-12Z" fill="#f2f2f2"/>` },
+  { id: 'h4', slot: 'hat', g: 'f', n: 'Krone des Zahlenkönigs', d: 'Wer sie trägt, kann besonders gut rechnen.', s: `<path d="M-11,-39 L-11,-52 L-5,-45 L0,-56 L5,-45 L11,-52 L11,-39Z" fill="#f5c400" stroke="#9a6a00" stroke-width="1.4"/><circle cx="0" cy="-43" r="2.3" fill="#e2413b"/><circle cx="-7" cy="-43" r="1.6" fill="#3d7bd9"/><circle cx="7" cy="-43" r="1.6" fill="#36a46b"/>` },
+  { id: 'h5', slot: 'hat', g: 'm', n: 'Feuerhut', d: 'Seine Spitze flackert wie eine kleine Flamme.', s: `<ellipse cx="0" cy="-39" rx="15" ry="3.5" fill="#c0392b"/><path d="M-11,-40 L-2,-62 Q-6,-70 1,-78 Q2,-70 7,-66 Q5,-58 11,-40Z" fill="#e2413b"/><path class="candle" d="M-1,-64 Q-3,-70 1,-75 Q3,-69 4,-66Z" fill="#ffc83d"/>` },
+  { id: 'h6', slot: 'hat', g: 'f', n: 'Eulenkappe', d: 'Mit ihr siehst du auch im Dunkeln alles.', s: `<path d="M-11,-36 Q-12,-53 0,-53 Q12,-53 11,-36Z" fill="#8a5a2b"/><path d="M-10,-48 L-12,-58 L-5,-51Z M10,-48 L12,-58 L5,-51Z" fill="#6b4320"/><circle cx="-4.5" cy="-46" r="3.4" fill="#fff"/><circle cx="4.5" cy="-46" r="3.4" fill="#fff"/><circle cx="-4.5" cy="-46" r="1.6" fill="#222"/><circle cx="4.5" cy="-46" r="1.6" fill="#222"/><path d="M-1.5,-43 L1.5,-43 L0,-40Z" fill="#f5a623"/>` },
+  { id: 'h7', slot: 'hat', g: 'm', n: 'Kristallhelm', d: 'Er ist aus einem einzigen Zauberkristall geschliffen.', s: `<path d="M-11,-37 L-9,-52 L0,-61 L9,-52 L11,-37Z" fill="#a8e6f5" stroke="#3a8fb0" stroke-width="1.4"/><path d="M-9,-52 L0,-46 L9,-52 M0,-46 L0,-37 M0,-61 L0,-46" stroke="#3a8fb0" stroke-width="1" fill="none"/><circle class="hatstar" cx="5" cy="-55" r="1.8" fill="#fff"/>` },
+  // Umhänge
+  { id: 'c1', slot: 'cloak', g: 'm', n: 'Nachthimmel-Umhang', d: 'Er ist so dunkel und funkelnd wie eine Sternennacht.', s: CLOAK('#14213d', `${ST(-17, -6, 2.2)}${ST(17, -10, 2)}${ST(-13, -16, 1.6, '#fff')}${ST(15, -1, 1.6, '#fff')}`) },
+  { id: 'c2', slot: 'cloak', g: 'm', n: 'Drachenschuppen-Umhang', d: 'Er ist aus glänzenden Drachenschuppen genäht.', s: CLOAK('#2e8b57', `<path d="M-19,-4 q3,3 6,0 M-19,-10 q3,3 6,0 M13,-4 q3,3 6,0 M13,-10 q3,3 6,0 M-20,1 q3,3 6,0 M14,1 q3,3 6,0" stroke="#bde8c9" stroke-width="1.2" fill="none"/>`) },
+  { id: 'c3', slot: 'cloak', g: 'm', n: 'Regenbogen-Umhang', d: 'Er leuchtet in allen Farben des Regenbogens.', s: `<defs><linearGradient id="rbw" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#e2413b"/><stop offset=".25" stop-color="#f5a623"/><stop offset=".45" stop-color="#f5d400"/><stop offset=".65" stop-color="#36a46b"/><stop offset=".85" stop-color="#3d7bd9"/><stop offset="1" stop-color="#7d3cb5"/></linearGradient></defs>${CLOAK('url(#rbw)')}` },
+  { id: 'c4', slot: 'cloak', g: 'm', n: 'Goldmantel', d: 'Ein Mantel, wie ihn nur große Zauberer tragen.', s: CLOAK('#e0b030', '<path d="M-22,3 L22,3" stroke="#c0392b" stroke-width="3"/><path d="M-8,-27 Q-25,-8 -22,3 M8,-27 Q25,-8 22,3" stroke="#c0392b" stroke-width="2" fill="none"/>') },
+  { id: 'c5', slot: 'cloak', g: 'm', n: 'Nebelumhang', d: 'Wer ihn trägt, kann sich fast unsichtbar machen.', s: `<path d="M-8,-27 Q-25,-8 -22,3 q4,-4 8,0 q4,4 8,0 q4,-4 6,0 q4,4 8,0 q4,-4 6,0 q4,4 8,0 Q25,-8 8,-27Z" fill="#cfd8e3" opacity=".85" stroke="#8a99ab" stroke-width="1"/>` },
+  { id: 'c6', slot: 'cloak', g: 'm', n: 'Feuerumhang', d: 'Sein Saum glüht wie Feuer, aber er brennt nicht.', s: CLOAK('#b3261e', '<path class="candle" d="M-22,3 l3,-7 l3,5 l3,-8 l3,6 l3,-7 l3,7 l3,-8 l3,6 l3,-7 l3,7 l3,-6 l3,6 l3,-5 l2,7Z" fill="#ffb300"/>') },
+  // Schuhe (immer nur ein Paar)
+  { id: 's1', slot: 'shoes', g: 'n', n: 'Paar Siebenmeilenstiefel', d: 'Mit jedem Schritt kommst du sieben Meilen weit.', s: SHOE(x => `<path d="M${x - 4},-8 h7 v8 h3 v3 h-10Z" fill="#6b4320" stroke="#3b2410" stroke-width="1"/>`) },
+  { id: 's2', slot: 'shoes', g: 'n', n: 'Paar Funkelschuhe', d: 'Bei jedem Schritt sprühen kleine Funken.', s: SHOE(x => `<ellipse cx="${x}" cy="1" rx="5.5" ry="3" fill="#d9dde3" stroke="#7a828c" stroke-width="1"/>`) + `<circle class="hatstar" cx="-9" cy="-2" r="1.5" fill="#fff8b0"/><circle class="hatstar" cx="10" cy="-1" r="1.5" fill="#fff8b0"/>` },
+  { id: 's3', slot: 'shoes', g: 'n', n: 'Paar Zauberschuhe mit Zipfeln', d: 'Ihre Spitzen sind lustig eingerollt.', s: SHOE(x => `<path d="M${x - 4},-2 h6 q5,0 6,-5 q1,-3 -2,-3" fill="none" stroke="#7d3cb5" stroke-width="2"/><path d="M${x - 5},3 v-5 h7 q4,0 5,5Z" fill="#7d3cb5"/>`) },
+  { id: 's4', slot: 'shoes', g: 'n', n: 'Paar Flügelschuhe', d: 'Kleine Flügel lassen dich fast schweben.', s: SHOE(x => `<ellipse cx="${x}" cy="1" rx="5.5" ry="3" fill="#fff" stroke="#999" stroke-width="1"/><path d="M${x + (x < 0 ? -5 : 5)},-1 q${x < 0 ? -7 : 7},-6 ${x < 0 ? -9 : 9},-2 q${x < 0 ? 3 : -3},2 ${x < 0 ? 4 : -4},4Z" fill="#fff" stroke="#999" stroke-width="1"/>`) },
+  { id: 's5', slot: 'shoes', g: 'n', n: 'Paar Drachenstiefel', d: 'Sie sind grün geschuppt und haben kleine Zacken.', s: SHOE(x => `<path d="M${x - 4},-7 h7 v7 h3 v3 h-10Z" fill="#2e8b57" stroke="#17583a" stroke-width="1"/><path d="M${x - 4},-7 l1.5,-3 l1.5,3 l1.5,-3 l1.5,3 l1.5,-3 l1.5,3" fill="#f5c400"/>`) },
+  { id: 's6', slot: 'shoes', g: 'n', n: 'Paar Wolkenschuhe', d: 'Weich wie Wolken – du läufst wie auf Watte.', s: SHOE(x => `<circle cx="${x - 3}" cy="1" r="3.2" fill="#fff"/><circle cx="${x + 1}" cy="-1" r="3.6" fill="#fff"/><circle cx="${x + 4}" cy="1.5" r="3" fill="#fff"/><ellipse cx="${x}" cy="2" rx="6" ry="2.2" fill="#e8eef6"/>`) },
+  // Stäbe
+  { id: 't1', slot: 'staff', g: 'm', n: 'Eichenstab', d: 'Er ist lang, uralt und trägt einen grünen Zauberstein.', s: STAFF(`<circle cx="17" cy="-58" r="4" fill="#36d17b" stroke="#17583a" stroke-width="1.2" class="candle"/>`, '#7a4f2a', -54, 3.6) },
+  { id: 't2', slot: 'staff', g: 'm', n: 'Sternenstab', d: 'Auf seiner Spitze funkelt ein goldener Stern.', s: STAFF(`<g class="hatstar">${ST(17, -56, 6)}</g>`, '#d4a017', -50, 2.4) },
+  { id: 't3', slot: 'staff', g: 'm', n: 'Kristallstab', d: 'Ein blauer Kristall leuchtet an seiner Spitze.', s: STAFF(`<path d="M17,-66 l4,7 l-4,8 l-4,-8Z" fill="#a8e6f5" stroke="#3a8fb0" stroke-width="1.2" class="candle"/>`, '#b8c0c8', -52, 2.4) },
+  { id: 't4', slot: 'staff', g: 'm', n: 'Mondsichelstab', d: 'Oben trägt er eine silberne Mondsichel.', s: STAFF(`<path d="M12,-62 a7,7 0 1 0 10,0 a6,5 0 1 1 -10,0Z" fill="#f2f2f2" stroke="#9aa5b4" stroke-width="1"/>`, '#4a3a5c', -54, 3) },
+  { id: 't5', slot: 'staff', g: 'm', n: 'Rechenstab', d: 'In seiner Kugel schweben Zahlen umher.', s: STAFF(`<circle cx="17" cy="-58" r="6" fill="#fff3c4" stroke="#c98d00" stroke-width="1.4"/><text x="17" y="-55.5" font-size="7" font-weight="800" text-anchor="middle" fill="#c0392b">7</text>`, '#7a4f2a', -52, 3) },
+  { id: 't6', slot: 'staff', g: 'm', n: 'Feuerzauberstab', d: 'Ein kurzer Stab mit einer tanzenden Flamme.', s: STAFF(`<path class="candle" d="M17,-44 q5,5 0,9 q-5,-4 0,-9Z" fill="#ffb300" stroke="#e2413b" stroke-width="1"/>`, '#3b2410', -34, 2.4) },
+  // Amulette
+  { id: 'a1', slot: 'amulet', g: 'n', n: 'Amulett der Weisheit', d: 'Sein blauer Stein macht dich besonders klug.', s: `<path d="M-6,-26 L0,-18 L6,-26" stroke="#d4a017" stroke-width="1.2" fill="none"/><circle cx="0" cy="-16.5" r="3.6" fill="#6fe3ff" stroke="#d4a017" stroke-width="1.6" class="candle"/>` },
+  { id: 'a2', slot: 'amulet', g: 'f', n: 'Sternenkette', d: 'Ein kleiner goldener Stern hängt daran.', s: `<path d="M-6,-26 L0,-19 L6,-26" stroke="#d4a017" stroke-width="1.2" fill="none"/><g class="hatstar">${ST(0, -17, 3.6)}</g>` },
+  { id: 'a3', slot: 'amulet', g: 'f', n: 'Eulenfeder-Brosche', d: 'Eine Feder der weisen Turmeule.', s: `<path d="M-5,-10 q1,-10 9,-14 q0,9 -9,14Z" fill="#f2e2c4" stroke="#6b4320" stroke-width="1"/><path d="M-5,-10 l8,-12" stroke="#6b4320" stroke-width=".9"/><circle cx="-5" cy="-10" r="1.6" fill="#d4a017"/>` },
+  { id: 'a4', slot: 'amulet', g: 'n', n: 'Rubinherz', d: 'Ein rotes Herz, das ganz warm leuchtet.', s: `<path d="M-6,-26 L0,-20 L6,-26" stroke="#d4a017" stroke-width="1.2" fill="none"/><path d="M0,-13 l-4,-4 a2.3,2.3 0 0 1 4,-3 a2.3,2.3 0 0 1 4,3Z" fill="#e2413b" stroke="#8c1d18" stroke-width=".8" class="candle"/>` },
+  { id: 'a5', slot: 'amulet', g: 'n', n: 'Glücksklee-Anhänger', d: 'Ein vierblättriges Kleeblatt bringt Glück beim Rätseln.', s: `<path d="M-6,-26 L0,-20 L6,-26" stroke="#d4a017" stroke-width="1.2" fill="none"/>${[[-1.6, -1.6], [1.6, -1.6], [-1.6, 1.6], [1.6, 1.6]].map(([a, b]) => `<circle cx="${a}" cy="${-17 + b}" r="2" fill="#36a46b"/>`).join('')}` },
+];
+const ITEM = Object.fromEntries(ITEMS.map(i => [i.id, i]));
+const ART = { m: ['einen', 'den'], f: ['eine', 'die'], n: ['ein', 'das'] };
+const PRON = { m: 'ihn', f: 'sie', n: 'es' };
+
+// Spielfigur mit Ausrüstung. eq = { hat, cloak, shoes, staff, amulet }
+function kidSVG(eq = {}) {
+  const it = s => eq[s] && ITEM[eq[s]] ? ITEM[eq[s]].s : '';
+  return `${it('cloak')}<path d="M-14,0 L14,0 L8,-26 L-8,-26Z" fill="#3d7bd9" stroke="#1d3f78" stroke-width="2"/>${it('shoes')}${it('amulet')}<circle cx="0" cy="-33" r="9" fill="#f6d2a8" stroke="#8a5a22" stroke-width="1.5"/><circle cx="-3" cy="-34" r="1.4" fill="#222"/><circle cx="3" cy="-34" r="1.4" fill="#222"/>${eq.hat ? it('hat') : '<path d="M-13,-39 L0,-66 L13,-39Z" fill="#ff5d73" stroke="#8c1d2a" stroke-width="2"/><circle class="hatstar" cx="1" cy="-50" r="3.5" fill="#ffc83d"/>'}${it('staff')}${eq.staff ? '<circle cx="15" cy="-13" r="3" fill="#f6d2a8" stroke="#8a5a22" stroke-width="1"/>' : ''}`;
+}
+
+</script>
 <script>{
 const PW = ['ZAUBERSTAB', 'EULENFEDER', 'STERNENSTAUB', 'MONDLICHT', 'DRACHENEI', 'ZAHLENKRISTALL', 'FUNKENREGEN', 'KOMETENSCHWEIF', 'WOLKENSCHLOSS', 'MEISTERZAUBERER'];
 const ZONES = ['Kerzenkeller', 'Eulenstube', 'Alte Bücherei', 'Trankküche', 'Sternwarte', 'Spiegelsaal', 'Drachenhort', 'Kristallhalle', 'Wolkengang', 'Turmspitze'];
@@ -846,7 +905,7 @@ function drawTower() {
   const py = 626 - (L - 1) / 99 * 596;
   g += `<line x1="236" y1="626" x2="236" y2="${py}" stroke="#ffc83d" stroke-width="8" stroke-linecap="round"/><circle cx="236" cy="${py}" r="8" fill="#ff5d73" stroke="#fff" stroke-width="2"/>`;
   // Lehrling
-  g += `<g id="kid"><path d="M-14,0 L14,0 L8,-26 L-8,-26Z" fill="#3d7bd9" stroke="#1d3f78" stroke-width="2"/><circle cx="0" cy="-33" r="9" fill="#f6d2a8" stroke="#8a5a22" stroke-width="1.5"/><circle cx="-3" cy="-34" r="1.4" fill="#222"/><circle cx="3" cy="-34" r="1.4" fill="#222"/><path d="M-13,-39 L0,-66 L13,-39Z" fill="#ff5d73" stroke="#8c1d2a" stroke-width="2"/><circle class="hatstar" cx="1" cy="-50" r="3.5" fill="#ffc83d"/></g>`;
+  g += `<g id="kid">${kidSVG(S.eq)}</g>`;
   g += `<g id="drFront"></g><g id="fx"></g>`;
   $('tower').innerHTML = g;
   fillDragons();
@@ -861,7 +920,7 @@ function drawTower() {
 
 // ---------- Rätsel ----------
 function newPuzzle() {
-  if (S.level > (S.hi || 0)) { S.hi = S.level; save(); if (Math.random() < .01) setTimeout(spawnDragon, 1500 + Math.random() * 3000); }
+  if (S.level > (S.hi || 0)) { S.hi = S.level; save(); if (Math.random() < .01) setTimeout(spawnDragon, 1500 + Math.random() * 3000); if (Math.random() < .03) setTimeout(findItem, 1200 + Math.random() * 1500); }
   P = puzzleFor(S.level, recent); recent = [P.g, ...recent].slice(0, 3); sel = -1;
   const L = S.level, z = zone(L);
   $('lvlBadge').textContent = `Ebene ${L} von 100`;
@@ -989,7 +1048,7 @@ function showMenu(msg = '') {
     const i = PW.indexOf(w);
     if (i < 0) { $('pwMsg').textContent = 'Dieses Zauberwort kennt der Turm nicht. Schau genau nach!'; return; }
     if (i === 9) { $('pwMsg').textContent = 'Das ist das Meisterwort! Du hast den ganzen Turm schon bezwungen.'; return; }
-    S = { level: (i + 1) * 10 + 1, hi: Math.max(S.hi || 0, (i + 1) * 10 + 1), dragons: S.dragons || [] }; shownLevel = S.level; save(); closeDlg(); next();
+    S = { level: (i + 1) * 10 + 1, hi: Math.max(S.hi || 0, (i + 1) * 10 + 1), dragons: S.dragons || [], eq: S.eq || {}, found: S.found || [] }; shownLevel = S.level; save(); closeDlg(); next();
   });
 }
 function showWin() {
@@ -999,7 +1058,7 @@ function showWin() {
 const act = {
   close: closeDlg,
   cont: () => { closeDlg(); next(); },
-  fresh: () => { S = { level: 1, hi: S.hi || 0, dragons: S.dragons || [] }; shownLevel = 1; save(); closeDlg(); next(); },
+  fresh: () => { S = { level: 1, hi: S.hi || 0, dragons: S.dragons || [], eq: S.eq || {}, found: S.found || [] }; shownLevel = 1; save(); closeDlg(); next(); },
 };
 $('menuBtn').addEventListener('click', () => showMenu());
 
@@ -1069,6 +1128,21 @@ function spawnDragon() {
 }
 function toast(t) { const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 3600); }
 window.raetselturmDrache = spawnDragon; // zum Testen
+
+// ---------- Gegenstände finden ----------
+const FIND = ['In einer staubigen Ecke findest du plötzlich', 'Hinter einem alten Zauberbuch entdeckst du', 'In einer knarrenden Truhe findest du', 'Unter einer losen Treppenstufe entdeckst du', 'Hoch oben in einem Spinnennetz entdeckst du', 'Neben einer flackernden Kerze liegt etwas. Du findest'];
+const WEAR = { hat: p => `Du setzt ${p} sofort auf.`, cloak: p => `Du legst ${p} sofort um.`, shoes: () => 'Du ziehst sie sofort an.', staff: p => `Du nimmst ${p} fest in die Hand.`, amulet: p => `Du hängst ${p} dir sofort um.` };
+function findItem(forceId) {
+  if ($('ov').classList.contains('on') || flying || busy) return setTimeout(() => findItem(forceId), 800);
+  S.found = S.found || []; S.eq = S.eq || {};
+  const left = ITEMS.filter(i => !S.found.includes(i.id)); if (!left.length) return;
+  const it = forceId ? ITEM[forceId] : pick(left), oldId = S.eq[it.slot], old = oldId && ITEM[oldId];
+  S.found.push(it.id); S.eq[it.slot] = it.id; save(); drawTower();
+  const big = `<svg class="newkid" viewBox="-36 -84 72 92" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Dein Lehrling mit ${it.n}"><ellipse cx="0" cy="3" rx="26" ry="4" fill="#0002"/>${kidSVG(S.eq)}</svg>`;
+  dialog(`${big}<h2 class="right">Ein Fund!</h2><p>${pick(FIND)} <b>${ART[it.g][0]} ${it.n}</b>! ${it.d}</p><p>${WEAR[it.slot](PRON[it.g])}${old ? ` Dafür legst du ${ART[old.g][1]} ${old.n} ab.` : ''}</p><p class="cnt">Gefundene Schätze: ${S.found.length} von ${ITEMS.length}</p><div class="row"><button data-act="close" type="button">Weiter rätseln</button></div>`, null);
+  setTimeout(() => burst(document.querySelector('#dlg .newkid'), 22), 120);
+}
+window.raetselturmFund = findItem; // zum Testen
 
 window.claude?.hot?.snapshot(() => S);
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
