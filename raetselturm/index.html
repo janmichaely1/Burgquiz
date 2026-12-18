@@ -930,7 +930,7 @@ function drawTower() {
 
 // ---------- Rätsel ----------
 function newPuzzle() {
-  if (S.level > (S.hi || 0)) { S.hi = S.level; save(); if (Math.random() < .015) setTimeout(spawnDragon, 1500 + Math.random() * 3000); if (Math.random() < .04) setTimeout(findItem, 250); }
+  if (S.level > (S.hi || 0)) { S.hi = S.level; save(); if (Math.random() < .015) setTimeout(spawnDragon, 1500 + Math.random() * 3000); if (Math.random() < .05) setTimeout(findItem, 250); }
   P = puzzleFor(S.level, recent); recent = [P.g, ...recent].slice(0, 3); sel = -1;
   const L = S.level, z = zone(L);
   $('lvlBadge').textContent = `Ebene ${L} von 100`;
