@@ -853,11 +853,81 @@ G.wand = d => {
 
 // ---------- Ebenen zuordnen: jede 10er-Stufe etwas schwerer ----------
 // [Generator, Schwierigkeit]  0 = sehr leicht … 3 = schwer
+
+// ---------- Neu: Zauberkessel (Zahlenmaschine) ----------
+const cauldron = (x, y, lab) => `<path d="M${x - 30},${y - 14} h60 q2,30 -30,32 q-32,-2 -30,-32Z" fill="#2b2b38" stroke="#111" stroke-width="2"/><ellipse cx="${x}" cy="${y - 14}" rx="30" ry="6" fill="#36d17b" stroke="#111" stroke-width="2"/><circle class="bub" cx="${x - 10}" cy="${y - 22}" r="3" fill="#7dffb0"/><circle class="bub" style="animation-delay:-.7s" cx="${x + 8}" cy="${y - 25}" r="2.4" fill="#7dffb0"/><text x="${x}" y="${y + 8}" font-size="17" font-weight="900" text-anchor="middle" fill="#ffd84d">${lab}</text>`;
+const numBub = (x, y, v) => `<circle cx="${x}" cy="${y}" r="20" fill="${v === '?' ? '#fff3c4' : '#fff'}" stroke="${v === '?' ? '#c0392b' : '#3d7bd9'}" stroke-width="3"/><text x="${x}" y="${y + 7}" font-size="19" font-weight="900" text-anchor="middle" fill="${v === '?' ? '#c0392b' : '#1d3f78'}" ${v === '?' ? 'class="qm"' : ''}>${v}</text>`;
+const arrowR = (x1, x2, y) => `<path d="M${x1},${y} H${x2 - 6}" stroke="#7a6a55" stroke-width="3"/><path d="M${x2 - 8},${y - 6} L${x2},${y} L${x2 - 8},${y + 6}Z" fill="#7a6a55"/>`;
+const OPS = { '+': (a, b) => a + b, '−': (a, b) => a - b, '·': (a, b) => a * b };
+G.kessel = d => {
+  const rule = () => { const o = d === 0 ? pick(['+', '−']) : pick(['+', '−', '+', '·']); const b = o === '·' ? ri(2, 3) : ri(2, d === 0 ? 5 : 9); return [o, b]; };
+  if (d <= 1) {
+    const steps = d === 0 ? [rule()] : [rule(), rule()];
+    let x = ri(d === 0 ? 6 : 3, d === 0 ? 15 : 10), v = x, ok = true;
+    for (const [o, b] of steps) { v = OPS[o](v, b); if (v < 0 || v > 60) ok = false; }
+    if (!ok) return G.kessel(d);
+    const W = d === 0 ? 330 : 470; let g = numBub(30, 60, x), cx = 30;
+    steps.forEach(([o, b], i) => { g += arrowR(i ? cx - 15 : cx + 22, cx + 62, 60) + cauldron(cx + 105, 60, o + b); cx += 150; });
+    g += arrowR(cx - 15, cx + 25, 60) + numBub(cx + 47, 60, '?');
+    const first = OPS[steps[0][0]](x, steps[0][1]);
+    return mk(`Mathematicus wirft die Zahl ${x} in ${d === 0 ? 'seinen Zauberkessel' : 'seine zwei Zauberkessel'}. Jeder Kessel rechnet mit der Zahl, was auf ihm steht. Welche Zahl kommt am Ende heraus?`, svg(W, 110, g), v, d === 0 ? [x, v + 1, v - 1, steps[0][0] === '+' ? x - steps[0][1] : x + steps[0][1]] : [first, v + 1, v - 1, v + 2]);
+  }
+  const o = pick(['+', '−']), b = ri(2, 9), a1 = ri(3, 9), a2 = ri(3, 10), r1 = OPS[o](a1, b), r2 = OPS[o](a2, b);
+  if (a1 === a2 || r1 < 0 || r2 < 0) return G.kessel(d);
+  const row = (y, a, r) => numBub(30, y, a) + arrowR(52, 92, y) + cauldron(135, y, '?') + arrowR(170, 210, y) + numBub(232, y, r);
+  return mk(`In diesem Kessel steht nicht, was er rechnet. Aus ${a1} macht er ${r1}. Was macht er aus ${a2}?`, svg(270, 160, row(45, a1, r1) + row(118, a2, '?')), r2, [a2 + (r1 - a1), r1, r2 + 1, r2 - 1, a2 + b]);
+};
+
+const mkFixed = (t, img, c, w) => { const o = shuf([c, ...w]); return { t, img, o, a: o.indexOf(c) }; };
+// ---------- Neu: Schatzkarte mit Planquadraten ----------
+const MAPOBJ = [['💎', 'Kristall'], ['🗝️', 'Schlüssel'], ['🍄', 'Pilz'], ['🦉', 'Eule'], ['⭐', 'Stern'], ['📜', 'Schriftrolle'], ['🕯️', 'Kerze'], ['🧪', 'Zaubertrank']];
+const COLS = 'ABCDE';
+G.karte = d => {
+  const cells = shuf([...Array(20).keys()]).slice(0, 5), objs = shuf(MAPOBJ).slice(0, 5);
+  const at = cells.map((c, i) => ({ c: c % 5, r: Math.floor(c / 5), o: objs[i] })), name = c => COLS[c.c] + (c.r + 1);
+  let g = `<rect x="30" y="24" width="300" height="200" rx="8" fill="#f3e2b8" stroke="#8a5a2b" stroke-width="3"/>`;
+  for (let i = 0; i <= 5; i++) g += `<line x1="${30 + i * 60}" y1="24" x2="${30 + i * 60}" y2="224" stroke="#b08850" stroke-width="1.5"/>`;
+  for (let j = 0; j <= 4; j++) g += `<line x1="30" y1="${24 + j * 50}" x2="330" y2="${24 + j * 50}" stroke="#b08850" stroke-width="1.5"/>`;
+  for (let i = 0; i < 5; i++) g += `<text x="${60 + i * 60}" y="17" font-size="17" font-weight="900" text-anchor="middle" fill="#5b3a1a">${COLS[i]}</text>`;
+  for (let j = 0; j < 4; j++) g += `<text x="16" y="${55 + j * 50}" font-size="17" font-weight="900" text-anchor="middle" fill="#5b3a1a">${j + 1}</text>`;
+  at.forEach(a => g += `<text x="${60 + a.c * 60}" y="${60 + a.r * 50}" font-size="30" text-anchor="middle">${a.o[0]}</text>`);
+  const img = svg(340, 232, g), lab = a => `${a.o[0]} ${a.o[1]}`;
+  if (d === 0) { const t = pick(at); return mk(`Auf der Schatzkarte von Mathematicus findest du jedes Feld mit einem Buchstaben und einer Zahl. Was liegt im Feld <b>${name(t)}</b>?`, img, lab(t), at.filter(a => a !== t).map(lab)); }
+  if (d === 1) {
+    const t = pick(at), ok = (c, r) => c >= 0 && c < 5 && r >= 0 && r < 4 && !(c === t.c && r === t.r);
+    const near = [[t.r, t.c], [t.c + 1, t.r], [t.c - 1, t.r], [t.c, t.r + 1], [t.c, t.r - 1], [t.c + 1, t.r + 1], [t.c - 1, t.r - 1]].filter(([c, r]) => ok(c, r)).map(([c, r]) => COLS[c] + (r + 1));
+    const wrong = [...new Set(near)].slice(0, 3);
+    for (let c = 0; wrong.length < 3; c++) { const w = COLS[c % 5] + (Math.floor(c / 5) % 4 + 1); if (w !== name(t) && !wrong.includes(w)) wrong.push(w); }
+    const art = ['Eule', 'Kerze', 'Schriftrolle'].includes(t.o[1]) ? 'die' : 'der';
+    return mkFixed(`Auf der Schatzkarte von Mathematicus findest du jedes Feld mit einem Buchstaben und einer Zahl. In welchem Feld liegt ${art} <b>${t.o[1]}</b>?`, img, name(t), wrong);
+  }
+  // d2: Weg gehen
+  for (let k = 0; k < 60; k++) {
+    const s = pick(at), t = pick(at.filter(a => a !== s)), dx = t.c - s.c, dy = t.r - s.r;
+    if (!dx || !dy) continue;
+    const h = `${Math.abs(dx)} ${Math.abs(dx) === 1 ? 'Feld' : 'Felder'} nach ${dx > 0 ? 'rechts' : 'links'}`, v = `${Math.abs(dy)} ${Math.abs(dy) === 1 ? 'Feld' : 'Felder'} nach ${dy > 0 ? 'unten' : 'oben'}`;
+    return mk(`Du stehst auf der Schatzkarte beim Feld <b>${name(s)}</b>. Du gehst ${h} und dann ${v}. Bei welchem Schatz kommst du an?`, img, lab(t), at.filter(a => a !== t && a !== s).map(lab).concat(lab(s)));
+  }
+  return G.karte(d);
+};
+
+// ---------- Neu: Zauberpfeil auf dem Zahlenstrahl ----------
+G.strahl = d => {
+  const [a, b, step, lab] = d === 0 ? [0, 10, 1, 5] : d === 1 ? [0, 100, 10, 50] : pick([[0, 50, 5, 10], [100, 200, 10, 50], [0, 20, 2, 10]]);
+  const n = (b - a) / step, k = ri(1, n - 1), v = a + k * step;
+  if (v % lab === 0) return G.strahl(d);
+  const X = i => 25 + i * 350 / n;
+  let g = `<line x1="15" y1="80" x2="385" y2="80" stroke="#3b3026" stroke-width="3"/><path d="M385,74 L395,80 L385,86Z" fill="#3b3026"/>`;
+  for (let i = 0; i <= n; i++) { const val = a + i * step, big = val % lab === 0; g += `<line x1="${X(i)}" y1="${big ? 66 : 71}" x2="${X(i)}" y2="${big ? 94 : 89}" stroke="#3b3026" stroke-width="${big ? 3 : 1.8}"/>`; if (big) g += `<text x="${X(i)}" y="114" font-size="15" font-weight="800" text-anchor="middle" fill="#3b3026">${val}</text>`; }
+  g += `<g class="tw2"><path d="M${X(k)},62 l-7,-14 h14Z" fill="#c0392b"/><line x1="${X(k)}" y1="48" x2="${X(k)}" y2="20" stroke="#7a4f2a" stroke-width="4" stroke-linecap="round"/>${IC.star(X(k), 16, 18)}</g>`;
+  return mk(`Mathematicus zeigt mit seinem Zauberstab auf den Zahlenstrahl. Auf welche Zahl zeigt der Stab?`, svg(400, 122, `<rect x="0" y="0" width="400" height="122" rx="10" fill="#fff8e6"/>${g}`), v, [v + step, v - step, v + 1, v - 1, a + k, v + 2 * step].filter(x => x !== v));
+};
+
 const POOLS = [
-  /* 1–10   */ [['count', 0], ['dice', 0], ['clock', 0], ['seq', 0], ['week', 1], ['legs', 0], ['share', 0], ['stairs', 0], ['sticks', 0], ['chain', 0], ['half', 0], ['venn', 0], ['compare', 0], ['picEq', 0], ['tangle', 0], ['beads', 0], ['diceOpp', 0], ['gridcount', 0]],
-  /* 11–20  */ [['count', 1], ['dice', 1], ['clock', 1], ['seq', 1], ['swap', 1], ['walk', 1], ['legs', 1], ['share', 1], ['balance', 1], ['stairs', 1], ['sym', 1], ['coins', 1], ['picEq', 1], ['tangle', 1], ['venn', 1], ['lineup', 0], ['lineup', 1], ['compare', 0], ['chain', 1], ['half', 1], ['iso', 1], ['sticks', 1], ['triangle', 1], ['beads', 0]],
-  /* 21–30  */ [['dice', 2], ['count', 2], ['clock', 2], ['seq', 2], ['week', 2], ['swap', 2], ['walk', 2], ['legs', 2], ['share', 2], ['balance', 2], ['stairs', 2], ['sym', 2], ['coins', 1], ['bigres', 1], ['picEq', 2], ['venn', 2], ['lineup', 2], ['compare', 1], ['iso', 2], ['tilt', 1], ['packs', 1], ['rooms', 1], ['triangle', 2], ['beads', 1], ['wand', 1], ['gridcount', 1]],
-  /* 31–40  */ [['cookies', 1], ['double', 1], ['combo', 1], ['magic', 1], ['digitcount', 1], ['ages', 1], ['twoScales', 1], ['handshake', 1], ['fence', 1], ['squares', 1], ['bigodd', 1], ['tilt', 2], ['rooms', 2], ['clock', 3], ['seq', 3], ['week', 3], ['walk', 3], ['stairs', 3], ['coins', 2], ['diceOpp', 1], ['packs', 2]],
+  /* 1–10   */ [['kessel', 0], ['karte', 0], ['strahl', 0], ['count', 0], ['dice', 0], ['clock', 0], ['seq', 0], ['week', 1], ['legs', 0], ['share', 0], ['stairs', 0], ['sticks', 0], ['chain', 0], ['half', 0], ['venn', 0], ['compare', 0], ['picEq', 0], ['tangle', 0], ['beads', 0], ['diceOpp', 0], ['gridcount', 0]],
+  /* 11–20  */ [['kessel', 0], ['karte', 1], ['strahl', 1], ['count', 1], ['dice', 1], ['clock', 1], ['seq', 1], ['swap', 1], ['walk', 1], ['legs', 1], ['share', 1], ['balance', 1], ['stairs', 1], ['sym', 1], ['coins', 1], ['picEq', 1], ['tangle', 1], ['venn', 1], ['lineup', 0], ['lineup', 1], ['compare', 0], ['chain', 1], ['half', 1], ['iso', 1], ['sticks', 1], ['triangle', 1], ['beads', 0]],
+  /* 21–30  */ [['kessel', 1], ['karte', 1], ['strahl', 1], ['dice', 2], ['count', 2], ['clock', 2], ['seq', 2], ['week', 2], ['swap', 2], ['walk', 2], ['legs', 2], ['share', 2], ['balance', 2], ['stairs', 2], ['sym', 2], ['coins', 1], ['bigres', 1], ['picEq', 2], ['venn', 2], ['lineup', 2], ['compare', 1], ['iso', 2], ['tilt', 1], ['packs', 1], ['rooms', 1], ['triangle', 2], ['beads', 1], ['wand', 1], ['gridcount', 1]],
+  /* 31–40  */ [['kessel', 2], ['karte', 2], ['strahl', 2], ['cookies', 1], ['double', 1], ['combo', 1], ['magic', 1], ['digitcount', 1], ['ages', 1], ['twoScales', 1], ['handshake', 1], ['fence', 1], ['squares', 1], ['bigodd', 1], ['tilt', 2], ['rooms', 2], ['clock', 3], ['seq', 3], ['week', 3], ['walk', 3], ['stairs', 3], ['coins', 2], ['diceOpp', 1], ['packs', 2]],
   /* 41–50  */ [['cookies', 2], ['double', 2], ['combo', 2], ['magic', 2], ['digitcount', 2], ['ages', 2], ['twoScales', 2], ['handshake', 2], ['fence', 2], ['squares', 2], ['swap', 3], ['share', 3], ['sym', 3], ['bigres', 1], ['triangle', 3]],
   /* 51–60  */ [['cookies', 3], ['double', 3], ['combo', 3], ['magic', 3], ['digitcount', 3], ['handshake', 3], ['squares', 3], ['bigodd', 3], ['twoScales', 2], ['fence', 2], ['ages', 2]],
   /* 61–70  */ [['logic', 1], ['buttons', 1], ['twoScales', 2], ['think', 1], ['wall', 1], ['quersumme', 1], ['snail', 1], ['coinways', 1], ['legsRev', 1], ['ageMult', 1], ['seq2', 1], ['magic', 2], ['triangle', 2]],
