@@ -931,8 +931,12 @@ const base = L => Math.floor((L - 1) / 10) * 10 + 1;
 const zone = L => Math.floor((L - 1) / 10);
 let S = { level: 1 }, P = null, sel = -1, recent = [], shownLevel = 1, climbed = false;
 
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } };
-const load = () => { try { const v = JSON.parse(localStorage.getItem(KEY)); if (v && v.level >= 1 && v.level <= 100) return v; } catch (e) { } return null; };
+// Sammlung (Drachen, Schätze) wird zusätzlich getrennt gesichert und geht nie verloren
+const BAG = KEY + '-schatzkammer';
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); const b = readBag(); localStorage.setItem(BAG, JSON.stringify({ hi: Math.max(S.hi || 0, b.hi || 0), dragons: (S.dragons || []).length >= (b.dragons || []).length ? S.dragons || [] : b.dragons, eq: Object.keys(S.eq || {}).length ? S.eq : b.eq || {}, found: [...new Set([...(b.found || []), ...(S.found || [])])] })); } catch (e) { } };
+const readBag = () => { try { return JSON.parse(localStorage.getItem(BAG)) || {}; } catch (e) { return {}; } };
+const mergeBag = v => { const b = readBag(); v.hi = Math.max(v.hi || 0, b.hi || 0); if ((b.dragons || []).length > (v.dragons || []).length) v.dragons = b.dragons; v.found = [...new Set([...(b.found || []), ...(v.found || [])])]; v.eq = Object.assign({}, b.eq || {}, v.eq || {}); return v; };
+const load = () => { try { const v = JSON.parse(localStorage.getItem(KEY)); if (v && v.level >= 1 && v.level <= 100) return mergeBag(v); } catch (e) { } return mergeBag({ level: 1 }); };
 
 // ---------- Turm zeichnen ----------
 const FY = i => 112 + (9 - i) * 52; // Oberkante von Stockwerk i (0 = unterstes der Zone)
@@ -1159,7 +1163,7 @@ addEventListener('keydown', e => {
 });
 
 function start(d) {
-  const v = d && d.level ? d : load();
+  const v = d && d.level ? mergeBag(d) : load();
   if (v) S = v;
   shownLevel = S.level;
   drawTower(); newPuzzle(); showMenu();
