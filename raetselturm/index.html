@@ -127,6 +127,8 @@ main{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;padding:0 clamp(1
 .owl{animation:bob 1.8s ease-in-out infinite}
 @keyframes bob{50%{transform:translateY(-4px) rotate(-6deg)}}
 .tstar{animation:tw2 3s ease-in-out infinite}
+.cloud{animation:drift 16s ease-in-out infinite alternate}.cloud.c2{animation-duration:21s;animation-direction:alternate-reverse}
+@keyframes drift{from{transform:translateX(-14px)}to{transform:translateX(14px)}}
 @keyframes tw2{50%{opacity:.15}}
 .candle{animation:flicker 2.8s ease-in-out infinite}
 @keyframes flicker{0%,100%{opacity:1}40%{opacity:.82}55%{opacity:.95}70%{opacity:.78}}
@@ -953,15 +955,22 @@ const load = () => { try { const v = JSON.parse(localStorage.getItem(KEY)); if (
 const FY = i => 112 + (9 - i) * 52; // Oberkante von Stockwerk i (0 = unterstes der Zone)
 function drawTower() {
   const L = S.level, z = zone(L), cur = (L - 1) % 10;
-  let g = `<defs><linearGradient id="wall" x1="0" x2="1"><stop offset="0" stop-color="#5a5247"/><stop offset=".35" stop-color="#b5a993"/><stop offset=".55" stop-color="#c9bfae"/><stop offset="1" stop-color="#4a433a"/></linearGradient><radialGradient id="lit"><stop offset="0" stop-color="#fff3b0"/><stop offset="1" stop-color="#ffb300"/></radialGradient></defs>`;
+  let g = `<defs><linearGradient id="wall" x1="0" x2="1"><stop offset="0" stop-color="#5a5247"/><stop offset=".35" stop-color="#b5a993"/><stop offset=".55" stop-color="#c9bfae"/><stop offset="1" stop-color="#4a433a"/></linearGradient><linearGradient id="mistT" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#0a2224"/><stop offset=".35" stop-color="#0a2224" stop-opacity=".92"/><stop offset="1" stop-color="#0a2224" stop-opacity="0"/></linearGradient><linearGradient id="mistB" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#16393a" stop-opacity="0"/><stop offset="1" stop-color="#16393a"/></linearGradient><radialGradient id="lit"><stop offset="0" stop-color="#fff3b0"/><stop offset="1" stop-color="#ffb300"/></radialGradient></defs>`;
   // Sterne
   for (let i = 0; i < 18; i++) g += `<circle class="tstar" style="animation-delay:-${(i * .7) % 3}s" cx="${(i * 53) % 250 + 5}" cy="${(i * 37) % 90 + 6}" r="${i % 3 ? 1.2 : 2}" fill="#fff" opacity=".7"/>`;
-  // Dach
-  g += `<path d="M28,114 L120,10 L212,114Z" fill="#3a2a4f" stroke="#1d1428" stroke-width="3"/><path d="M120,10 L212,114 L150,114Z" fill="#2a1e3a"/><circle cx="120" cy="10" r="6" fill="#ffc83d"/>`;
-  if (z === 9) g += `<text x="120" y="92" font-size="40" text-anchor="middle">🧙</text>`;
-  else g += `<text x="120" y="96" font-size="13" text-anchor="middle" fill="#d9cfee">noch ${9 - z} × 10 Ebenen</text>`;
+  // Oben: bis Ebene 90 kein Dach – der Turm verschwindet in Wolken (gefühlt unendlich). Erst ab 91 sieht man die Spitze.
+  const top = z === 9;
+  if (top) {
+    g += `<path d="M28,114 L120,10 L212,114Z" fill="#3a2a4f" stroke="#1d1428" stroke-width="3"/><path d="M120,10 L212,114 L150,114Z" fill="#2a1e3a"/><path d="M60,114 L120,46 L120,114" fill="none" stroke="#5a4675" stroke-width="1.5" opacity=".6"/><circle cx="120" cy="10" r="6" fill="#ffc83d" class="candle"/><text x="120" y="92" font-size="40" text-anchor="middle">🧙</text>`;
+  }
   // Mauer
-  g += `<g id="drBack"></g><rect x="40" y="112" width="160" height="520" fill="url(#wall)"/>`;
+  g += `<g id="drBack"></g><rect x="40" y="${top ? 112 : -20}" width="160" height="${top ? 520 : 652}" fill="url(#wall)"/>`;
+  if (!top) { // Stockwerke darüber, schon im Nebel
+    for (const y of [60, 8]) { const wx = y === 60 ? 100 : 140; g += `<path d="M${wx - 13},${y + 44} v-22 a13,13 0 0 1 26,0 v22Z" fill="#1b2b2d" stroke="#3b3026" stroke-width="3"/><path d="M40,${y + 52} Q120,${y + 64} 200,${y + 52}" stroke="#3b3026" stroke-width="3" fill="none"/>`; for (let r = 0; r < 3; r++) for (let c = 0; c < 5; c++) { const x = 44 + c * 32 + (r % 2) * 16; if (x < 190) g += `<path d="M${x},${y + 6 + r * 16} q14,3 28,0" stroke="#00000030" fill="none"/>`; } }
+  }
+  // Mauer-Details: Fackeln an den Kanten, Moos unten
+  for (let i = 0; i < 10; i += 3) { const y = FY(i) + 20, x = i % 2 ? 46 : 194; g += `<rect x="${x - 1.5}" y="${y}" width="3" height="10" fill="#5b3a1a"/><path class="candle" style="animation-delay:-${i * .4}s" d="M${x},${y - 9} q5,5 0,9 q-5,-4 0,-9Z" fill="#ffb300" stroke="#e2413b" stroke-width="1"/>`; }
+  if (z <= 2) for (let i = 0; i < 6; i++) { const x = 44 + i * 29, y = 620 - (i % 3) * 7; g += `<path d="M${x},${y + 10} q4,-10 8,-2 q4,-8 8,2" fill="#3e7d3a" opacity=".75"/>`; }
   for (let i = 0; i < 10; i++) {
     const y = FY(i), n = z * 10 + i + 1, done = i < cur, now = i === cur;
     for (let r = 0; r < 3; r++) for (let c = 0; c < 5; c++) { const x = 44 + c * 32 + (r % 2) * 16; if (x < 190) g += `<path d="M${x},${y + 6 + r * 16} q14,3 28,0" stroke="#00000030" fill="none"/>`; }
@@ -970,7 +979,9 @@ function drawTower() {
     g += `<text x="56" y="${y + 32}" font-size="15" font-weight="700" fill="${now ? '#fff' : '#2b241c'}" ${now ? 'stroke="#2b241c" stroke-width=".6"' : ''}>${n}</text>`;
     g += `<path d="M40,${y + 52} Q120,${y + 64} 200,${y + 52}" stroke="#3b3026" stroke-width="3" fill="none"/>`;
   }
-  g += `<path d="M0,632 Q130,620 260,632 V640 H0Z" fill="#2f6b3a"/>`;
+  if (z === 0) g += `<path d="M0,632 Q130,620 260,632 V640 H0Z" fill="#2f6b3a"/>`;
+  else g += `<path d="M40,632 Q120,644 200,632 V640 H40Z" fill="#3b3026" opacity=".5"/><rect x="0" y="596" width="260" height="44" fill="url(#mistB)"/>${z >= 4 ? `<g class="cloud" style="animation-delay:-3s"><ellipse cx="22" cy="560" rx="30" ry="9" fill="#cfe3e6" opacity=".35"/><ellipse cx="40" cy="554" rx="20" ry="8" fill="#cfe3e6" opacity=".35"/></g>` : ''}`;
+  if (!top) g += `<rect x="0" y="0" width="260" height="150" fill="url(#mistT)"/><g class="cloud"><ellipse cx="70" cy="70" rx="46" ry="11" fill="#d8ecee" opacity=".28"/><ellipse cx="96" cy="62" rx="30" ry="10" fill="#d8ecee" opacity=".28"/></g><g class="cloud c2"><ellipse cx="190" cy="104" rx="44" ry="10" fill="#d8ecee" opacity=".24"/><ellipse cx="168" cy="98" rx="26" ry="9" fill="#d8ecee" opacity=".24"/></g><text x="120" y="26" font-size="13" text-anchor="middle" fill="#d9cfee">↑ noch ${9 - z} × 10 Ebenen ↑</text>`;
   // Fortschrittsleiste 1–100
   g += `<line x1="236" y1="30" x2="236" y2="626" stroke="#2c5a58" stroke-width="8" stroke-linecap="round"/>`;
   for (let k = 0; k <= 10; k++) { const y = 626 - k * 59.6; g += `<line x1="228" y1="${y}" x2="244" y2="${y}" stroke="#5f8e8a" stroke-width="2"/>`; }
@@ -1055,9 +1066,9 @@ function decide() {
   const nd = (S.dragons || []).length;
   if (nd && Math.random() < Math.min(1, nd * .1)) { // Rettung durch einen Drachen: 10 % pro Drache
     const d = pick(S.dragons); busy = true;
-    rescueFx(d.h, (L - 1) % 10).then(() => {
+    rescueFx(d, (L - 1) % 10).then(() => {
       busy = false;
-      dialog(`<div class="wiz">🐉</div><h2 class="right">Gerettet!</h2><p>Der Boden unter dir hat gewackelt, aber dein Drache hat dich im letzten Moment aufgefangen. Du bleibst auf <b>Ebene ${L}</b>!</p><p>Richtig wäre gewesen:</p>${solHTML()}<div class="row"><button data-act="close" type="button">Neues Rätsel</button></div>`, next);
+      dialog(`<div class="wiz">🐉</div><h2 class="right">Gerettet!</h2><p>Der Boden unter dir hat gewackelt, aber dein ${DT[dType(d)].n} hat dich im letzten Moment aufgefangen. Du bleibst auf <b>Ebene ${L}</b>!</p><p>Richtig wäre gewesen:</p>${solHTML()}<div class="row"><button data-act="close" type="button">Neues Rätsel</button></div>`, next);
     });
     return;
   }
@@ -1075,7 +1086,8 @@ function decide() {
 }
 
 // ---------- Rettung durch Drachen ----------
-async function rescueFx(h, cur) {
+async function rescueFx(dd, cur) {
+  const dt = dType(dd), h = DT[dt].hue;
   const k = $('kid'); if (!k || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const tb = document.querySelector('.towerbox').getBoundingClientRect();
   if (tb.bottom < 80 || tb.top > innerHeight - 120) { document.querySelector('.towerbox').scrollIntoView({ behavior: 'smooth', block: 'center' }); await wait(500); }
@@ -1084,7 +1096,7 @@ async function rescueFx(h, cur) {
   fxAdd(`<ellipse class="door" cx="${X}" cy="${y0 + 1}" rx="22" ry="6" fill="#120c06" stroke="#6b4a2b" stroke-width="2"/>`, 2600);
   say(X - 40, y0 - 62, 'Huch?!', 800);
   await k.animate([T(X, y0), T(X, y0 + 14, -15), T(X, y0 + 22, 12)], { duration: 600, fill: 'forwards', easing: 'ease-in' }).finished;
-  const dg = fxAdd(`<g class="rescuer">${dragonSVG(h)}</g>`, 0), dr = dg.firstChild;
+  const dg = fxAdd(`<g class="rescuer">${dragonSVG(dt)}</g>`, 0), dr = dg.firstChild;
   await dr.animate([{ transform: `translate(250px,${y0 - 140}px) scale(-.9,.9)` }, { transform: `translate(${X + 4}px,${y0 + 6}px) scale(-.9,.9)` }], { duration: 650, easing: 'ease-out', fill: 'forwards' }).finished;
   const r = k.getBoundingClientRect(); burst({ getBoundingClientRect: () => r }, 16, [`hsl(${h},90%,70%)`, '#ffc83d', '#fff3b0']);
   say(X - 44, y0 - 66, 'Gerettet!', 1400);
@@ -1183,9 +1195,78 @@ function start(d) {
   drawTower(); newPuzzle(); showMenu();
 }
 // ---------- Drachen ----------
-const dragonSVG = h => `<g class="dr" style="--h:${h}"><path class="wing wb" d="M-6,-6 Q-12,-32 4,-36 Q4,-20 10,-7Z" fill="hsl(${h},60%,70%)" stroke="hsl(${h},55%,28%)" stroke-width="1.5"/><path d="M-14,2 Q-30,10 -38,-2" stroke="hsl(${h},70%,45%)" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M-38,-2 l-7,-4 l3,9Z" fill="#ffd25a" stroke="hsl(${h},55%,28%)" stroke-width="1"/><ellipse cx="0" cy="0" rx="16" ry="9" fill="hsl(${h},72%,50%)" stroke="hsl(${h},55%,28%)" stroke-width="1.5"/><ellipse cx="2" cy="4" rx="10" ry="4" fill="#ffe08a"/><path d="M-6,8 v6 M6,8 v6" stroke="hsl(${h},55%,28%)" stroke-width="3" stroke-linecap="round"/><path d="M11,-4 Q15,-11 19,-12" stroke="hsl(${h},72%,50%)" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M17,-18 l-3,-7 l6,4Z M21,-19 l0,-7 l4,5Z" fill="#ffd25a"/><circle cx="21" cy="-13" r="7" fill="hsl(${h},72%,50%)" stroke="hsl(${h},55%,28%)" stroke-width="1.5"/><path d="M26,-16 q8,1 9,4 q-4,3 -10,2Z" fill="hsl(${h},72%,50%)" stroke="hsl(${h},55%,28%)" stroke-width="1.2"/><circle cx="22" cy="-15" r="2.1" fill="#fff"/><circle cx="22.6" cy="-15" r="1.2" fill="#222"/><path class="wing wf" d="M-2,-6 Q0,-38 18,-40 Q14,-22 16,-6Z" fill="hsl(${h},70%,80%)" stroke="hsl(${h},55%,28%)" stroke-width="1.5"/></g>`;
+// ---------- 13 Drachenarten (Form und Farbe) ----------
+// c Körper · k Kontur · b Bauch · w Flügel · wing/tail/horn/ex Form · hue Glühfarbe
+const DT = [
+  { n: 'Feuerdrache', c: '#e2413b', k: '#6e120d', b: '#ffd25a', w: '#ff9a3c', wing: 'bat', tail: 'flame', horn: 'spikes', ex: 'spikes', hue: 8 },
+  { n: 'Eisdrache', c: '#8fd8f5', k: '#1f6f93', b: '#e8f8ff', w: '#d6f3ff', wing: 'classic', tail: 'crystal', horn: 'crystal', ex: 'crystals', hue: 195 },
+  { n: 'Walddrache', c: '#3e9b4f', k: '#1d4f27', b: '#c9e98f', w: '#7cc95a', wing: 'leaf', tail: 'leaf', horn: 'antler', ex: 'none', hue: 120 },
+  { n: 'Nachtdrache', c: '#283a7a', k: '#0d1433', b: '#7f8fd9', w: '#4b5fb0', wing: 'bat', tail: 'spade', horn: 'curve', ex: 'stars', hue: 230 },
+  { n: 'Golddrache', c: '#f2be22', k: '#8a5f00', b: '#fff0b3', w: '#ffd75e', wing: 'classic', tail: 'spade', horn: 'crown', ex: 'spikes', hue: 45 },
+  { n: 'Regenbogendrache', c: 'url(#drRbw)', k: '#5b2a86', b: '#fff7d6', w: '#f7c8ff', wing: 'butterfly', tail: 'star', horn: 'uni', ex: 'none', hue: 300 },
+  { n: 'Blütendrache', c: '#f59ac0', k: '#99315e', b: '#fff0f6', w: '#ffd1e6', wing: 'butterfly', tail: 'flower', horn: 'flower', ex: 'dots', hue: 330 },
+  { n: 'Meeresdrache', c: '#1fb5a8', k: '#0b5952', b: '#bff4e8', w: '#5ad6ef', wing: 'fin', tail: 'fish', horn: 'fin', ex: 'whisker', hue: 175 },
+  { n: 'Gewitterdrache', c: '#7d3cb5', k: '#341357', b: '#d9c2f0', w: '#b48ae0', wing: 'bat', tail: 'bolt', horn: 'spikes', ex: 'zigzag', hue: 275 },
+  { n: 'Wolkendrache', c: '#f4f7fb', k: '#6f8399', b: '#ffffff', w: '#dfe9f5', wing: 'round', tail: 'fluff', horn: 'ears', ex: 'none', hue: 210 },
+  { n: 'Lavadrache', c: '#3d3a3a', k: '#111', b: '#ff8a1f', w: '#5c5555', wing: 'bat', tail: 'flame', horn: 'curve', ex: 'cracks', hue: 25 },
+  { n: 'Zuckerdrache', c: '#9be3c3', k: '#2f7d5c', b: '#ffe0ef', w: '#ffc2dc', wing: 'round', tail: 'heart', horn: 'ears', ex: 'dots', hue: 150 },
+  { n: 'Mondsilberdrache', c: '#c9d1dc', k: '#4a5566', b: '#f2f5f9', w: '#eef2f7', wing: 'leaf', tail: 'moon', horn: 'uni', ex: 'stars', hue: 220 },
+];
+const dStar = (x, y, r, c) => { let p = []; for (let i = 0; i < 10; i++) { const rr = i % 2 ? r * .45 : r, a = Math.PI / 5 * i - Math.PI / 2; p.push((x + rr * Math.cos(a)).toFixed(1) + ',' + (y + rr * Math.sin(a)).toFixed(1)); } return `<polygon points="${p.join(' ')}" fill="${c}"/>`; };
+const dType = d => d && d.t != null ? d.t : Math.floor(((d && d.h) || 0) * 13 / 360) % 13;
+function dragonSVG(t) {
+  const T = DT[t] || DT[0], { c, k, b, w } = T, sw = 'stroke-width';
+  const WING = {
+    classic: 'M-2,-6 Q0,-38 18,-40 Q14,-22 16,-6Z',
+    bat: 'M-2,-6 Q0,-30 22,-40 Q17,-33 19,-28 Q13,-28 14,-21 Q8,-21 9,-14 Q4,-14 5,-6Z',
+    leaf: 'M-2,-6 Q-6,-30 14,-42 Q22,-24 15,-6Z',
+    butterfly: 'M2,-6 C-12,-26 4,-46 16,-34 C24,-26 18,-12 10,-6Z',
+    fin: 'M-2,-6 Q2,-30 20,-36 L15,-27 L20,-22 L15,-16 L17,-6Z',
+    round: 'M-1,-6 C-6,-22 4,-30 10,-24 C16,-32 24,-20 16,-6Z',
+  }[T.wing];
+  const wingExtra = T.wing === 'leaf' ? `<path d="M3,-8 Q7,-24 13,-36" stroke="${k}" ${sw}="1" fill="none"/>` : T.wing === 'butterfly' ? `<circle cx="9" cy="-28" r="3.4" fill="#fff" opacity=".8"/><circle cx="4" cy="-18" r="2.2" fill="${c === 'url(#drRbw)' ? '#7dd3fc' : '#fff'}" opacity=".8"/>` : T.wing === 'bat' ? `<path d="M0,-8 Q4,-24 19,-28 M2,-8 Q6,-18 14,-21 M3,-8 Q5,-12 9,-14" stroke="${k}" ${sw}=".9" fill="none" opacity=".6"/>` : '';
+  const tx = -38, ty = -2;
+  const TAIL = {
+    spade: `<path d="M${tx},${ty} l-7,-4 l3,9Z" fill="${b}" stroke="${k}" ${sw}="1"/>`,
+    flame: `<path class="candle" d="M${tx},${ty} q-10,-2 -12,-12 q4,4 6,2 q-4,-6 -1,-11 q3,8 9,9 q4,6 -2,12Z" fill="#ffb300" stroke="#e2413b" ${sw}="1.2"/>`,
+    crystal: `<path d="M${tx},${ty} l-6,-8 l-5,4 l3,6 l-4,5Z" fill="#e8f8ff" stroke="${k}" ${sw}="1.1"/>`,
+    leaf: `<path d="M${tx},${ty} q-6,-12 -14,-8 q2,10 14,8Z" fill="#7cc95a" stroke="${k}" ${sw}="1"/>`,
+    star: dStar(tx - 4, ty - 2, 7, '#ffd84d'),
+    flower: `${[0, 72, 144, 216, 288].map(a => `<circle cx="${(tx - 4 + 4 * Math.cos(a * Math.PI / 180)).toFixed(1)}" cy="${(ty - 2 + 4 * Math.sin(a * Math.PI / 180)).toFixed(1)}" r="3.2" fill="#fff"/>`).join('')}<circle cx="${tx - 4}" cy="${ty - 2}" r="2.4" fill="#ffd84d"/>`,
+    fish: `<path d="M${tx},${ty} l-10,-9 q3,9 0,18Z" fill="${w}" stroke="${k}" ${sw}="1.1"/>`,
+    bolt: `<path d="M${tx},${ty} l-5,-9 l4,0 l-5,-9 l9,11 l-4,0 l4,7Z" fill="#ffe14d" stroke="#b58900" ${sw}="1"/>`,
+    fluff: `<circle cx="${tx - 4}" cy="${ty}" r="5" fill="#fff" stroke="${k}" ${sw}=".8"/><circle cx="${tx - 9}" cy="${ty - 4}" r="4" fill="#fff" stroke="${k}" ${sw}=".8"/><circle cx="${tx - 8}" cy="${ty + 4}" r="3.5" fill="#fff" stroke="${k}" ${sw}=".8"/>`,
+    heart: `<path d="M${tx - 2},${ty + 5} l-6,-6 a3.2,3.2 0 0 1 6,-4 a3.2,3.2 0 0 1 6,4Z" transform="rotate(-30 ${tx} ${ty})" fill="#ff6fa5" stroke="#99315e" ${sw}="1"/>`,
+    moon: `<path d="M${tx - 2},${ty - 9} a8,8 0 1 0 0,16 a6,7 0 1 1 0,-16Z" fill="#fff6c9" stroke="#b8a66b" ${sw}="1"/>`,
+  }[T.tail];
+  const hx = 21, hy = -13;
+  const HORN = {
+    spikes: `<path d="M17,-18 l-3,-7 l6,4Z M21,-19 l0,-7 l4,5Z" fill="#ffd25a" stroke="${k}" ${sw}=".6"/>`,
+    curve: `<path d="M16,-18 q-6,-6 -2,-12 q0,6 5,9Z M20,-19 q-2,-8 4,-11 q-2,6 0,10Z" fill="#efe3c8" stroke="${k}" ${sw}=".8"/>`,
+    crystal: `<path d="M16,-18 l-1,-9 l4,6Z M20,-19 l2,-10 l2,8Z" fill="#e8f8ff" stroke="${k}" ${sw}=".9"/>`,
+    antler: `<path d="M17,-18 l-2,-8 l-4,-3 M15,-24 l2,-5 M21,-19 l1,-8 l-2,-4 M22,-25 l4,-3" stroke="#8a5a2b" ${sw}="1.8" fill="none" stroke-linecap="round"/>`,
+    crown: `<path d="M15,-18 l0,-7 l3,3 l3,-5 l3,5 l3,-3 l0,7Z" fill="#ffd84d" stroke="#8a5f00" ${sw}="1"/><circle cx="21" cy="-21" r="1.2" fill="#e2413b"/>`,
+    uni: `<path d="M20,-19 l2,-13 l3,12Z" fill="#fff3b0" stroke="#b8860b" ${sw}=".9"/><path d="M21,-23 l3,-1 M21.6,-27 l2.4,-.8" stroke="#b8860b" ${sw}=".7"/>`,
+    flower: `${[0, 72, 144, 216, 288].map(a => `<circle cx="${(18 + 3.2 * Math.cos(a * Math.PI / 180)).toFixed(1)}" cy="${(-21 + 3.2 * Math.sin(a * Math.PI / 180)).toFixed(1)}" r="2.6" fill="#fff"/>`).join('')}<circle cx="18" cy="-21" r="2" fill="#ffd84d"/>`,
+    fin: `<path d="M14,-16 q2,-10 10,-10 l-3,4 l3,2 l-4,2 l2,3Z" fill="${w}" stroke="${k}" ${sw}="1"/>`,
+    ears: `<circle cx="16" cy="-19" r="3.4" fill="${c}" stroke="${k}" ${sw}="1.2"/><circle cx="23" cy="-20" r="3.4" fill="${c}" stroke="${k}" ${sw}="1.2"/><circle cx="16" cy="-19" r="1.6" fill="#ffc2dc"/><circle cx="23" cy="-20" r="1.6" fill="#ffc2dc"/>`,
+  }[T.horn];
+  const EX = {
+    none: '', spikes: `<path d="M-12,-7 l3,-6 l3,6 M-5,-9 l3,-6 l3,6 M2,-9 l3,-6 l3,6" fill="${b}" stroke="${k}" ${sw}="1"/>`,
+    crystals: `<path d="M-12,-7 l2,-8 l3,7 M-4,-9 l2,-9 l3,8 M4,-9 l2,-7 l3,6" fill="#e8f8ff" stroke="${k}" ${sw}="1"/>`,
+    stars: dStar(-6, -2, 3, '#fff6a8') + dStar(4, -4, 2.4, '#fff6a8') + dStar(-1, 3, 1.8, '#fff6a8'),
+    dots: `<circle cx="-7" cy="-3" r="2.2" fill="#fff" opacity=".85"/><circle cx="1" cy="-5" r="1.7" fill="#ff6fa5" opacity=".85"/><circle cx="7" cy="-2" r="1.9" fill="#fff" opacity=".85"/><circle cx="-11" cy="2" r="1.5" fill="#ff6fa5" opacity=".85"/>`,
+    whisker: `<path d="M33,-12 q6,2 9,7 M32,-10 q4,4 4,10" stroke="${k}" ${sw}="1" fill="none"/>`,
+    zigzag: `<path d="M-10,-4 l4,-3 l2,4 l4,-4 l2,4 l4,-3" stroke="#ffe14d" ${sw}="1.6" fill="none"/>`,
+    cracks: `<path d="M-10,-3 l4,2 l3,-4 l4,3 M2,-6 l3,4 l4,-1 M-6,2 l3,-1" stroke="#ff8a1f" ${sw}="1.4" fill="none" class="candle"/>`,
+  }[T.ex];
+  const defs = T.c === 'url(#drRbw)' ? `<defs><linearGradient id="drRbw" x1="0" x2="1"><stop offset="0" stop-color="#e2413b"/><stop offset=".22" stop-color="#f5a623"/><stop offset=".42" stop-color="#f5d400"/><stop offset=".62" stop-color="#36a46b"/><stop offset=".82" stop-color="#3d7bd9"/><stop offset="1" stop-color="#9a5bd1"/></linearGradient></defs>` : '';
+  const neck = c === 'url(#drRbw)' ? '#9a5bd1' : c;
+  return `<g class="dr" style="--h:${T.hue}">${defs}<path class="wing wb" d="${WING}" fill="${w}" stroke="${k}" ${sw}="1.5" opacity=".85" transform="translate(-4,1)"/><path d="M-14,2 Q-30,10 ${tx},${ty}" stroke="${neck}" ${sw}="5" fill="none" stroke-linecap="round"/>${TAIL}<ellipse cx="0" cy="0" rx="16" ry="9" fill="${c}" stroke="${k}" ${sw}="1.5"/><ellipse cx="2" cy="4" rx="10" ry="4" fill="${b}"/>${EX}<path d="M-6,8 v6 M6,8 v6" stroke="${k}" ${sw}="3" stroke-linecap="round"/><path d="M11,-4 Q15,-11 19,-12" stroke="${neck}" ${sw}="7" fill="none" stroke-linecap="round"/>${HORN}<circle cx="${hx}" cy="${hy}" r="7" fill="${c}" stroke="${k}" ${sw}="1.5"/><path d="M26,-16 q8,1 9,4 q-4,3 -10,2Z" fill="${c}" stroke="${k}" ${sw}="1.2"/><circle cx="22" cy="-15" r="2.1" fill="#fff"/><circle cx="22.6" cy="-15" r="1.2" fill="#222"/><path class="wing wf" d="${WING}" fill="${w}" stroke="${k}" ${sw}="1.5"/>${wingExtra}</g>`;
+}
+
 function fillDragons() {
-  const ds = S.dragons || [], mk = i => `<g class="orb" data-i="${i}">${dragonSVG(ds[i].h)}</g>`;
+  const ds = S.dragons || [], mk = i => `<g class="orb" data-i="${i}">${dragonSVG(dType(ds[i]))}</g>`;
   if (!$('drBack')) return;
   $('drBack').innerHTML = ds.map((_, i) => mk(i)).join('');
   $('drFront').innerHTML = ds.map((_, i) => mk(i)).join('');
@@ -1207,9 +1288,9 @@ let flying = null;
 function spawnDragon() {
   if (flying) return;
   if ($('ov').classList.contains('on')) return setTimeout(spawnDragon, 800);
-  const h = Math.floor(Math.random() * 360), el = document.createElement('button');
-  el.type = 'button'; el.className = 'flydr'; el.setAttribute('aria-label', 'Ein kleiner Drache! Tippe ihn an.');
-  el.innerHTML = `<svg viewBox="-48 -44 90 64" xmlns="http://www.w3.org/2000/svg">${dragonSVG(h)}</svg>`;
+  const t = Math.floor(Math.random() * DT.length), h = DT[t].hue, el = document.createElement('button');
+  el.type = 'button'; el.className = 'flydr'; el.setAttribute('aria-label', `Ein kleiner ${DT[t].n}! Tippe ihn an.`);
+  el.innerHTML = `<svg viewBox="-48 -44 90 64" xmlns="http://www.w3.org/2000/svg">${dragonSVG(t)}</svg>`;
   document.body.appendChild(el);
   const W = innerWidth, top = innerHeight * (.12 + Math.random() * .5), ltr = Math.random() < .5, fr = [];
   for (let k = 0; k <= 14; k++) { const p = k / 14, x = ltr ? -130 + p * (W + 160) : W + 30 - p * (W + 160); fr.push({ transform: `translate(${x}px,${top + Math.sin(p * Math.PI * 3) * 45}px) scaleX(${ltr ? 1 : -1})` }); }
@@ -1221,14 +1302,14 @@ function spawnDragon() {
   el.addEventListener('click', () => {
     if (el.dataset.caught) return; el.dataset.caught = 1;
     anim.pause(); clearInterval(trail); burst(el, 16, [`hsl(${h},90%,70%)`, '#ffc83d', '#fff3b0']);
-    const r = el.getBoundingClientRect(), t = $('tower').getBoundingClientRect();
-    const dx = t.left + t.width / 2 - (r.left + r.width / 2), dy = t.top + t.height * .4 - (r.top + r.height / 2);
+    const r = el.getBoundingClientRect(), tw = $('tower').getBoundingClientRect();
+    const dx = tw.left + tw.width / 2 - (r.left + r.width / 2), dy = tw.top + tw.height * .4 - (r.top + r.height / 2);
     el.style.left = r.left + 'px'; el.style.top = r.top + 'px'; anim.cancel(); el.style.transform = `scaleX(${ltr ? 1 : -1})`;
     el.animate([{ transform: `translate(0,0) scaleX(${ltr ? 1 : -1})` }, { transform: `translate(${dx}px,${dy}px) scale(${dx > 0 ? .4 : -.4},.4)`, opacity: .4 }], { duration: 1100, easing: 'ease-in' }).onfinish = () => {
       el.remove(); flying = null;
-      (S.dragons = S.dragons || []).push({ h, y: 150 + Math.random() * 420, sp: (.55 + Math.random() * .5) * (Math.random() < .5 ? 1 : -1), ph: Math.random() * 6.3 });
+      (S.dragons = S.dragons || []).push({ t, h, y: 150 + Math.random() * 420, sp: (.55 + Math.random() * .5) * (Math.random() < .5 ? 1 : -1), ph: Math.random() * 6.3 });
       save(); fillDragons(); burst($('tower'), 14, [`hsl(${h},90%,70%)`, '#ffc83d']);
-      toast(`Der Drache fliegt jetzt um deinen Turm! (${S.dragons.length === 1 ? '1 Drache' : S.dragons.length + ' Drachen'})`);
+      toast(`Der ${DT[t].n} fliegt jetzt um deinen Turm! (${S.dragons.length === 1 ? '1 Drache' : S.dragons.length + ' Drachen'} · ${new Set(S.dragons.map(dType)).size} von ${DT.length} Arten)`);
     };
   });
 }
